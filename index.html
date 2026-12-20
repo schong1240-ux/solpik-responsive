@@ -935,6 +935,11 @@ html,body{overflow-x:clip;max-width:100%}
    넓어진 폭만큼 여정 트랙에 차시가 더 보이고, 두 카드가
    화면 높이를 나눠 채워 아래 빈 공간이 남지 않는다.
    보기·리포트·결과 카드의 2열은 그대로 둔다.
+   본문 최대 폭은 1120px에서 멈춘다. 그보다 넓은 화면에서는
+   홈·문제·리포트 등 모든 화면이 더 늘어나지 않고 가운데
+   정렬된 채 좌우 여백만 늘어난다. 메인(홈) 화면의 오늘의 학습·
+   학습 여정 카드는 그 상한 폭 안에서 좌우 끝까지 늘어난다
+   (기본 여백 16px만 남기고 안쪽에 좁게 모이지 않는다).
    기능·문구·색상은 기존 그대로, 배치만 화면 폭에 맞춘다.
    ============================================================ */
 @media(min-width:700px){
@@ -950,8 +955,11 @@ html,body{overflow-x:clip;max-width:100%}
   .bottomnav button svg{width:24px;height:24px}
   /* 홈: 오늘의 학습 위, 학습 여정 아래 — 세로 순서 그대로,
      넓어진 폭·높이를 두 카드가 나눠 채운다 */
-  #view-home.on{padding:18px 28px calc(90px + var(--bottom-pad));
+  #view-home.on{padding:18px 16px calc(90px + var(--bottom-pad));
     gap:16px;min-height:calc(100dvh - 60px)}
+  /* 홈 두 카드는 상한 폭 좌우 끝까지 꽉 차게 늘어난다 */
+  #view-home .hero,#view-home #path-mini{width:100%;align-self:stretch}
+  #view-home .journey{width:100%}
   #view-home .hero{padding:20px 22px}
   #view-home .hero-face{width:76px;height:79px}
   #view-home .hero-text>b{font-size:25px}
@@ -1006,14 +1014,15 @@ html,body{overflow-x:clip;max-width:100%}
   .page-title h2{font-size:27px}
 }
 @media(min-width:1024px){
-  .app{max-width:1240px}
-  .checkbar,.bottomnav{max-width:1240px}
+  /* 최대 폭 상한: 이 이상 넓어지면 좌우 여백으로 처리 */
+  .app{max-width:1120px}
+  .checkbar,.bottomnav{max-width:1120px}
   .sheet{width:min(720px,100%)}
   .view{padding:24px 36px calc(104px + var(--bottom-pad))}
   .topbar{padding:10px 36px}
   /* 홈: PC에서도 오늘의 학습 위, 학습 여정 아래 세로 배치.
      본문 폭을 넓게 쓰고 카드·글자·여백을 키워 화면을 채운다 */
-  #view-home.on{padding:20px 40px calc(92px + var(--bottom-pad));gap:18px}
+  #view-home.on{padding:20px 16px calc(92px + var(--bottom-pad));gap:18px}
   #view-home .hero{padding:22px 28px}
   #view-home .hero-face{width:82px;height:86px}
   #view-home .hero-text>b{font-size:30px}
@@ -1060,7 +1069,7 @@ html,body{overflow-x:clip;max-width:100%}
   .checkbar{padding-left:200px;padding-right:200px}
 }
 @media(min-width:700px) and (max-height:820px){
-  #view-home.on{padding:14px 32px calc(84px + var(--bottom-pad));gap:14px}
+  #view-home.on{padding:14px 16px calc(84px + var(--bottom-pad));gap:14px}
   #view-home .hero{padding:16px 24px}
   #view-home .hero-face{width:64px;height:67px}
   #view-home .hero-text>b{font-size:25px}
