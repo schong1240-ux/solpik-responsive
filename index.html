@@ -1388,15 +1388,23 @@ html,body{overflow-x:clip;max-width:100%}
    문제 화면도 같은 폭 배율을 쓰고, 확인 바는 문제 바로
    아래에 붙은 채로 긴 문제에서만 아래에 달라붙는다.
    ============================================================ */
+/* PC 가로 폭: 본문(.app)과 하단 내비는 창 폭을 따라
+   늘어나되 최대 900px에서 멈춘다. 폭 상한을 rem이 아닌
+   px로 직접 적어, 루트 배율 계산과 무관하게 900px이
+   보장되게 한다. 900px보다 넓은 화면에서는 본문이
+   가운데 정렬되고 좌우 여백만 늘어난다. */
 html{font-size:min(calc(100vw/3.9),calc(900px/3.9))}
 body{font-size:.16rem}
-.app{width:100%;max-width:3.9rem;
+.app{width:min(900px,100%);max-width:900px;margin:0 auto;
   min-height:calc(100dvh - .72rem - var(--bottom-pad))}
 body.quizzing .app{min-height:100dvh}
-.bottomnav{position:static;width:100%;max-width:3.9rem;margin:0 auto}
+.bottomnav{position:static;width:min(900px,100%);max-width:900px;margin:0 auto}
 .bottomnav button{line-height:1.2}
-.checkbar{max-width:3.9rem}
-.sheet{width:min(3.9rem,100%)}
+.checkbar{max-width:900px}
+.sheet{width:min(900px,100%)}
+@media(min-width:901px){
+  .app{border-left:.02rem solid var(--line);border-right:.02rem solid var(--line)}
+}
 .view{padding-bottom:.18rem}
 #view-home.on{display:grid;grid-template-columns:minmax(0,1fr);
   grid-template-rows:minmax(3.24rem,1.5fr) minmax(2.16rem,1fr);
