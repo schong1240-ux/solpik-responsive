@@ -1354,9 +1354,9 @@ html,body{overflow-x:clip;max-width:100%}
    - 넓고 낮은 창에서는 세로가 그만큼 길어져 스크롤된다.
      높이 때문에 배율을 줄여 좌우를 좁히지 않는다.
    오늘의 학습(위)과 학습 여정(아래)은 최소 높이도, 남는
-   세로 공간도 같은 비율(1.397:1)로 나눠 가져 어떤 폭에서도
-   위아래 비율이 그대로 유지된다. 홈은 최소 높이 아래로
-   눌리지 않으므로 카드가 겹치거나 잘리지 않는다.
+   세로 공간도 같은 비율(6:4, 오늘의 학습 60%·학습 여정 40%)로
+   나눠 가져 어떤 폭에서도 위아래 비율이 그대로 유지된다. 홈은
+   최소 높이 아래로 눌리지 않으므로 카드가 겹치거나 잘리지 않는다.
    하단 내비는 화면에 고정하지 않고 내용 아래에 붙는다.
    내용이 짧으면 흰 바탕이 화면 높이에서 내비 높이(.72rem)를
    뺀 만큼 늘어나 내비가 화면 맨 아래에 오고, 내용이 길면
@@ -1375,14 +1375,18 @@ body.quizzing .app{min-height:100dvh}
 .sheet{width:min(3.9rem,100%)}
 .view{padding-bottom:.18rem}
 #view-home.on{display:grid;grid-template-columns:minmax(0,1fr);
-  grid-template-rows:minmax(3.129rem,1.397fr) minmax(2.24rem,1fr);
+  grid-template-rows:minmax(3.24rem,1.5fr) minmax(2.16rem,1fr);
   flex:1 0 auto;padding-bottom:.14rem;
-  min-height:calc(3.129rem + 2.24rem + .1rem + .1068rem + .14rem)}
+  min-height:calc(3.24rem + 2.16rem + .1rem + .1068rem + .14rem)}
 #view-home .hero{display:flex;flex-direction:column;min-height:0}
 #view-home .today-panel{flex:1;min-height:0;display:flex;flex-direction:column;
   justify-content:space-evenly}
 #view-home #path-mini{min-height:0}
-#view-home .journey{flex:1 1 auto;min-height:2.24rem}
+/* 6:4에서 여정 몫(2.16rem)에 맞게 안쪽 위아래 여백만 조금 줄인다.
+   트랙 위 여백(병아리 자리)과 노드 크기는 그대로라 잘리지 않는다 */
+#view-home .journey{flex:1 1 auto;min-height:2.16rem;padding:.06rem 0 .05rem}
+#view-home .stage .slabel{margin-top:.04rem}
+#view-home .jbar-labels{margin-top:.02rem}
 </style>
 </head>
 <body>
