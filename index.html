@@ -1371,8 +1371,8 @@ html,body{overflow-x:clip;max-width:100%}
    배율로 함께 커진다. 위 규칙들의 rem 단위가 그 기준이다
    (390px에서 1rem=100px라 휴대폰 화면은 기존과 똑같다).
    배율은 폭으로만 정한다. 높이는 배율에 관여하지 않는다:
-   - 흰 바탕은 화면 폭을 따라 넓어지다 900px에서 멈추고,
-     그 이상 넓은 만큼만 좌우 여백으로 남는다. 창이 900px보다
+   - 흰 바탕은 화면 폭을 따라 넓어지다 1280px에서 멈추고,
+     그 이상 넓은 만큼만 좌우 여백으로 남는다. 창이 1280px보다
      좁으면 창 폭에 맞춰 줄어든다(루트 배율이 본문 폭 3.9rem을
      정하므로 상한은 루트 배율 쪽에서 건다).
    - 넓고 낮은 창에서는 세로가 그만큼 길어져 스크롤된다.
@@ -1389,20 +1389,20 @@ html,body{overflow-x:clip;max-width:100%}
    아래에 붙은 채로 긴 문제에서만 아래에 달라붙는다.
    ============================================================ */
 /* PC 가로 폭: 본문(.app)과 하단 내비는 창 폭을 따라
-   늘어나되 최대 900px에서 멈춘다. 폭 상한을 rem이 아닌
-   px로 직접 적어, 루트 배율 계산과 무관하게 900px이
-   보장되게 한다. 900px보다 넓은 화면에서는 본문이
+   늘어나되 최대 1280px에서 멈춘다. 폭 상한을 rem이 아닌
+   px로 직접 적어, 루트 배율 계산과 무관하게 1280px이
+   보장되게 한다. 1280px보다 넓은 화면에서는 본문이
    가운데 정렬되고 좌우 여백만 늘어난다. */
-html{font-size:min(calc(100vw/3.9),calc(900px/3.9))}
+html{font-size:min(calc(100vw/3.9),calc(1280px/3.9))}
 body{font-size:.16rem}
-.app{width:min(900px,100%);max-width:900px;margin:0 auto;
+.app{width:min(1280px,100%);max-width:1280px;margin:0 auto;
   min-height:calc(100dvh - .72rem - var(--bottom-pad))}
 body.quizzing .app{min-height:100dvh}
-.bottomnav{position:static;width:min(900px,100%);max-width:900px;margin:0 auto}
+.bottomnav{position:static;width:min(1280px,100%);max-width:1280px;margin:0 auto}
 .bottomnav button{line-height:1.2}
-.checkbar{max-width:900px}
-.sheet{width:min(900px,100%)}
-@media(min-width:901px){
+.checkbar{max-width:1280px}
+.sheet{width:min(1280px,100%)}
+@media(min-width:1281px){
   .app{border-left:.02rem solid var(--line);border-right:.02rem solid var(--line)}
 }
 .view{padding-bottom:.18rem}
