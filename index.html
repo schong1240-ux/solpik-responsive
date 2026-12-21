@@ -170,7 +170,22 @@ h1,h2,h3,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;word-b
 /* quiz */
 /* 10-question navigation strip: tap a segment to move to that question */
 .q-nav{display:flex;align-items:center;gap:.04rem;margin:.04rem .02rem 0}
-.q-seg{flex:1;height:.26rem;padding:0;position:relative;background:none}
+.q-seg{flex:1;min-width:0;height:.26rem;padding:0;position:relative;background:none}
+/* 문항 이동 버튼 줄 오른쪽 끝에 붙는 푼 시간 알약: 이동 버튼과 같은
+   알약 모양이되 노란색으로 구분하고, 10분 기준 채움이 차오른다.
+   10분을 넘으면 빨간색으로 바뀐다 */
+.q-nav-row{display:flex;align-items:center;gap:.04rem;margin:.04rem .02rem 0}
+.q-nav-row .q-nav{flex:1;min-width:0;margin:0}
+.q-solve-time{position:relative;flex:none;min-width:1.04rem;height:.24rem;
+  border-radius:9.99rem;background:#ffedb3;color:#664d00;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;padding:0 .09rem;
+  font-size:.115rem;font-weight:900;line-height:1;white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+.q-solve-time i{position:absolute;left:0;top:0;bottom:0;width:0;
+  background:var(--yellow);border-radius:inherit}
+.q-solve-time span{position:relative}
+.q-solve-time.over{background:var(--red-bg);color:#fff}
+.q-solve-time.over i{background:var(--red-d)}
 .q-seg::before{content:"";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);
   height:.09rem;border-radius:9.99rem;background:var(--line);transition:background .3s,height .3s}
 .q-seg.ok::before{background:var(--green)}
@@ -1555,7 +1570,10 @@ body.quizzing .app{min-height:100dvh}
       <div class="q-meta-title" id="q-meta"></div>
       <button class="iconbtn" id="btn-quit" aria-label="학습 나가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     </div>
-    <div class="q-nav" id="quiz-nav" role="img" aria-label="1 / 10"></div>
+    <div class="q-nav-row">
+      <div class="q-nav" id="quiz-nav" role="group" aria-label="1 / 10"></div>
+      <div class="q-solve-time" id="q-solve-time" role="timer" aria-label="푼 시간 0분 0초, 기준 10분"><i id="q-solve-fill"></i><span id="q-solve-text">0:00 / 10:00</span></div>
+    </div>
     <div class="q-type" id="q-type"></div>
     <div class="q-title-row">
       <div class="q-timer" id="q-timer" role="timer" aria-label="남은 시간 60초">
@@ -2925,13 +2943,21 @@ function serQuiz(quiz){
     weak:quiz.weak||{},weakType:quiz.weakType||{},adaptNote:quiz.adaptNote||"stay",
     nextReason:quiz.nextReason||"fresh",states:quiz.states||[],
     slotReason:quiz.slotReason||{},variants:quiz.variants||{},
+    solveMs:Math.round((quiz.solveMs||0)+
+      (quiz.solveRunStart?Date.now()-quiz.solveRunStart:0)),
     due:(quiz.due||[]).filter(function(d){return d&&!d.placed;})};
 }
 function deQuiz(quiz){
   if(!quiz||!validSeq(quiz.seq)||typeof quiz.lesson!=="number")return null;
+  var results=deResults(quiz.results);
+  /* 옛 저장본에는 전체 푼 시간이 없어 문항별 걸린 시간 합으로 이어 둔다 */
+  var solveMs=(typeof quiz.solveMs==="number"&&isFinite(quiz.solveMs)&&quiz.solveMs>=0)
+    ?quiz.solveMs
+    :results.reduce(function(a,r){
+       return a+((r&&typeof r.elapsedSec==="number")?r.elapsedSec*1000:0);},0);
   return {i:Math.max(0,Math.min(LESSON_Q-1,quiz.i||0)),
     correct:quiz.correct||0,combo:quiz.combo||0,best:quiz.best||0,xp:quiz.xp||0,
-    results:deResults(quiz.results),
+    results:results,solveMs:solveMs,solveRunStart:null,
     selected:(quiz.selected==null?null:quiz.selected),
     orderPicked:Array.isArray(quiz.orderPicked)?quiz.orderPicked.slice():[],
     checked:!!quiz.checked,advancing:false,lesson:quiz.lesson,
@@ -4320,6 +4346,7 @@ function quizInProgress(){
 function startQuiz(){
   closeSheet();
   stopQTimer(true);
+  pauseSolveTimer(); /* 이어 풀면 renderQuestion에서 다시 센다 */
   clearTimeout(advanceTimer);advanceTimer=null;
   $("#view-quiz").classList.remove("q-exit");
   clearQuizOverlays();
@@ -4367,6 +4394,7 @@ function startQuiz(){
   S.quiz={i:0,correct:0,combo:0,best:0,xp:0,results:[],selected:null,orderPicked:[],
     checked:false,advancing:false,lesson:lesson,ability:ability,seq:seq,
     weak:{},weakType:{},adaptNote:"stay",nextQ:null,nextReason:"fresh",states:[],
+    solveMs:0,solveRunStart:null,
     slotReason:plan._slotReason||{},variants:plan._variants||{},
     due:(plan._due||[]).filter(function(d){return !d.placed}),lastSchedule:null};
   show("quiz");renderQuestion();saveHistory();
@@ -4467,6 +4495,74 @@ function startQTimer(){
     }
   },100);
 }
+/* ---------- 전체 푼 시간: 10분 기준, 이동 버튼 오른쪽 알약 ----------
+   문제 화면에 있는 동안만 센다. 나가기·앱 전환·종료 때는 멈춰
+   저장하고, 돌아오면 그 시간부터 이어서 센다(문항별 1분 타이머와
+   같은 방식). 10분을 넘으면 알약이 빨간색으로 바뀐다 */
+var SOLVE_TARGET_MS=600000,solveTimerId=null,solvePaintSec=-1;
+var SOLVE_LABEL={ko:"푼 시간 {m}분 {s}초, 기준 10분{over}",
+  en:"Time spent {m} min {s} sec, target 10 min{over}",
+  zh:"已用时{m}分{s}秒，目标10分钟{over}",
+  ja:"解いた時間 {m}分{s}秒、目安10分{over}",
+  vi:"Thời gian đã làm {m} phút {s} giây, mốc 10 phút{over}",
+  th:"เวลาที่ใช้ {m} นาที {s} วินาที เป้า 10 นาที{over}",
+  mn:"Бодсон хугацаа {m} минут {s} секунд, зорилт 10 минут{over}",
+  fr:"Temps passé {m} min {s} s, objectif 10 min{over}"};
+var SOLVE_OVER={ko:", 10분 초과",en:", over 10 min",zh:"，已超过10分钟",
+  ja:"、10分超過",vi:", quá 10 phút",th:", เกิน 10 นาที",
+  mn:", 10 минутаас хэтэрсэн",fr:", plus de 10 min"};
+function solveMsNow(quiz){
+  return (quiz.solveMs||0)+(quiz.solveRunStart?Date.now()-quiz.solveRunStart:0);
+}
+function paintSolveTime(){
+  var el=$("#q-solve-time");if(!el)return;
+  var ms=S.quiz?solveMsNow(S.quiz):0;
+  var sec=Math.floor(ms/1000),over=ms>=SOLVE_TARGET_MS;
+  $("#q-solve-fill").style.width=
+    Math.min(100,ms/SOLVE_TARGET_MS*100).toFixed(1)+"%";
+  el.classList.toggle("over",over);
+  if(sec===solvePaintSec)return;
+  solvePaintSec=sec;
+  var m=Math.floor(sec/60),ss=sec%60;
+  $("#q-solve-text").textContent=m+":"+("0"+ss).slice(-2)+" / 10:00";
+  el.setAttribute("aria-label",(SOLVE_LABEL[S.lang]||SOLVE_LABEL.ko)
+    .replace("{m}",m).replace("{s}",ss)
+    .replace("{over}",over?(SOLVE_OVER[S.lang]||SOLVE_OVER.ko):""));
+}
+function startSolveTimer(){
+  var quiz=S.quiz;if(!quiz)return;
+  if(!quiz.solveRunStart)quiz.solveRunStart=Date.now();
+  if(!solveTimerId)solveTimerId=setInterval(function(){
+    if(!S.quiz||!$("#view-quiz").classList.contains("on")){
+      pauseSolveTimer();return;
+    }
+    paintSolveTime();
+  },250);
+  paintSolveTime();
+}
+function pauseSolveTimer(){
+  var quiz=S.quiz;
+  if(quiz&&quiz.solveRunStart){
+    quiz.solveMs=(quiz.solveMs||0)+(Date.now()-quiz.solveRunStart);
+    quiz.solveRunStart=null;
+  }
+  if(solveTimerId){clearInterval(solveTimerId);solveTimerId=null;}
+  paintSolveTime();
+}
+/* 앱을 벗어나면 멈춰 저장하고, 돌아오면 문제 화면에서 이어 센다 */
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){
+    if(S.quiz&&$("#view-quiz").classList.contains("on")){
+      pauseSolveTimer();saveHistory();
+    }
+  }else if(S.quiz&&$("#view-quiz").classList.contains("on")&&
+           S.quiz.results.filter(Boolean).length<LESSON_Q){
+    startSolveTimer();
+  }
+});
+window.addEventListener("pagehide",function(){
+  if(S.quiz){pauseSolveTimer();saveHistory();}
+});
 function renderQuizNav(){
   var quiz=S.quiz,nav=$("#quiz-nav");if(!quiz||!nav)return;
   var goLabel={ko:"{n}번 문제로 이동",en:"Go to question {n}",zh:"转到第{n}题",ja:"{n}問目へ移動",
@@ -4640,6 +4736,7 @@ function renderQuestion(){
   }
   /* 새 문제는 60초부터, 풀다 만 문제는 남은 시간부터 이어서 센다 */
   startQTimer();
+  startSolveTimer(); /* 전체 푼 시간도 이어서 센다 */
 }
 function renderOrderLine(){
   var q=QUESTIONS[S.quiz.seq[S.quiz.i]],line=$("#answer-line");
@@ -5115,6 +5212,7 @@ function nextQuestion(){
 $("#btn-quit").addEventListener("click",function(){
   SFX.click();
   stopQTimer(true); /* 나가 있는 동안은 세지 않고, 돌아오면 이어서 센다 */
+  pauseSolveTimer();
   clearTimeout(advanceTimer);advanceTimer=null;
   $("#view-quiz").classList.remove("q-exit");
   if(S.quiz){S.quiz.advancing=false;saveCurrentState();} /* 나가도 오늘 세트는 그대로 고정 */
@@ -5277,6 +5375,7 @@ function openLessonReport(n){
 }
 function finishQuiz(){
   stopQTimer(false);
+  pauseSolveTimer();
   var quiz=S.quiz,acc=Math.round(quiz.correct/LESSON_Q*100);
   S.dayPlan=null; /* 오늘 세트 종료: 쌓인 예약이 내일 세트가 된다 */
   S.ability=quiz.ability;
