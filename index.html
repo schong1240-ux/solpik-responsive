@@ -1349,8 +1349,10 @@ html,body{overflow-x:clip;max-width:100%}
    배율로 함께 커진다. 위 규칙들의 rem 단위가 그 기준이다
    (390px에서 1rem=100px라 휴대폰 화면은 기존과 똑같다).
    배율은 폭으로만 정한다. 높이는 배율에 관여하지 않는다:
-   - 흰 바탕은 화면 폭을 따라 넓어지다 960px에서 멈추고,
-     그 이상 넓은 만큼만 좌우 여백으로 남는다.
+   - 흰 바탕은 화면 폭을 따라 넓어지다 900px에서 멈추고,
+     그 이상 넓은 만큼만 좌우 여백으로 남는다. 창이 900px보다
+     좁으면 창 폭에 맞춰 줄어든다(루트 배율이 본문 폭 3.9rem을
+     정하므로 상한은 루트 배율 쪽에서 건다).
    - 넓고 낮은 창에서는 세로가 그만큼 길어져 스크롤된다.
      높이 때문에 배율을 줄여 좌우를 좁히지 않는다.
    오늘의 학습(위)과 학습 여정(아래)은 최소 높이도, 남는
@@ -1364,7 +1366,7 @@ html,body{overflow-x:clip;max-width:100%}
    문제 화면도 같은 폭 배율을 쓰고, 확인 바는 문제 바로
    아래에 붙은 채로 긴 문제에서만 아래에 달라붙는다.
    ============================================================ */
-html{font-size:min(calc(100vw/3.9),calc(960px/3.9))}
+html{font-size:min(calc(100vw/3.9),calc(900px/3.9))}
 body{font-size:.16rem}
 .app{width:100%;max-width:3.9rem;
   min-height:calc(100dvh - .72rem - var(--bottom-pad))}
@@ -1387,6 +1389,11 @@ body.quizzing .app{min-height:100dvh}
 #view-home .journey{flex:1 1 auto;min-height:2.16rem;padding:.06rem 0 .05rem}
 #view-home .stage .slabel{margin-top:.04rem}
 #view-home .jbar-labels{margin-top:.02rem}
+/* 넓은 화면(태블릿·PC)에서는 문제 보기를 2열로 둔다.
+   휴대폰 폭에서는 기존 1열 그대로다 */
+@media(min-width:620px){
+  .options{grid-template-columns:1fr 1fr;align-items:stretch}
+}
 </style>
 </head>
 <body>
