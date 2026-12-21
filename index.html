@@ -1720,6 +1720,64 @@ body.quizzing .app{min-height:100dvh}
     padding:calc(5px + var(--hd)*.002) 2px calc(4px + var(--hd)*.002)}
   .bottomnav button svg{width:calc(24px + var(--hd)*.006);height:calc(24px + var(--hd)*.006)}
 }
+/* ============================================================
+   홈 비율 최종 정리 (100% 좁은 창 지적 반영)
+   - 홈이 내용 높이에서 끝나 아래에 큰 빈 공간이 남던 것을
+     없앤다. 상단 메뉴~하단 메뉴 사이 높이를 홈이 전부 차지하고,
+     오늘의 학습:학습 여정이 어느 폭·높이에서도 6:4로 나뉜다.
+     남는 높이는 카드 아래 빈 공간이 아니라 카드 안 간격
+     (오늘 패널 행 사이, 여정 머리말~노드~슬라이더 사이)으로
+     고르게 나눠 가진다. 시작 버튼은 가로 전폭·고정 높이라
+     높이가 늘어도 세로로 늘어나지 않는다.
+   - 노드와 노드 간격(슬롯)을 줄여 좁은 창에서 노드가 과하게
+     크지 않고 한 번에 더 많은 차시가 보이게 한다. 노드·글자·
+     여백은 모두 --hd(390px를 넘는 폭, 최대 890px)에 비례해
+     함께 커지고 작아진다.
+   - 세로 여백을 조금씩 줄여 1280px 폭에서도 상단~하단 메뉴가
+     한 화면(높이 약 800px 이상)에 들어가게 한다. 창이 그보다
+     낮으면 최소 높이 아래로는 눌리지 않고 스크롤된다.
+   ============================================================ */
+@media(min-width:391px){
+  body{display:flex;flex-direction:column;min-height:100dvh}
+  .app{flex:1 0 auto;min-height:0}
+  .bottomnav{flex:none}
+  #view-home{--node:calc(50px + var(--hd)*.008);
+    --slot:calc(var(--node) + 22px + var(--hd)*.01)}
+  #view-home.on{flex:1 1 auto;display:grid;grid-template-columns:minmax(0,1fr);
+    grid-template-rows:minmax(calc(345px + var(--hd)*.07),1.5fr)
+      minmax(calc(232px + var(--hd)*.045),1fr);
+    gap:calc(10px + var(--hd)*.005);min-height:0;
+    padding:calc(10px + var(--hd)*.005) calc(16px + var(--hd)*.014)
+      calc(12px + var(--hd)*.005)}
+  /* 오늘의 학습: 카드가 6 몫을 채우고, 패널 행 간격이 남는 높이를 나눈다 */
+  #view-home .hero{height:100%;min-height:0;gap:calc(10px + var(--hd)*.004);
+    padding:calc(12px + var(--hd)*.006) calc(18px + var(--hd)*.02)}
+  #view-home .today-panel{flex:1 1 auto;min-height:0;justify-content:space-evenly;
+    gap:calc(8px + var(--hd)*.003);
+    padding:calc(12px + var(--hd)*.008) calc(18px + var(--hd)*.02)}
+  #view-home .btn{height:calc(48px + var(--hd)*.008);
+    min-height:calc(48px + var(--hd)*.008);
+    max-height:calc(48px + var(--hd)*.008)}
+  /* 학습 여정: 카드가 4 몫을 채우고 노드 줄이 가운데에 온다 */
+  #view-home #path-mini{height:100%;min-height:0}
+  #view-home .journey{height:100%;min-height:0;display:flex;flex-direction:column;
+    padding:calc(9px + var(--hd)*.004) 0 calc(9px + var(--hd)*.004)}
+  #view-home .journey-scroll{flex:1 1 auto;min-height:0;align-items:center}
+  #view-home .journey-track{padding-top:calc(30px + var(--hd)*.004);
+    padding-bottom:calc(3px + var(--hd)*.002)}
+  #view-home .track-line{top:calc(30px + var(--hd)*.004 + var(--node)/2
+    - (7px + var(--hd)*.003)/2)}
+  #view-home .stage .schar{top:calc(-30px - var(--hd)*.004)}
+  #view-home .stage .slabel{margin-top:calc(6px + var(--hd)*.002)}
+  #view-home .jbar{margin-top:calc(8px + var(--hd)*.004)}
+  #view-home .jbar-labels{margin-top:calc(5px + var(--hd)*.002)}
+  /* 상단·하단 메뉴 세로 높이도 조금 줄여 한 화면에 맞춘다 */
+  .topbar{padding-top:calc(5px + var(--hd)*.002);
+    padding-bottom:calc(5px + var(--hd)*.002)}
+  .bottomnav button{min-height:calc(46px + var(--hd)*.004)}
+  .bottomnav button svg{width:calc(22px + var(--hd)*.005);
+    height:calc(22px + var(--hd)*.005)}
+}
 </style>
 </head>
 <body>
