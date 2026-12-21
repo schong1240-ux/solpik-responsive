@@ -1611,20 +1611,116 @@ body.quizzing .app{min-height:100dvh}
   #view-home .jbar-labels{font-size:calc(11.3px + var(--hd)*.0064);
     line-height:1.15;margin-top:calc(1px + var(--hd)*.0011)}
 }
-/* 넓은 화면: 오늘의 학습 패널은 왼쪽에 제목·칩·멘트·진행바,
-   오른쪽 단에 시작 버튼을 세로로 길게 둬 폭을 채운다 */
-@media(min-width:900px){
-  #view-home .today-panel{display:grid;
-    grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);
-    grid-template-areas:"row row" "meta btn" "lesson btn" "gbar btn";
-    column-gap:calc(16px + var(--hd)*.009);
-    row-gap:calc(8px + var(--hd)*.0045);
-    align-content:space-evenly}
-  #view-home .today-panel .row{grid-area:row}
-  #view-home .today-panel .meta{grid-area:meta;margin:0;align-self:center}
-  #view-home .today-lesson{grid-area:lesson;margin:0;align-self:center}
-  #view-home .gbar{grid-area:gbar;margin:0;align-self:center}
-  #view-home .today-panel .btn{grid-area:btn;align-self:stretch;height:100%}
+/* ============================================================
+   홈 확대·축소 + 여백 정리 (최종 규칙)
+   문제 화면처럼 폭에 비례해 확대·축소되되, 빡빡하지 않게:
+   - 시작 버튼은 오른쪽 단에 세로로 늘어난 큰 네모가 아니라,
+     원래대로 패널 전폭의 가로로 긴 버튼이다. 높이는 폭에
+     비례해 조금만 커지고(1280px에서 60px) 창 높이가 커져도
+     (브라우저 축소) 더 늘어나지 않는다.
+   - 홈 카드는 창 높이를 억지로 채우지 않는다. 오늘의 학습과
+     학습 여정은 내용 높이만큼만 차지하고, 남는 높이는 카드
+     아래 빈 공간으로 남는다. 그래서 축소해도 카드 안이
+     벌어지거나 버튼만 커지지 않고, 비율 그대로 작아진다.
+   - 글자는 한 단계 줄이고 카드 안팎 여백·간격은 넉넉히
+     줘서 요소끼리 붙지 않게 한다. 노드도 줄이고 노드 사이
+     간격과 이름 위 간격을 넓힌다.
+   - 본문 상한 1280px 유지: 그 안에서는 --hd(390px를 넘는
+     폭, 최대 890px)에 비례해 글자·여백·버튼·노드가 함께
+     변하고, 1280px를 넘으면 본문이 가운데 정렬된 채 좌우
+     여백만 늘어난다.
+   ============================================================ */
+@media(min-width:391px){
+  html{--hd:calc(clamp(390px,100vw,1280px) - 390px)}
+  #view-home{--node:calc(54px + var(--hd)*.011);
+    --slot:calc(var(--node) + 28px + var(--hd)*.018)}
+  /* 홈 전체: 높이 채우기 해제, 카드 사이 간격 넉넉히 */
+  #view-home.on{display:flex;flex-direction:column;flex:none;
+    gap:calc(12px + var(--hd)*.007);min-height:0;
+    padding:calc(12px + var(--hd)*.007) calc(16px + var(--hd)*.014)
+      calc(14px + var(--hd)*.007)}
+  /* 오늘의 학습 카드 */
+  #view-home .hero{flex:none;display:flex;flex-direction:column;
+    gap:calc(12px + var(--hd)*.005);
+    padding:calc(14px + var(--hd)*.007) calc(18px + var(--hd)*.02)}
+  #view-home .hero-top{gap:calc(12px + var(--hd)*.01)}
+  #view-home .hero-face{width:calc(50px + var(--hd)*.02)}
+  #view-home .hero-text>b{font-size:calc(20px + var(--hd)*.011);line-height:1.25}
+  #view-home .hero-text>span{font-size:calc(13.6px + var(--hd)*.006);
+    line-height:1.5;margin-top:calc(3px + var(--hd)*.003)}
+  #view-home .hero-text>small{font-size:calc(11.4px + var(--hd)*.005);
+    margin-top:calc(2px + var(--hd)*.002)}
+  #view-home .goal-signal{gap:calc(6px + var(--hd)*.004)}
+  #view-home .signal-lights{gap:calc(6px + var(--hd)*.004);
+    padding:calc(6px + var(--hd)*.004) calc(10px + var(--hd)*.007)}
+  #view-home .signal-lights i{width:calc(11px + var(--hd)*.006);
+    height:calc(11px + var(--hd)*.006)}
+  #view-home .goal-signal .gs-label{font-size:calc(10.7px + var(--hd)*.005)}
+  #view-home .goal-signal .gs-num{font-size:calc(24px + var(--hd)*.008)}
+  /* 오늘의 문항 패널: 세로 쌓기 + 넉넉한 간격, 버튼은 가로 전폭 */
+  #view-home .today-panel{flex:none;display:flex;flex-direction:column;
+    justify-content:flex-start;gap:calc(10px + var(--hd)*.003);
+    margin-top:0;
+    padding:calc(14px + var(--hd)*.009) calc(18px + var(--hd)*.02)}
+  #view-home .today-panel .row{gap:calc(12px + var(--hd)*.01)}
+  #view-home .today-panel h2{font-size:calc(18.2px + var(--hd)*.009);line-height:1.3}
+  #view-home .goal span{font-size:calc(10.8px + var(--hd)*.005);
+    margin-bottom:calc(3px + var(--hd)*.002)}
+  #view-home .goal b{font-size:calc(18.5px + var(--hd)*.009)}
+  #view-home .today-panel .meta{gap:calc(8px + var(--hd)*.006);margin:0}
+  #view-home .pill{font-size:calc(12.5px + var(--hd)*.005);
+    padding:calc(4px + var(--hd)*.002) calc(11px + var(--hd)*.007)}
+  #view-home .today-lesson{font-size:calc(13.1px + var(--hd)*.0055);
+    line-height:1.55;margin:0}
+  #view-home .gbar{height:calc(10px + var(--hd)*.004);margin:0}
+  #view-home .btn{width:100%;align-self:stretch;
+    font-size:calc(17.2px + var(--hd)*.006);
+    height:calc(50px + var(--hd)*.011);
+    min-height:calc(50px + var(--hd)*.011);
+    max-height:calc(50px + var(--hd)*.011);
+    padding:0 calc(18px + var(--hd)*.014)}
+  /* 학습 여정: 내용 높이만큼, 노드·이름·슬라이더 간격 넉넉히 */
+  #view-home #path-mini{flex:none;min-height:0}
+  #view-home .journey{flex:none;height:auto;min-height:0;
+    padding:calc(11px + var(--hd)*.005) 0 calc(11px + var(--hd)*.005)}
+  #view-home .journey-head{gap:calc(10px + var(--hd)*.008);
+    padding:0 calc(18px + var(--hd)*.02)}
+  #view-home .journey-head h2{font-size:calc(17px + var(--hd)*.007)}
+  #view-home .journey-head .map-chip{font-size:calc(11.9px + var(--hd)*.005);
+    padding:calc(5px + var(--hd)*.003) calc(11px + var(--hd)*.006)}
+  #view-home .quest-btn{font-size:calc(12.2px + var(--hd)*.006);
+    min-height:calc(36px + var(--hd)*.005);
+    padding:calc(5px + var(--hd)*.003) calc(12px + var(--hd)*.007)
+      calc(5px + var(--hd)*.003) calc(8px + var(--hd)*.005)}
+  #view-home .journey-track{padding-top:calc(36px + var(--hd)*.005);
+    padding-bottom:calc(4px + var(--hd)*.002)}
+  #view-home .track-line{height:calc(7px + var(--hd)*.003);
+    top:calc(36px + var(--hd)*.005 + var(--node)/2 - (7px + var(--hd)*.003)/2)}
+  #view-home .stage .snode{font-size:calc(20px + var(--hd)*.01)}
+  #view-home .stage .schar{width:calc(34px + var(--hd)*.008);
+    top:calc(-36px - var(--hd)*.004)}
+  #view-home .stage .slabel{margin-top:calc(8px + var(--hd)*.003);min-height:0}
+  #view-home .stage .slabel b{font-size:calc(12.1px + var(--hd)*.005);line-height:1.3}
+  #view-home .stage .slabel small{font-size:calc(10.9px + var(--hd)*.004);
+    line-height:1.3;margin-top:calc(2px + var(--hd)*.002)}
+  #view-home .jbar{margin:calc(10px + var(--hd)*.005) calc(20px + var(--hd)*.02) 0}
+  #view-home .jbar-labels{font-size:calc(11.3px + var(--hd)*.0045);
+    line-height:1.3;margin-top:calc(6px + var(--hd)*.003)}
+  /* 상단·하단 메뉴도 같은 비율로 여백을 넉넉히 */
+  .topbar{padding:calc(6px + var(--hd)*.002) calc(16px + var(--hd)*.014)}
+  .profile-chip{max-width:calc(118px + var(--hd)*.09)}
+  .profile-avatar{width:calc(34px + var(--hd)*.01);height:calc(34px + var(--hd)*.01)}
+  .profile-id b{font-size:calc(13.5px + var(--hd)*.004)}
+  .profile-id small{font-size:calc(10px + var(--hd)*.003)}
+  .stat{font-size:calc(13px + var(--hd)*.005)}
+  .stat svg{width:calc(17px + var(--hd)*.006);height:calc(17px + var(--hd)*.006)}
+  .top-settings{width:calc(34px + var(--hd)*.01);height:calc(34px + var(--hd)*.01)}
+  .bottomnav{padding:calc(4px + var(--hd)*.002) calc(12px + var(--hd)*.01)
+    calc(4px + var(--hd)*.002 + var(--bottom-pad))}
+  .bottomnav button{min-height:calc(48px + var(--hd)*.006);gap:calc(2px + var(--hd)*.002);
+    font-size:calc(11.5px + var(--hd)*.004);
+    padding:calc(5px + var(--hd)*.002) 2px calc(4px + var(--hd)*.002)}
+  .bottomnav button svg{width:calc(24px + var(--hd)*.006);height:calc(24px + var(--hd)*.006)}
 }
 </style>
 </head>
