@@ -171,20 +171,21 @@ h1,h2,h3,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;word-b
 /* 10-question navigation strip: tap a segment to move to that question */
 .q-nav{display:flex;align-items:center;gap:.04rem;margin:.04rem .02rem 0}
 .q-seg{flex:1;min-width:0;height:.26rem;padding:0;position:relative;background:none}
-/* 문항 이동 버튼 줄 오른쪽 끝에 붙는 푼 시간 알약: 이동 버튼과 같은
-   알약 모양이되 노란색으로 구분하고, 10분 기준 채움이 차오른다.
-   10분을 넘으면 빨간색으로 바뀐다 */
+/* 문항 이동 버튼 줄 오른쪽 끝에 붙는 남은 시간 알약: 이동 버튼과 같은
+   알약 모양이되 노란색으로 구분한다. 10:00에서 시작해 남은 시간이
+   줄어들고, 노란 채움도 남은 시간에 맞춰 줄어든다.
+   0:00이 되면 알약이 빨간색으로 바뀐다 */
 .q-nav-row{display:flex;align-items:center;gap:.04rem;margin:.04rem .02rem 0}
 .q-nav-row .q-nav{flex:1;min-width:0;margin:0}
-.q-solve-time{position:relative;flex:none;min-width:1.04rem;height:.24rem;
+.q-solve-time{position:relative;flex:none;min-width:.76rem;height:.24rem;
   border-radius:9.99rem;background:#ffedb3;color:#664d00;overflow:hidden;
   display:flex;align-items:center;justify-content:center;padding:0 .09rem;
   font-size:.115rem;font-weight:900;line-height:1;white-space:nowrap;
   font-variant-numeric:tabular-nums}
-.q-solve-time i{position:absolute;left:0;top:0;bottom:0;width:0;
+.q-solve-time i{position:absolute;left:0;top:0;bottom:0;width:100%;
   background:var(--yellow);border-radius:inherit}
 .q-solve-time span{position:relative}
-.q-solve-time.over{background:var(--red-bg);color:#fff}
+.q-solve-time.over{background:var(--red-d);color:#fff}
 .q-solve-time.over i{background:var(--red-d)}
 .q-seg::before{content:"";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);
   height:.09rem;border-radius:9.99rem;background:var(--line);transition:background .3s,height .3s}
@@ -1507,6 +1508,124 @@ body.quizzing .app{min-height:100dvh}
     gap:.16rem;align-items:start;margin-top:.16rem}
   #view-result .result-notes .card{margin-top:0;min-width:0}
 }
+
+/* ============================================================
+   홈 비례 확대: 문제 화면처럼 화면 폭에 비례해 홈 글자·카드·
+   노드·버튼이 함께 확대·축소된다.
+   예전에는 홈 글자 크기를 정하는 clamp()의 가운데 값이
+   화면 폭(vw)이 아닌 고정 rem이라, 창이 390px에서 1280px로
+   3.28배 넓어져도 루트 배율(100→128px)만큼인 1.28배만
+   커져 카드 안에 빈 공간이 많았다.
+   이제 390px 휴대폰 화면을 기준(아래 px 값 = 390px 실측)으로
+   두고, 폭이 390px를 넘는 만큼(--hd, 최대 890px) 모든 홈
+   요소가 같은 비율로 커진다. 1280px에서 배율이 멈추고
+   본문도 1280px 상한 그대로 가운데 정렬된다. 390px 이하
+   휴대폰 화면은 기존 규칙 그대로다.
+   1280px 목표 크기: 목표 제목 38px, 오늘의 문항 34px,
+   칩 21px, 멘트 22px, 시작 버튼 29px/높이 78px 이상,
+   여정 제목 29px, 노드 88px, 노드 이름 19px.
+   오늘의 학습:학습 여정 6:4와 상단~하단 메뉴 한 화면
+   표시는 그대로다. 넓은 화면(900px 이상)에서는 오늘의
+   학습 패널 안에서 시작 버튼을 오른쪽 단으로 옮겨(문제
+   보기가 2열이 되는 것과 같은 방식) 커진 글자가 세로를
+   넘치지 않게 하고, 패널 폭을 내용으로 채운다.
+   ============================================================ */
+@media(min-width:391px){
+  #view-home{
+    --hd:calc(clamp(390px,100vw,1280px) - 390px);
+    --node:calc(54px + var(--hd)*.0382);
+    --slot:calc(var(--node) + 20px + var(--hd)*.0135);
+    --htrack:calc(31px - var(--hd)*.0056);
+  }
+  /* 오늘의 학습 카드 */
+  #view-home .hero{padding:calc(9px + var(--hd)*.0056) calc(12.5px + var(--hd)*.0208)}
+  #view-home .hero-top{gap:calc(11px + var(--hd)*.0101)}
+  #view-home .hero-face{width:calc(56px + var(--hd)*.0517)}
+  #view-home .hero-text>b{font-size:calc(20px + var(--hd)*.0202)}
+  #view-home .hero-text>span{font-size:calc(13.6px + var(--hd)*.0117)}
+  #view-home .hero-text>small{font-size:calc(11.4px + var(--hd)*.0085)}
+  #view-home .goal-signal{gap:calc(5px + var(--hd)*.0034)}
+  #view-home .signal-lights{gap:calc(5.6px + var(--hd)*.0038);
+    padding:calc(5.6px + var(--hd)*.0038) calc(8.7px + var(--hd)*.006)}
+  #view-home .signal-lights i{width:calc(11px + var(--hd)*.0079);
+    height:calc(11px + var(--hd)*.0079)}
+  #view-home .goal-signal .gs-label{font-size:calc(10.7px + var(--hd)*.0071)}
+  #view-home .goal-signal .gs-num{font-size:calc(24.2px + var(--hd)*.02)}
+  #view-home .today-panel{margin-top:calc(7px + var(--hd)*.0056);
+    padding:calc(9px + var(--hd)*.0056) calc(12px + var(--hd)*.0157)}
+  #view-home .today-panel .row{gap:calc(12px + var(--hd)*.009)}
+  #view-home .today-panel h2{font-size:calc(18.2px + var(--hd)*.0178)}
+  #view-home .goal span{font-size:calc(10.8px + var(--hd)*.007);
+    margin-bottom:calc(2px + var(--hd)*.0011)}
+  #view-home .goal b{font-size:calc(18.5px + var(--hd)*.0152)}
+  #view-home .today-panel .meta{gap:calc(6px + var(--hd)*.0045);
+    margin:calc(5px + var(--hd)*.0045) 0}
+  #view-home .pill{font-size:calc(12.5px + var(--hd)*.0096);
+    padding:calc(4px + var(--hd)*.0034) calc(9px + var(--hd)*.009)}
+  #view-home .today-lesson{font-size:calc(13.1px + var(--hd)*.01);
+    margin-bottom:calc(6px + var(--hd)*.0045)}
+  #view-home .gbar{height:calc(10px + var(--hd)*.0067);
+    margin-bottom:calc(7px + var(--hd)*.0045)}
+  #view-home .btn{font-size:calc(17.2px + var(--hd)*.0133);
+    min-height:calc(48px + var(--hd)*.0337);
+    padding:calc(10px + var(--hd)*.0067) calc(18px + var(--hd)*.0112)}
+  /* 학습 여정 */
+  #view-home .journey{padding:calc(4.5px - var(--hd)*.0017) 0 calc(4px - var(--hd)*.0011)}
+  #view-home .journey-head{gap:calc(8px + var(--hd)*.0067);
+    padding:0 calc(14px + var(--hd)*.0157)}
+  #view-home .journey-head h2{font-size:calc(17px + var(--hd)*.0135)}
+  #view-home .journey-head .map-chip{font-size:calc(11.9px + var(--hd)*.0069);
+    padding:calc(5px + var(--hd)*.0022) calc(11px + var(--hd)*.0056)}
+  #view-home .quest-btn{font-size:calc(12.2px + var(--hd)*.0076);
+    min-height:calc(34px + var(--hd)*.0045);gap:calc(6px + var(--hd)*.0034);
+    padding:4px calc(10px + var(--hd)*.0067) 4px calc(6px + var(--hd)*.0045)}
+  #view-home .quest-btn svg{width:calc(26px + var(--hd)*.0067);
+    height:calc(24px + var(--hd)*.0022)}
+  #view-home .quest-btn .qbadge{font-size:calc(11px + var(--hd)*.0056);
+    padding:calc(1.5px + var(--hd)*.0017) calc(7px + var(--hd)*.0034)}
+  #view-home .journey-track{padding-top:var(--htrack);
+    padding-bottom:calc(3.5px + var(--hd)*.0017)}
+  #view-home .track-line{height:calc(7px + var(--hd)*.0045);
+    top:calc(var(--htrack) + var(--node)/2 - (7px + var(--hd)*.0045)/2)}
+  #view-home .stage .snode{font-size:calc(20px + var(--hd)*.0157)}
+  #view-home .stage .sbadge{width:calc(23px + var(--hd)*.0101);
+    height:calc(23px + var(--hd)*.0101);
+    right:calc((var(--slot) - var(--node))/2 - 7px - var(--hd)*.0056);
+    top:calc(-5px - var(--hd)*.0034)}
+  #view-home .stage .sbadge svg{width:calc(14px + var(--hd)*.0067);
+    height:calc(14px + var(--hd)*.0067)}
+  #view-home .stage .schar{width:calc(34px + var(--hd)*.0157);
+    top:calc(-36px + var(--hd)*.0067)}
+  #view-home .stage-stars .star-ic svg{width:calc(14px + var(--hd)*.0022);
+    height:calc(14px + var(--hd)*.0022)}
+  #view-home .stage .slabel{margin-top:calc(2.5px - var(--hd)*.0006);min-height:0}
+  #view-home .stage .slabel b{font-size:calc(12.1px + var(--hd)*.0078);line-height:1.15}
+  #view-home .stage .slabel small{font-size:calc(10.9px + var(--hd)*.0057);
+    line-height:1.15;margin-top:calc(1px + var(--hd)*.0022)}
+  #view-home .jbar{margin:.01rem calc(16px + var(--hd)*.018) 0}
+  #view-home .jbar-track{height:calc(14px + var(--hd)*.0011)}
+  #view-home .jbar-thumb{height:calc(20px + var(--hd)*.0067)}
+  #view-home .jbar-tick{height:calc(20px + var(--hd)*.0067)}
+  #view-home .jbar-marker{width:calc(12px + var(--hd)*.0045);
+    height:calc(12px + var(--hd)*.0045)}
+  #view-home .jbar-labels{font-size:calc(11.3px + var(--hd)*.0064);
+    line-height:1.15;margin-top:calc(1px + var(--hd)*.0011)}
+}
+/* 넓은 화면: 오늘의 학습 패널은 왼쪽에 제목·칩·멘트·진행바,
+   오른쪽 단에 시작 버튼을 세로로 길게 둬 폭을 채운다 */
+@media(min-width:900px){
+  #view-home .today-panel{display:grid;
+    grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);
+    grid-template-areas:"row row" "meta btn" "lesson btn" "gbar btn";
+    column-gap:calc(16px + var(--hd)*.009);
+    row-gap:calc(8px + var(--hd)*.0045);
+    align-content:space-evenly}
+  #view-home .today-panel .row{grid-area:row}
+  #view-home .today-panel .meta{grid-area:meta;margin:0;align-self:center}
+  #view-home .today-lesson{grid-area:lesson;margin:0;align-self:center}
+  #view-home .gbar{grid-area:gbar;margin:0;align-self:center}
+  #view-home .today-panel .btn{grid-area:btn;align-self:stretch;height:100%}
+}
 </style>
 </head>
 <body>
@@ -1571,7 +1690,7 @@ body.quizzing .app{min-height:100dvh}
     </div>
     <div class="q-nav-row">
       <div class="q-nav" id="quiz-nav" role="group" aria-label="1 / 10"></div>
-      <div class="q-solve-time" id="q-solve-time" role="timer" aria-label="푼 시간 0분 0초, 기준 10분"><i id="q-solve-fill"></i><span id="q-solve-text">0:00 / 10:00</span></div>
+      <div class="q-solve-time" id="q-solve-time" role="timer" aria-label="남은 시간 10분 0초"><i id="q-solve-fill"></i><span id="q-solve-text">10:00</span></div>
     </div>
     <div class="q-type" id="q-type"></div>
     <div class="q-title-row">
@@ -4494,36 +4613,41 @@ function startQTimer(){
     }
   },100);
 }
-/* ---------- 전체 푼 시간: 10분 기준, 이동 버튼 오른쪽 알약 ----------
+/* ---------- 남은 시간: 10:00에서 줄어드는 카운트다운 ----------
+   이동 버튼 오른쪽 알약에 남은 시간 하나만 표시한다
+   (10:00 → 9:59 → 9:58 … → 0:00). 노란 채움도 남은 시간에
+   맞춰 줄어들고, 0:00이 되면 알약이 빨간색으로 바뀐다.
    문제 화면에 있는 동안만 센다. 나가기·앱 전환·종료 때는 멈춰
    저장하고, 돌아오면 그 시간부터 이어서 센다(문항별 1분 타이머와
-   같은 방식). 10분을 넘으면 알약이 빨간색으로 바뀐다 */
+   같은 방식) */
 var SOLVE_TARGET_MS=600000,solveTimerId=null,solvePaintSec=-1;
-var SOLVE_LABEL={ko:"푼 시간 {m}분 {s}초, 기준 10분{over}",
-  en:"Time spent {m} min {s} sec, target 10 min{over}",
-  zh:"已用时{m}分{s}秒，目标10分钟{over}",
-  ja:"解いた時間 {m}分{s}秒、目安10分{over}",
-  vi:"Thời gian đã làm {m} phút {s} giây, mốc 10 phút{over}",
-  th:"เวลาที่ใช้ {m} นาที {s} วินาที เป้า 10 นาที{over}",
-  mn:"Бодсон хугацаа {m} минут {s} секунд, зорилт 10 минут{over}",
-  fr:"Temps passé {m} min {s} s, objectif 10 min{over}"};
-var SOLVE_OVER={ko:", 10분 초과",en:", over 10 min",zh:"，已超过10分钟",
-  ja:"、10分超過",vi:", quá 10 phút",th:", เกิน 10 นาที",
-  mn:", 10 минутаас хэтэрсэн",fr:", plus de 10 min"};
+var SOLVE_LABEL={ko:"남은 시간 {m}분 {s}초{over}",
+  en:"Time left {m} min {s} sec{over}",
+  zh:"剩余时间{m}分{s}秒{over}",
+  ja:"残り時間 {m}分{s}秒{over}",
+  vi:"Thời gian còn lại {m} phút {s} giây{over}",
+  th:"เวลาที่เหลือ {m} นาที {s} วินาที{over}",
+  mn:"Үлдсэн хугацаа {m} минут {s} секунд{over}",
+  fr:"Temps restant {m} min {s} s{over}"};
+var SOLVE_OVER={ko:", 시간 종료",en:", time up",zh:"，时间到",
+  ja:"、時間終了",vi:", hết giờ",th:", หมดเวลา",
+  mn:", цаг дууссан",fr:", temps écoulé"};
 function solveMsNow(quiz){
   return (quiz.solveMs||0)+(quiz.solveRunStart?Date.now()-quiz.solveRunStart:0);
 }
 function paintSolveTime(){
   var el=$("#q-solve-time");if(!el)return;
   var ms=S.quiz?solveMsNow(S.quiz):0;
-  var sec=Math.floor(ms/1000),over=ms>=SOLVE_TARGET_MS;
+  var remainMs=Math.max(0,SOLVE_TARGET_MS-ms),over=remainMs<=0;
+  /* 시작 순간 10:00, 1초가 지나면 9:59가 되도록 올림한다 */
+  var sec=Math.ceil(remainMs/1000);
   $("#q-solve-fill").style.width=
-    Math.min(100,ms/SOLVE_TARGET_MS*100).toFixed(1)+"%";
+    (remainMs/SOLVE_TARGET_MS*100).toFixed(1)+"%";
   el.classList.toggle("over",over);
   if(sec===solvePaintSec)return;
   solvePaintSec=sec;
   var m=Math.floor(sec/60),ss=sec%60;
-  $("#q-solve-text").textContent=m+":"+("0"+ss).slice(-2)+" / 10:00";
+  $("#q-solve-text").textContent=m+":"+("0"+ss).slice(-2);
   el.setAttribute("aria-label",(SOLVE_LABEL[S.lang]||SOLVE_LABEL.ko)
     .replace("{m}",m).replace("{s}",ss)
     .replace("{over}",over?(SOLVE_OVER[S.lang]||SOLVE_OVER.ko):""));
