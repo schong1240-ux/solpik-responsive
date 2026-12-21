@@ -197,7 +197,7 @@ h1,h2,h3,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;word-b
   color:var(--blue-d);font-weight:900;padding:0 .06rem}
 .passage .hl{background:#fff3c4;border-radius:.06rem;padding:.01rem .05rem;font-weight:900}
 .listen-box{background:#e2e4ff;border-radius:.16rem;padding:.14rem;margin-top:.14rem;
-  display:flex;align-items:center;gap:.12rem}
+  display:flex;align-items:center;gap:.12rem;flex-wrap:wrap}
 .listen-box img{width:.62rem;height:.65rem;object-fit:contain;flex:none}
 .listen-box .lt{flex:1;font-weight:700;font-size:.14rem;line-height:1.5;color:#3d348b}
 .listen-box .lt b{display:block;font-family:"Jua";font-size:.17rem;font-weight:400}
@@ -206,6 +206,27 @@ h1,h2,h3,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;word-b
 .playbtn:active{transform:translateY(.03rem);box-shadow:0 .01rem 0 var(--blue-d)}
 .playbtn svg{width:.28rem;height:.28rem}
 .playbtn.playing{animation:nodepulse 1s ease-in-out infinite;background:var(--orange);box-shadow:0 .04rem 0 #cc7800}
+.playbtn.paused{animation:none}
+/* 듣기 타임 슬라이드: 재생을 누르면 박스 아래에 나타난다 */
+.listen-seek{flex:1 1 100%;display:none;align-items:center;gap:.1rem;
+  margin-top:.02rem;padding:.1rem .02rem 0;border-top:.02rem solid rgba(99,102,241,.2)}
+.listen-seek.on{display:flex;animation:listenSeekIn .25s ease}
+@keyframes listenSeekIn{from{opacity:0;transform:translateY(-.04rem)}to{opacity:1;transform:none}}
+.ls-time{font-size:.125rem;font-weight:900;color:#3d348b;min-width:.36rem;
+  text-align:center;font-variant-numeric:tabular-nums;flex:none}
+.ls-range{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:.36rem;
+  background:transparent;cursor:pointer;touch-action:pan-y;margin:0}
+.ls-range::-webkit-slider-runnable-track{height:.09rem;border-radius:999px;
+  background:linear-gradient(90deg,var(--blue) var(--p,0%),#c9c6f2 var(--p,0%))}
+.ls-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:.24rem;height:.24rem;
+  border-radius:50%;background:#fff;border:.035rem solid var(--blue);margin-top:-.075rem;
+  box-shadow:0 .02rem .05rem rgba(61,52,139,.35);cursor:grab}
+.ls-range:active::-webkit-slider-thumb{cursor:grabbing;transform:scale(1.12)}
+.ls-range::-moz-range-track{height:.09rem;border-radius:999px;background:#c9c6f2}
+.ls-range::-moz-range-progress{height:.09rem;border-radius:999px;background:var(--blue)}
+.ls-range::-moz-range-thumb{width:.17rem;height:.17rem;border-radius:50%;background:#fff;
+  border:.035rem solid var(--blue);box-shadow:0 .02rem .05rem rgba(61,52,139,.35);cursor:grab}
+.ls-range:focus-visible{outline:.03rem solid var(--blue);outline-offset:.02rem;border-radius:999px}
 .options{display:grid;gap:.1rem;margin-top:.16rem}
 .opt{display:flex;align-items:center;gap:.12rem;text-align:left;background:#fff;border:.02rem solid var(--line);
   border-radius:.14rem;padding:.14rem .16rem;font-size:.16rem;font-weight:700;line-height:1.5;
@@ -1268,6 +1289,7 @@ html,body{overflow-x:clip;max-width:100%}
 .listen-box .lt b{font-size:clamp(.16rem,.145rem + .0195rem,.185rem)}
 .playbtn{width:clamp(.52rem,.46rem + .0624rem,.62rem);height:clamp(.52rem,.46rem + .0624rem,.62rem)}
 .playbtn svg{width:48%;height:48%}
+.ls-time{font-size:clamp(.115rem,.11rem + .0078rem,.13rem)}
 .options{gap:clamp(.09rem,.07rem + .0234rem,.13rem);margin-top:clamp(.12rem,.1rem + .0273rem,.17rem)}
 .opt{font-size:var(--fs-opt);gap:clamp(.09rem,.08rem + .0195rem,.13rem);
   padding:clamp(.12rem,.1rem + .0273rem,.16rem) clamp(.13rem,.11rem + .0312rem,.18rem);
@@ -4386,7 +4408,7 @@ function goToQuestion(pos){
   stopQTimer(true); /* 옮겨 간 문제의 남은 시간은 그대로 보관한다 */
   saveCurrentState();
   clearQuizOverlays();
-  if("speechSynthesis" in window)speechSynthesis.cancel();
+  stopListenPlayer();
   SFX.whoosh();
   quiz.i=pos;
   renderQuestion();saveHistory();
@@ -4458,6 +4480,7 @@ function showFeedback(q,ok){
   return btn;
 }
 function renderQuestion(){
+  stopListenPlayer(); /* 이전 문제의 듣기와 슬라이드를 정리한다 */
   var q=QUESTIONS[S.quiz.seq[S.quiz.i]];
   S.quiz.selected=null;S.quiz.orderPicked=[];S.quiz.checked=false;S.quiz.advancing=false;
   renderQuizNav();
@@ -4466,9 +4489,7 @@ function renderQuestion(){
   $("#q-title").textContent=q.title;
   var body="";
   if(q.listen){
-    body+='<div class="listen-box"><img src="'+imgSrc(q.char)+'" alt="'+q.who+'">'+
-      '<div class="lt"><b>'+t("listenSay",{who:q.who})+'</b>'+t("listenHint")+'</div>'+
-      '<button class="playbtn" id="btn-listen" aria-label="듣기 재생"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button></div>';
+    body+=listenBoxHtml(q,"btn-listen");
   }
   if(q.passage)body+='<div class="passage">'+q.passage+'</div>';
   if(q.kind==="order"){
@@ -4509,7 +4530,7 @@ function renderQuestion(){
     });
   });
   var lb=$("#btn-listen");
-  if(lb)lb.addEventListener("click",function(){speak(q,lb)});
+  if(lb)wireListen(q,lb);
   if(q.listen)prepareListen(q); /* 누르기 전에 문장과 엔진을 미리 준비해 둔다 */
   /* restore this position's saved answer when navigating back to it */
   var st=S.quiz.states[S.quiz.i];
@@ -4591,17 +4612,26 @@ function refreshVoices(){
   /* 음성 목록이 뒤늦게 오면 미리 만든 문장에 목소리를 다시 입힌다 */
   if(preparedListen)prepareListen(preparedListen.q);
 }
-function buildUtterances(q,pool){
-  return q.listen.map(function(line,idx){
-    var u=new SpeechSynthesisUtterance(line[1]);
+function buildUtterances(q,pool,startChar){
+  /* startChar 지점부터 읽을 문장들. offset은 대본 전체에서의 시작 위치 */
+  var starts=listenStats(q).starts,set=[];
+  q.listen.forEach(function(line,idx){
+    var lineStart=starts[idx],lineEnd=lineStart+line[1].length;
+    if(startChar>=lineEnd)return;
+    var local=Math.max(0,startChar-lineStart),text=line[1].slice(local);
+    var lead=text.length-text.replace(/^\s+/,"").length;
+    text=text.slice(lead);
+    if(!text)return;
+    var u=new SpeechSynthesisUtterance(text);
     u.lang="ko-KR";u.rate=0.88;u.pitch=line[2];
     if(pool.length)u.voice=pool[idx%pool.length];
-    return u;
+    set.push({u:u,offset:lineStart+local+lead});
   });
+  return set;
 }
 function prepareListen(q){
   if(!("speechSynthesis" in window)||!q||!q.listen)return;
-  preparedListen={q:q,set:buildUtterances(q,ttsDevice.length?ttsDevice:ttsOnline)};
+  preparedListen={q:q,set:buildUtterances(q,ttsDevice.length?ttsDevice:ttsOnline,0)};
   warmTTS();
 }
 /* 무음 문장 하나로 엔진을 미리 깨워 둔다. 첫 재생의 시동 지연이
@@ -4631,41 +4661,244 @@ if("speechSynthesis" in window){
     warmTTS();
   },{once:true});
 }
-function speak(q,btn){
+/* 듣기 타임 슬라이드: TTS는 실제 오디오 파일이 아니라서 대본 길이로
+   예상 재생 시간을 계산해 손잡이를 움직이고, 문장 시작·단어 경계
+   이벤트가 오면 그 위치로 다시 맞춘다. 슬라이드를 끌거나 누르면
+   해당 지점부터 대본을 이어 읽는다 */
+var listenPlayer=null;
+var LISTEN_PLAY_ICON='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+var LISTEN_PAUSE_ICON='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+function listenStats(q){
+  var starts=[],total=0,weight=0;
+  q.listen.forEach(function(line,i){
+    if(i>0)total+=1; /* 문장 사이 쉼 */
+    starts.push(total);
+    total+=line[1].length;
+    for(var k=0;k<line[1].length;k++){
+      var c=line[1][k];
+      if(c===" "||c==="\t")weight+=0.25;
+      else if(".?!。".indexOf(c)>=0)weight+=1.4;
+      else if(",、·".indexOf(c)>=0)weight+=0.7;
+      else if(c>="0"&&c<="9")weight+=1.2;
+      else weight+=1;
+    }
+  });
+  /* rate 0.88 기준 대략 초당 4.7자 */
+  var dur=Math.max(2,weight/4.7+(q.listen.length-1)*0.3);
+  return {starts:starts,total:Math.max(1,total),dur:dur};
+}
+function fmtListenTime(sec){
+  sec=Math.max(0,Math.round(sec));
+  return Math.floor(sec/60)+":"+(sec%60<10?"0":"")+(sec%60);
+}
+function listenBoxHtml(q,btnId){
+  var st=listenStats(q);
+  return '<div class="listen-box"><img src="'+imgSrc(q.char)+'" alt="'+q.who+'">'+
+    '<div class="lt"><b>'+t("listenSay",{who:q.who})+'</b>'+t("listenHint")+'</div>'+
+    '<button class="playbtn" id="'+btnId+'" aria-label="듣기 재생">'+LISTEN_PLAY_ICON+'</button>'+
+    '<div class="listen-seek" aria-hidden="true">'+
+      '<span class="ls-time ls-cur">0:00</span>'+
+      '<input type="range" class="ls-range" min="0" max="1000" step="1" value="0" '+
+        'aria-label="듣기 재생 위치" tabindex="-1">'+
+      '<span class="ls-time ls-tot">'+fmtListenTime(st.dur)+'</span>'+
+    '</div></div>';
+}
+function ensureListenPlayer(q,btn){
+  if(listenPlayer&&listenPlayer.btn===btn&&listenPlayer.q===q)return listenPlayer;
+  stopListenPlayer();
+  var box=btn.closest(".listen-box"),st=listenStats(q);
+  listenPlayer={q:q,btn:btn,seek:box.querySelector(".listen-seek"),
+    range:box.querySelector(".ls-range"),curEl:box.querySelector(".ls-cur"),
+    totEl:box.querySelector(".ls-tot"),starts:st.starts,total:st.total,dur:st.dur,
+    cps:st.total/st.dur,pos:0,basePos:0,baseAt:0,playing:false,paused:false,
+    ended:false,scrubbing:false,seq:0,raf:0,safety:0};
+  return listenPlayer;
+}
+function wireListen(q,btn){
+  btn.addEventListener("click",function(){toggleListen(q,btn);});
+  var box=btn.closest(".listen-box"),range=box.querySelector(".ls-range");
+  range.addEventListener("pointerdown",function(){
+    var p=ensureListenPlayer(q,btn);p.scrubbing=true;
+  });
+  range.addEventListener("pointerup",function(){
+    var p=ensureListenPlayer(q,btn);p.scrubbing=false;
+  });
+  range.addEventListener("pointercancel",function(){
+    var p=ensureListenPlayer(q,btn);p.scrubbing=false;updateListenUI(p);
+  });
+  range.addEventListener("input",function(){
+    var p=ensureListenPlayer(q,btn);p.scrubbing=true;
+    var frac=range.value/1000;
+    range.style.setProperty("--p",(frac*100)+"%");
+    p.curEl.textContent=fmtListenTime(frac*p.dur);
+  });
+  range.addEventListener("change",function(){
+    var p=ensureListenPlayer(q,btn);p.scrubbing=false;
+    seekListen(p,range.value/1000*p.total);
+  });
+}
+function setListenIcon(p,playing){
+  p.btn.innerHTML=playing?LISTEN_PAUSE_ICON:LISTEN_PLAY_ICON;
+  p.btn.classList.toggle("playing",playing||p.paused);
+  p.btn.classList.toggle("paused",p.paused);
+  p.btn.setAttribute("aria-label",playing?"듣기 일시정지":(p.paused?"듣기 이어 듣기":(p.ended?"듣기 다시 듣기":"듣기 재생")));
+}
+function revealListenSeek(p){
+  if(p.seek.classList.contains("on"))return;
+  p.seek.classList.add("on");
+  p.seek.setAttribute("aria-hidden","false");
+  p.range.tabIndex=0;
+}
+function updateListenUI(p){
+  var frac=Math.min(1,Math.max(0,p.pos/p.total));
+  if(!p.scrubbing)p.range.value=Math.round(frac*1000);
+  p.range.style.setProperty("--p",(frac*100)+"%");
+  p.curEl.textContent=fmtListenTime(frac*p.dur);
+  p.totEl.textContent=fmtListenTime(p.dur);
+  p.range.setAttribute("aria-valuetext",fmtListenTime(frac*p.dur)+" / "+fmtListenTime(p.dur));
+}
+function listenPosNow(p){
+  if(!p.playing||p.paused)return p.pos;
+  var pos=p.basePos+(Date.now()-p.baseAt)/1000*p.cps;
+  /* 예상보다 음성이 길면 끝 직전에서 기다렸다가 종료 이벤트에 맞춘다 */
+  return Math.min(p.total*0.995,Math.max(p.basePos,pos));
+}
+function listenTick(p){
+  cancelAnimationFrame(p.raf);
+  function step(){
+    if(listenPlayer!==p||!p.playing||p.paused)return;
+    if(!p.scrubbing){p.pos=listenPosNow(p);updateListenUI(p);}
+    p.raf=requestAnimationFrame(step);
+  }
+  p.raf=requestAnimationFrame(step);
+}
+function armListenSafety(p,my){
+  clearTimeout(p.safety);
+  var remain=(p.total-p.pos)/p.cps+10;
+  p.safety=setTimeout(function(){
+    if(listenPlayer===p&&p.seq===my&&p.playing&&!p.paused)finishListen(p);
+  },remain*1000);
+}
+function toggleListen(q,btn){
   if(!("speechSynthesis" in window)){toast("이 기기에서는 음성 재생을 지원하지 않아요.");return;}
-  var my=++speakSeq;
+  var p=ensureListenPlayer(q,btn);
+  revealListenSeek(p);
+  if(p.playing&&!p.paused){pauseListen(p);return;}
+  if(p.playing&&p.paused){resumeListen(p);return;}
+  startListen(p,p.ended?0:p.pos);
+}
+function pauseListen(p){
+  p.pos=listenPosNow(p);
+  p.paused=true;
+  clearTimeout(p.safety);
+  cancelAnimationFrame(p.raf);
+  try{speechSynthesis.pause();}catch(e){}
+  setListenIcon(p,false);
+  updateListenUI(p);
+}
+function resumeListen(p){
+  if(!speechSynthesis.speaking&&!speechSynthesis.pending){
+    /* 엔진이 말을 놓쳤으면 그 지점부터 다시 읽는다 */
+    startListen(p,p.pos);return;
+  }
+  p.paused=false;
+  p.basePos=p.pos;p.baseAt=Date.now();
+  try{speechSynthesis.resume();}catch(e){}
+  setListenIcon(p,true);
+  listenTick(p);
+  armListenSafety(p,p.seq);
+}
+function seekListen(p,charPos){
+  revealListenSeek(p);
+  if(charPos>=p.total-0.5){
+    p.seq=++speakSeq;
+    if("speechSynthesis" in window){speechSynthesis.cancel();try{speechSynthesis.resume();}catch(e){}}
+    finishListen(p);
+    return;
+  }
+  startListen(p,Math.max(0,charPos));
+}
+function finishListen(p){
+  p.pos=p.total;p.playing=false;p.paused=false;p.ended=true;p.scrubbing=false;
+  clearTimeout(p.safety);
+  cancelAnimationFrame(p.raf);
+  setListenIcon(p,false);
+  updateListenUI(p);
+}
+function failListen(p,msg){
+  p.playing=false;p.paused=false;
+  clearTimeout(p.safety);
+  cancelAnimationFrame(p.raf);
+  setListenIcon(p,false);
+  updateListenUI(p);
+  toast(msg);
+}
+function stopListenPlayer(){
+  if(!listenPlayer)return;
+  var p=listenPlayer;listenPlayer=null;
+  p.seq=++speakSeq;
+  clearTimeout(p.safety);
+  cancelAnimationFrame(p.raf);
+  if("speechSynthesis" in window){speechSynthesis.cancel();try{speechSynthesis.resume();}catch(e){}}
+  if(p.btn&&p.btn.isConnected){
+    p.playing=false;p.paused=false;
+    setListenIcon(p,false);
+  }
+}
+function startListen(p,fromChar){
+  var q=p.q,my=++speakSeq;
+  p.seq=my;
   ttsInteracted=true;ttsWarmAt=Date.now();
   /* 재생 중일 때만 끊는다. 쉬고 있는 엔진에 cancel()을 걸면 다음 말이 늦게 나온다 */
-  var wasBusy=speechSynthesis.speaking||speechSynthesis.pending;
+  var wasBusy=speechSynthesis.speaking||speechSynthesis.pending||speechSynthesis.paused;
   if(wasBusy||Date.now()<ttsPrimeUntil)speechSynthesis.cancel();
   ttsPrimeUntil=0;
   try{speechSynthesis.resume();}catch(e){}
-  if(btn)btn.classList.add("playing");
-  function done(){if(my===speakSeq&&btn)btn.classList.remove("playing");}
+  p.playing=true;p.paused=false;p.ended=false;p.scrubbing=false;
+  p.pos=fromChar;p.basePos=fromChar;p.baseAt=Date.now();
+  revealListenSeek(p);
+  setListenIcon(p,true);
+  updateListenUI(p);
+  listenTick(p);
+  armListenSafety(p,my);
+  function anchor(pos){
+    if(listenPlayer!==p||p.seq!==my||p.paused)return;
+    /* 문장 시작·단어 경계는 실제 음성 위치라 예상 진행보다 우선한다 */
+    p.pos=Math.min(p.total,pos);p.basePos=p.pos;p.baseAt=Date.now();
+    updateListenUI(p);
+  }
   function attempt(useOnline){
-    if(my!==speakSeq)return;
+    if(listenPlayer!==p||p.seq!==my)return;
     var pool=useOnline?ttsOnline:(ttsDevice.length?ttsDevice:ttsOnline);
     var onDevice=!useOnline&&ttsDevice.length>0;
-    if(useOnline&&!ttsOnline.length){done();toast("이 기기에서는 음성 재생을 지원하지 않아요.");return;}
+    if(useOnline&&!ttsOnline.length){failListen(p,"이 기기에서는 음성 재생을 지원하지 않아요.");return;}
     var started=false,failed=false;
     function fallback(){
-      if(my!==speakSeq||failed)return;
+      if(listenPlayer!==p||p.seq!==my||failed||p.paused)return;
       failed=true;
       if(onDevice&&ttsOnline.length){
         speechSynthesis.cancel();
+        p.pos=fromChar;p.basePos=fromChar;p.baseAt=Date.now();
         setTimeout(function(){attempt(true);},80);
       }else{
-        done();toast("음성을 재생하지 못했어요. 다시 눌러 주세요.");
+        failListen(p,"음성을 재생하지 못했어요. 다시 눌러 주세요.");
       }
     }
     var set;
-    if(!useOnline&&preparedListen&&preparedListen.q===q){
+    if(!useOnline&&fromChar===0&&preparedListen&&preparedListen.q===q){
       set=preparedListen.set;
       preparedListen=null;
-    }else set=buildUtterances(q,pool);
-    set.forEach(function(u,idx){
-      u.onstart=function(){started=true;};
-      if(idx===set.length-1)u.onend=function(){done();};
+    }else set=buildUtterances(q,pool,fromChar);
+    if(!set.length){finishListen(p);return;}
+    set.forEach(function(seg,idx){
+      var u=seg.u;
+      u.onstart=function(){started=true;anchor(seg.offset);};
+      u.onboundary=function(ev){
+        if(ev&&typeof ev.charIndex==="number")anchor(seg.offset+ev.charIndex);
+      };
+      if(idx===set.length-1)u.onend=function(){
+        if(listenPlayer===p&&p.seq===my)finishListen(p);
+      };
       u.onerror=function(ev){
         if(ev&&(ev.error==="canceled"||ev.error==="interrupted"))return;
         fallback();
@@ -4676,10 +4909,9 @@ function speak(q,btn){
     if(!useOnline)prepareListen(q);
     /* 기기 음성이 끝내 시작되지 않으면 크롬 음성으로 넘어간다 */
     setTimeout(function(){
-      if(my!==speakSeq||started||failed)return;
+      if(listenPlayer!==p||p.seq!==my||started||failed||p.paused)return;
       if(!speechSynthesis.speaking)fallback();
     },2500);
-    setTimeout(done,12000);
   }
   /* 음성 목록이 아직 안 왔어도 기다리지 않는다. lang만으로 바로 읽는다 */
   if(!ttsVoicesReady)refreshVoices();
@@ -4698,7 +4930,7 @@ function gradeAnswer(timedOut){
   }else ok=quiz.selected===q.answer;
   if(timedOut){
     ok=false;
-    if("speechSynthesis" in window)speechSynthesis.cancel();
+    stopListenPlayer();
     var st0=quiz.states[quiz.i]||(quiz.states[quiz.i]={});
     st0.timedOut=true;st0.timeLeft=0;
   }
@@ -4780,7 +5012,7 @@ function nextQuestion(){
   quiz.advancing=true;
   $("#btn-check").disabled=true; /* one tap only while the question changes */
   clearQuizOverlays();
-  if("speechSynthesis" in window)speechSynthesis.cancel();
+  stopListenPlayer();
   SFX.whoosh();
   function go(){
     advanceTimer=null;
@@ -4807,7 +5039,7 @@ $("#btn-quit").addEventListener("click",function(){
   if(S.quiz){S.quiz.advancing=false;saveCurrentState();} /* 나가도 오늘 세트는 그대로 고정 */
   saveHistory();
   clearQuizOverlays();
-  if("speechSynthesis" in window)speechSynthesis.cancel();
+  stopListenPlayer();
   toast(t("quitToast"));
   show("home");renderStats();
 });
@@ -4818,6 +5050,7 @@ var LESSON_REPORT_LABEL={ko:"{n}차시 리포트",en:"Lesson {n} report",zh:"第
 var currentReport=null;
 /* 리포트 행 전체를 누르면 그 문항 보기: 문제와 보기, 정답(과 내 답), 해설을 확인한다 */
 function openReportQuestion(pos,r){
+  stopListenPlayer();
   var q=r.q,m=resultMastery(r);
   var L={
     title:{ko:"{n}번 문항",en:"Question {n}",zh:"第{n}题",ja:"{n}番の問題",
@@ -4839,9 +5072,7 @@ function openReportQuestion(pos,r){
     '<span class="pill p">'+masteryLabel()+(m==null?"":" "+m+"%")+'</span></div>'+
     '<h3 class="rq-title jua">'+q.title+'</h3>';
   if(q.listen){
-    html+='<div class="listen-box"><img src="'+imgSrc(q.char)+'" alt="'+q.who+'">'+
-      '<div class="lt"><b>'+t("listenSay",{who:q.who})+'</b>'+t("listenHint")+'</div>'+
-      '<button class="playbtn" id="rq-listen" aria-label="듣기 재생"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button></div>'+
+    html+=listenBoxHtml(q,"rq-listen")+
       '<div class="rq-box"><b>'+t("listenScript")+'</b><br>'+
       q.listen.map(function(l){return l[0]+": "+l[1]}).join("<br>")+'</div>';
   }
@@ -4874,7 +5105,7 @@ function openReportQuestion(pos,r){
   openSheet("report-q");
   $("#sheet-title").textContent=lab("title").split("{n}").join(pos+1);
   var lb=$("#rq-listen");
-  if(lb)lb.addEventListener("click",function(){speak(q,lb)});
+  if(lb)wireListen(q,lb);
   if(q.listen)prepareListen(q);
 }
 function renderLessonResult(rep,isReplay){
@@ -5047,7 +5278,7 @@ function openSheet(page){
   $("#sheet-wrap").classList.add("on");
   document.querySelector(".sheet-body").scrollTop=0;
 }
-function closeSheet(){$("#sheet-wrap").classList.remove("on");}
+function closeSheet(){stopListenPlayer();$("#sheet-wrap").classList.remove("on");}
 document.addEventListener("click",function(e){
   var opener=e.target.closest("[data-open-sheet]");
   if(opener){SFX.click();openSheet(opener.dataset.openSheet);return;}
