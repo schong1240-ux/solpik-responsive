@@ -1492,21 +1492,20 @@ body.quizzing .app{min-height:100dvh}
 .app{min-height:calc(100dvh - .6rem - var(--bottom-pad))}
 
 /* ============================================================
-   결과 화면: 좁은 화면에서는 캐릭터·요약 → 유형별 결과 →
-   복습 노트 순으로 한 열로 쌓이고, 넓은 화면(880px 이상)
-   에서는 왼쪽에 캐릭터·별·획득 XP/정답률/최고 콤보 요약,
-   오른쪽에 유형별 결과·복습 노트(학습 노트)가 나란히 오는
-   2열 배치가 된다. 왼쪽 요약은 오른쪽 목록을 스크롤하는
-   동안 상단 바 아래에 붙어 따라온다. 홈으로 가기 버튼은
-   두 열 아래 전폭으로 둔다.
+   결과 화면: 캐릭터·별·획득 XP/정답률/최고 콤보 요약은
+   위쪽에 전단(전체 폭)으로 놓고, 그 아래 유형별 결과와
+   복습 노트를 반응형 2단으로 나눈다. 넓은 화면(880px 이상)
+   에서는 유형별 결과가 왼쪽 단, 복습 노트가 오른쪽 단으로
+   나란히 나오고, 좁은 화면에서는 요약 → 유형별 결과 →
+   복습 노트 순으로 한 단으로 위아래 쌓인다. 홈으로 가기
+   버튼은 두 단 아래 전폭으로 둔다.
    ============================================================ */
 @media(min-width:880px){
-  #view-result.on{display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr);
-    column-gap:.16rem;align-items:start}
-  #view-result .result-summary{grid-column:1;position:sticky;top:.56rem}
-  #view-result .result-notes{grid-column:2;display:flex;flex-direction:column;gap:.16rem;min-width:0}
-  #view-result .result-notes .card{margin-top:0}
-  #view-result #btn-result-home{grid-column:1/-1}
+  #view-result .result-summary{width:100%}
+  #view-result .result-notes{display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:.16rem;align-items:start;margin-top:.16rem}
+  #view-result .result-notes .card{margin-top:0;min-width:0}
 }
 </style>
 </head>
