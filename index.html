@@ -172,21 +172,19 @@ h1,h2,h3,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;word-b
 .q-nav{display:flex;align-items:center;gap:.04rem;margin:.04rem .02rem 0}
 .q-seg{flex:1;min-width:0;height:.26rem;padding:0;position:relative;background:none}
 /* 문항 이동 버튼 줄 오른쪽 끝에 붙는 남은 시간 알약: 이동 버튼과 같은
-   알약 모양이되 노란색으로 구분한다. 10:00에서 시작해 남은 시간이
-   줄어들고, 노란 채움도 남은 시간에 맞춰 줄어든다.
-   0:00이 되면 알약이 빨간색으로 바뀐다 */
+   알약 모양이되 전체가 한 가지 노란색으로 구분한다. 10:00에서 시작해
+   남은 시간 숫자만 줄어들고, 색은 갈라지지 않는다.
+   0:00이 되면 알약 전체가 빨간색으로 바뀐다 */
 .q-nav-row{display:flex;align-items:center;gap:.04rem;margin:.04rem .02rem 0}
 .q-nav-row .q-nav{flex:1;min-width:0;margin:0}
 .q-solve-time{position:relative;flex:none;min-width:.76rem;height:.24rem;
-  border-radius:9.99rem;background:#ffedb3;color:#664d00;overflow:hidden;
+  border-radius:9.99rem;background:var(--yellow);color:#664d00;overflow:hidden;
   display:flex;align-items:center;justify-content:center;padding:0 .09rem;
   font-size:.115rem;font-weight:900;line-height:1;white-space:nowrap;
   font-variant-numeric:tabular-nums}
-.q-solve-time i{position:absolute;left:0;top:0;bottom:0;width:100%;
-  background:var(--yellow);border-radius:inherit}
+.q-solve-time i{display:none}
 .q-solve-time span{position:relative}
 .q-solve-time.over{background:var(--red-d);color:#fff}
-.q-solve-time.over i{background:var(--red-d)}
 .q-seg::before{content:"";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);
   height:.09rem;border-radius:9.99rem;background:var(--line);transition:background .3s,height .3s}
 .q-seg.ok::before{background:var(--green)}
@@ -4711,8 +4709,8 @@ function startQTimer(){
 }
 /* ---------- 남은 시간: 10:00에서 줄어드는 카운트다운 ----------
    이동 버튼 오른쪽 알약에 남은 시간 하나만 표시한다
-   (10:00 → 9:59 → 9:58 … → 0:00). 노란 채움도 남은 시간에
-   맞춰 줄어들고, 0:00이 되면 알약이 빨간색으로 바뀐다.
+   (10:00 → 9:59 → 9:58 … → 0:00). 알약은 한 가지 노란색으로
+   유지되고, 0:00이 되면 전체가 빨간색으로 바뀐다.
    문제 화면에 있는 동안만 센다. 나가기·앱 전환·종료 때는 멈춰
    저장하고, 돌아오면 그 시간부터 이어서 센다(문항별 1분 타이머와
    같은 방식) */
