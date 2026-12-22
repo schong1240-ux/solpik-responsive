@@ -383,10 +383,6 @@ h1,h2,h3,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;word-b
 .rq-sec{font-family:"Jua","Noto Sans KR",sans-serif;font-size:.16rem;margin:.16rem 0 0}
 .rq-box{margin-top:.1rem;background:#f6f2ff;border-radius:.14rem;padding:.12rem .14rem;
   font-size:.14rem;line-height:1.65;font-weight:500}
-.review-item{border:.02rem solid var(--line);border-radius:.14rem;padding:.13rem .15rem;margin-top:.1rem}
-.review-item .rq{font-weight:700;font-size:.145rem;line-height:1.55}
-.review-item .ra{margin-top:.06rem;font-size:.135rem;line-height:1.6;color:var(--muted)}
-.review-item .ra b{color:var(--green-d)}
 
 /* mock / report / about */
 .page-title{display:flex;align-items:center;gap:.12rem}
@@ -1106,7 +1102,7 @@ html,body{overflow-x:clip;max-width:100%}
   .stage.now::before{top:.31rem;width:.76rem;height:.76rem;margin:-.38rem 0 0 -.38rem}
   #view-home .stage .schar{width:.44rem;height:.46rem;top:-.42rem}
   .jbar{margin:.02rem .32rem 0}
-  /* 결과: 통계 아래 유형별 결과와 복습 노트를 2열로 */
+  /* 결과: 통계 아래 유형별 결과를 2열로 */
   #view-result.on{display:grid;grid-template-columns:1fr 1fr;gap:0 .16rem;align-items:start}
   #view-result .result-hero,#view-result .statgrid,#view-result #btn-result-home{grid-column:1/-1}
   /* 리포트 행(1~10번)을 2열로 넓게 */
@@ -1506,19 +1502,17 @@ body.quizzing .app{min-height:100dvh}
 
 /* ============================================================
    결과 화면: 캐릭터·별·획득 XP/정답률/최고 콤보 요약은
-   위쪽에 전단(전체 폭)으로 놓고, 그 아래 유형별 결과와
-   복습 노트를 반응형 2단으로 나눈다. 넓은 화면(880px 이상)
-   에서는 유형별 결과가 왼쪽 단, 복습 노트가 오른쪽 단으로
-   나란히 나오고, 좁은 화면에서는 요약 → 유형별 결과 →
-   복습 노트 순으로 한 단으로 위아래 쌓인다. 홈으로 가기
-   버튼은 두 단 아래 전폭으로 둔다.
+   위쪽에 전단(전체 폭)으로 놓고, 그 아래 유형별 결과도
+   전폭으로 둔다. 넓은 화면(880px 이상)에서는 유형별 결과
+   행(1~10번)을 2열로 나눠 빈 공간 없이 채운다. 홈으로
+   가기 버튼은 그 아래 전폭으로 둔다.
    ============================================================ */
 @media(min-width:880px){
   #view-result .result-summary{width:100%}
-  #view-result .result-notes{display:grid;
-    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-    gap:.16rem;align-items:start;margin-top:.16rem}
+  #view-result .result-notes{margin-top:.16rem}
   #view-result .result-notes .card{margin-top:0;min-width:0}
+  #r-types{display:grid;grid-template-columns:1fr 1fr;gap:0 .28rem}
+  #r-types .type-item{width:100%;margin:0}
 }
 
 /* ============================================================
@@ -1863,8 +1857,6 @@ body.sheet-open .checkbar,body.sheet-open .bottomnav{visibility:hidden}
 .rq-opt.rq-opt-img{margin-top:0;padding:.05rem;position:relative}
 .rq-opt.rq-opt-img .tag{position:absolute;top:.1rem;right:.1rem;
   border:.02rem solid var(--line)}
-.review-img{display:inline-block;width:1.5rem;vertical-align:middle;margin-left:.06rem}
-.review-img .qopt-img{border:.02rem solid var(--line)}
 
 /* 넓은 화면에서도 그림 보기는 한 행에 2개씩(2열 2행) 그대로 두고,
    높이 안에 들어오도록 폭만 화면 높이에 맞춰 제한한다 */
@@ -1985,11 +1977,6 @@ body.sheet-open .checkbar,body.sheet-open .bottomnav{visibility:hidden}
       <h2 data-i18n="byType">유형별 결과</h2>
       <p class="sub">다음 차시 10문항은 이 결과를 반영해 다시 뽑아요. 각 행을 누르면 그 문항의 문제와 해설, 정오를 볼 수 있어요.</p>
       <div id="r-types" style="margin-top:.08rem"></div>
-    </section>
-    <section class="card" id="r-review-card">
-      <h2 data-i18n="review">복습 노트</h2>
-      <p class="sub">틀린 문제는 복습 차시에 다시 나와요.</p>
-      <div id="r-review"></div>
     </section>
    </div>
     <button class="btn" id="btn-result-home" style="margin-top:.16rem" data-i18n="goHome">홈으로 가기</button>
@@ -2367,7 +2354,7 @@ ko:{levelSet:"급수 설정",today10:"오늘의 10문항",todayGoal:"오늘의 �
  quests:"퀘스트",journey:"학습 여정",journeyAll:"전체 보기 ›",check:"확인하기",cont:"계속하기",seeResult:"결과 보기",
  navHome:"홈",navLearn:"학습",navMock:"모의",navReport:"리포트",navAbout:"소개",mock:"모의고사",report:"내 학습 리포트",
  noReport:"아직 리포트가 없어요",solveToday:"오늘의 10문항 풀기",xpEarned:"획득 XP",xp:"경험치",accuracy:"정답률",
- bestCombo:"최고 콤보",streakCorrect:"연속 정답",byType:"유형별 결과",review:"복습 노트",goHome:"홈으로 가기",again:"한 번 더 풀기",
+ bestCombo:"최고 콤보",streakCorrect:"연속 정답",byType:"유형별 결과",goHome:"홈으로 가기",again:"한 번 더 풀기",
  unitGoal:"TOPIK {n}급 목표",base:"기본 {a}~{b}번",chal:"도전 {a}~{b}번",allBase:"전 구간 기본",
  pikiSay:"오늘 10문항, 시작하자!",
  combo:"{n}콤보!",bonus:"보너스 XP",comboBroken:"{n}콤보가 끊겼어…",
@@ -2381,7 +2368,7 @@ en:{levelSet:"Set level",today10:"Today's 10 questions",todayGoal:"Today's goal"
  quests:"Quests",journey:"Journey",journeyAll:"All 93 lessons ›",check:"Check",cont:"Continue",seeResult:"See results",
  navHome:"Home",navLearn:"Learn",navMock:"Mock",navReport:"Report",navAbout:"About",mock:"Mock exam",report:"My report",
  noReport:"No report yet",solveToday:"Solve today's 10",xpEarned:"XP earned",xp:"Experience",accuracy:"Accuracy",
- bestCombo:"Best combo",streakCorrect:"In a row",byType:"Results by type",review:"Review notes",goHome:"Go home",again:"Try again",
+ bestCombo:"Best combo",streakCorrect:"In a row",byType:"Results by type",goHome:"Go home",again:"Try again",
  unitGoal:"TOPIK Level {n} goal",base:"Core {a}–{b}",chal:"Challenge {a}–{b}",allBase:"All core",
  pikiSay:"Let's start today's 10!",
  combo:"{n} combo!",bonus:"bonus XP",comboBroken:"{n} combo broken…",
@@ -2395,7 +2382,7 @@ zh:{levelSet:"设置等级",today10:"今日10题",todayGoal:"今日目标",goalD
  quests:"任务",journey:"学习旅程",journeyAll:"查看全部93课 ›",check:"确认",cont:"继续",seeResult:"查看结果",
  navHome:"首页",navLearn:"学习",navMock:"模拟",navReport:"报告",navAbout:"介绍",mock:"模拟考试",report:"我的报告",
  noReport:"还没有报告",solveToday:"做今日10题",xpEarned:"获得 XP",xp:"经验值",accuracy:"正确率",
- bestCombo:"最高连对",streakCorrect:"连续答对",byType:"各题型结果",review:"复习笔记",goHome:"回首页",again:"再做一次",
+ bestCombo:"最高连对",streakCorrect:"连续答对",byType:"各题型结果",goHome:"回首页",again:"再做一次",
  unitGoal:"TOPIK {n}级目标",base:"基础 {a}~{b}题",chal:"挑战 {a}~{b}题",allBase:"全部基础",
  pikiSay:"从今日10题开始吧！",
  combo:"{n}连对！",bonus:"奖励 XP",comboBroken:"{n}连对中断了…",
@@ -2409,7 +2396,7 @@ ja:{levelSet:"級を設定",today10:"今日の10問",todayGoal:"今日の目標"
  quests:"クエスト",journey:"学習の旅",journeyAll:"全93課を見る ›",check:"確認する",cont:"続ける",seeResult:"結果を見る",
  navHome:"ホーム",navLearn:"学習",navMock:"模試",navReport:"レポート",navAbout:"紹介",mock:"模擬試験",report:"私のレポート",
  noReport:"レポートはまだありません",solveToday:"今日の10問を解く",xpEarned:"獲得XP",xp:"経験値",accuracy:"正答率",
- bestCombo:"最高コンボ",streakCorrect:"連続正解",byType:"タイプ別結果",review:"復習ノート",goHome:"ホームへ",again:"もう一度",
+ bestCombo:"最高コンボ",streakCorrect:"連続正解",byType:"タイプ別結果",goHome:"ホームへ",again:"もう一度",
  unitGoal:"TOPIK {n}級 目標",base:"基本 {a}〜{b}番",chal:"挑戦 {a}〜{b}番",allBase:"全範囲が基本",
  pikiSay:"今日の10問から始めよう！",
  combo:"{n}コンボ！",bonus:"ボーナスXP",comboBroken:"{n}コンボが途切れた…",
@@ -2423,7 +2410,7 @@ vi:{levelSet:"Đặt cấp độ",today10:"10 câu hôm nay",todayGoal:"Mục ti
  quests:"Nhiệm vụ",journey:"Hành trình",journeyAll:"Xem 93 bài ›",check:"Kiểm tra",cont:"Tiếp tục",seeResult:"Xem kết quả",
  navHome:"Trang chủ",navLearn:"Học",navMock:"Thi thử",navReport:"Báo cáo",navAbout:"Giới thiệu",mock:"Thi thử",report:"Báo cáo của tôi",
  noReport:"Chưa có báo cáo",solveToday:"Làm 10 câu hôm nay",xpEarned:"XP nhận được",xp:"Kinh nghiệm",accuracy:"Độ chính xác",
- bestCombo:"Combo cao nhất",streakCorrect:"Đúng liên tiếp",byType:"Kết quả theo dạng",review:"Ghi chú ôn tập",goHome:"Về trang chủ",again:"Làm lại",
+ bestCombo:"Combo cao nhất",streakCorrect:"Đúng liên tiếp",byType:"Kết quả theo dạng",goHome:"Về trang chủ",again:"Làm lại",
  unitGoal:"Mục tiêu TOPIK cấp {n}",base:"Cơ bản {a}–{b}",chal:"Thử thách {a}–{b}",allBase:"Tất cả cơ bản",
  pikiSay:"Bắt đầu 10 câu hôm nay nhé!",
  combo:"Combo {n}!",bonus:"XP thưởng",comboBroken:"Combo {n} đã đứt…",
@@ -2437,7 +2424,7 @@ th:{levelSet:"ตั้งระดับ",today10:"10 ข้อวันนี�
  quests:"เควสต์",journey:"เส้นทางการเรียน",journeyAll:"ดูครบ 93 บท ›",check:"ตรวจคำตอบ",cont:"ต่อไป",seeResult:"ดูผลลัพธ์",
  navHome:"หน้าแรก",navLearn:"เรียน",navMock:"สอบจำลอง",navReport:"รายงาน",navAbout:"แนะนำ",mock:"สอบจำลอง",report:"รายงานของฉัน",
  noReport:"ยังไม่มีรายงาน",solveToday:"ทำ 10 ข้อวันนี้",xpEarned:"XP ที่ได้รับ",xp:"ค่าประสบการณ์",accuracy:"ความแม่นยำ",
- bestCombo:"คอมโบสูงสุด",streakCorrect:"ถูกติดกัน",byType:"ผลตามประเภท",review:"โน้ตทบทวน",goHome:"กลับหน้าแรก",again:"ทำอีกครั้ง",
+ bestCombo:"คอมโบสูงสุด",streakCorrect:"ถูกติดกัน",byType:"ผลตามประเภท",goHome:"กลับหน้าแรก",again:"ทำอีกครั้ง",
  unitGoal:"เป้าหมาย TOPIK ระดับ {n}",base:"พื้นฐาน {a}–{b}",chal:"ท้าทาย {a}–{b}",allBase:"พื้นฐานทั้งหมด",
  pikiSay:"เริ่ม 10 ข้อวันนี้กัน!",
  combo:"คอมโบ {n}!",bonus:"XP โบนัส",comboBroken:"คอมโบ {n} ขาดแล้ว…",
@@ -2451,7 +2438,7 @@ mn:{levelSet:"Түвшин тохируулах",today10:"Өнөөдрийн 10 
  quests:"Даалгавар",journey:"Сургалтын зам",journeyAll:"93 хичээл бүгд ›",check:"Шалгах",cont:"Үргэлжлүүлэх",seeResult:"Дүн харах",
  navHome:"Нүүр",navLearn:"Сурах",navMock:"Туршилт",navReport:"Тайлан",navAbout:"Танилцуулга",mock:"Туршилтын шалгалт",report:"Миний тайлан",
  noReport:"Тайлан хараахан алга",solveToday:"Өнөөдрийн 10-ыг бодох",xpEarned:"Авсан XP",xp:"Туршлага",accuracy:"Зөв хариулт",
- bestCombo:"Шилдэг комбо",streakCorrect:"Дараалсан зөв",byType:"Төрлөөр дүн",review:"Давтах тэмдэглэл",goHome:"Нүүр рүү",again:"Дахин бодох",
+ bestCombo:"Шилдэг комбо",streakCorrect:"Дараалсан зөв",byType:"Төрлөөр дүн",goHome:"Нүүр рүү",again:"Дахин бодох",
  unitGoal:"TOPIK {n}-р түвшний зорилго",base:"Үндсэн {a}–{b}",chal:"Сорилт {a}–{b}",allBase:"Бүгд үндсэн",
  pikiSay:"Өнөөдрийн 10-аас эхэлье!",
  combo:"{n} комбо!",bonus:"бонус XP",comboBroken:"{n} комбо тасарлаа…",
@@ -2465,7 +2452,7 @@ fr:{levelSet:"Niveau cible",today10:"Les 10 questions du jour",todayGoal:"Object
  quests:"Quêtes",journey:"Parcours",journeyAll:"Voir les 93 leçons ›",check:"Vérifier",cont:"Continuer",seeResult:"Voir le résultat",
  navHome:"Accueil",navLearn:"Apprendre",navMock:"Examen",navReport:"Rapport",navAbout:"À propos",mock:"Examen blanc",report:"Mon rapport",
  noReport:"Pas encore de rapport",solveToday:"Faire les 10 du jour",xpEarned:"XP gagnés",xp:"Expérience",accuracy:"Précision",
- bestCombo:"Meilleur combo",streakCorrect:"D'affilée",byType:"Résultats par type",review:"Notes de révision",goHome:"Accueil",again:"Recommencer",
+ bestCombo:"Meilleur combo",streakCorrect:"D'affilée",byType:"Résultats par type",goHome:"Accueil",again:"Recommencer",
  unitGoal:"Objectif TOPIK niveau {n}",base:"Base {a}–{b}",chal:"Défi {a}–{b}",allBase:"Tout en base",
  pikiSay:"Commençons par les 10 du jour !",
  combo:"Combo {n} !",bonus:"XP bonus",comboBroken:"Combo {n} interrompu…",
@@ -5287,16 +5274,6 @@ function renderLessonResult(rep,isReplay){
         '</span>'+
       '</span>'+
     '</button>';
-  }).join("");
-  var wrong=rep.results.filter(function(r){return !r.ok});
-  $("#r-review-card").style.display=wrong.length?"":"none";
-  $("#r-review").innerHTML=wrong.map(function(r){
-    var ans=r.q.kind==="order"
-      ?r.q.order.map(function(ti){return r.q.tiles[ti]}).join(" → ")
-      :qOptImage(r.q)?'<span class="review-img">'+qOptImgHtml(r.q,r.q.answer)+'</span>':r.q.options[r.q.answer];
-    var answerLabel={ko:"정답",en:"Answer",zh:"正确答案",ja:"正解",vi:"Đáp án",th:"คำตอบ",mn:"Зөв хариулт",fr:"Bonne réponse"}[S.lang]||"정답";
-    return '<div class="review-item"><div class="rq">'+typeNoLabel(r.q)+' · '+typeLabel(r.q.type)+' — '+escHtml(r.q.title)+'</div>'+
-      '<div class="ra">'+answerLabel+': <b>'+ans+'</b><br><b>정답 해설</b> '+escHtml(r.q.explain)+'</div></div>';
   }).join("");
   show("result");
 }
