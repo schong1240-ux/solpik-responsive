@@ -1792,6 +1792,45 @@ body.quizzing .app{min-height:100dvh}
   .bottomnav button svg{width:calc(22px + var(--hd)*.005);
     height:calc(22px + var(--hd)*.005)}
 }
+/* ============================================================
+   설정(시트) 겹침 수정: 문제 화면의 확인하기 바(.checkbar,
+   z-index:99)와 토스트·폭죽 등이 시트(z-index:80) 위에 떠서
+   시트를 가로질러 겹쳐 보였다. 시트를 모든 고정 바보다 위로
+   올리고, 시트 본문이 flex 안에서 실제로 줄어들며(min-height:0)
+   시트 안에서만 스크롤되게 해 시트가 화면 아래로 넘치지 않게
+   한다. 시트가 열려 있는 동안 뒤 화면 스크롤은 잠근다.
+   ============================================================ */
+.sheet-wrap{z-index:200}
+.sheet{max-height:min(88dvh,calc(100dvh - 24px))}
+.sheet-head{flex:none}
+.sheet-body{flex:1 1 auto;min-height:0;overflow-y:auto;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body.sheet-open{overflow:hidden}
+/* 시트가 열려 있는 동안 확인하기/계속하기 피드백 바와 하단 내비는
+   아예 보이지 않게 해, 어떤 쌓임 순서에서도 시트 위로 겹쳐
+   나오지 않게 한다(visibility라 뒤 화면 배치는 그대로다) */
+body.sheet-open .checkbar,body.sheet-open .bottomnav{visibility:hidden}
+.toast{z-index:220}
+/* 설정 안 학습 초기화 */
+.reset-box{margin-top:.2rem;padding-top:.16rem;border-top:.02rem solid var(--line)}
+.reset-box .set-label{margin-top:0;color:var(--red-d)}
+.reset-box .sub{margin:0 0 .1rem}
+.btn-reset{display:flex;align-items:center;justify-content:center;width:100%;
+  font-family:"Jua","Noto Sans KR",sans-serif;font-size:.17rem;letter-spacing:.03em;
+  color:var(--red-d);background:#fff;border:.02rem solid var(--red);
+  border-radius:.14rem;min-height:.52rem;padding:.11rem .18rem;
+  box-shadow:0 .03rem 0 var(--red-bg)}
+.btn-reset:active{transform:translateY(.02rem);box-shadow:0 .01rem 0 var(--red-bg)}
+.reset-confirm{display:none;margin-top:.1rem;background:var(--red-bg);
+  border:.02rem solid #ffc4c6;border-radius:.14rem;padding:.12rem .14rem}
+.reset-confirm.on{display:block;animation:fadein .2s ease}
+.reset-confirm p{margin:0 0 .1rem;font-size:.14rem;font-weight:700;line-height:1.55;color:#8f1d1d}
+.reset-confirm .row{display:flex;gap:.08rem}
+.reset-confirm .row button{flex:1;min-height:.48rem;border-radius:.12rem;
+  font-family:"Jua","Noto Sans KR",sans-serif;font-size:.16rem;padding:.1rem .12rem}
+.reset-confirm .cancel{background:#fff;color:var(--ink);border:.02rem solid var(--line)}
+.reset-confirm .danger{background:var(--red);color:#fff;box-shadow:0 .03rem 0 var(--red-d)}
+.reset-confirm .danger:active{transform:translateY(.02rem);box-shadow:0 .01rem 0 var(--red-d)}
 </style>
 </head>
 <body>
@@ -2034,6 +2073,18 @@ body.quizzing .app{min-height:100dvh}
           <div class="kv"><span>목표 점수</span><b id="kv-goal">120점 이상 / 300점</b></div>
         </div>
         <button class="btn" data-close-sheet style="margin-top:.16rem">이 목표로 하기</button>
+        <div class="reset-box">
+          <span class="set-label">학습 기록</span>
+          <p class="sub">완료한 차시·별·리포트·XP와 풀다 만 문제를 지우고 1차시부터 다시 시작해요. 아이디·캐릭터·목표 급수는 그대로예요.</p>
+          <button type="button" class="btn-reset" id="btn-reset-history">학습 초기화</button>
+          <div class="reset-confirm" id="reset-confirm" role="alertdialog" aria-label="학습 초기화 확인">
+            <p>정말 초기화할까요? 지운 학습 기록은 되돌릴 수 없어요.</p>
+            <div class="row">
+              <button type="button" class="cancel" id="btn-reset-cancel">취소</button>
+              <button type="button" class="danger" id="btn-reset-confirm">초기화하기</button>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section class="sheet-page" data-page="friends" data-title="씨앗별 친구 소개">
@@ -5187,9 +5238,39 @@ function openSheet(page){
   var SHEET_TITLES={level:"settings",friends:"sheetFriends",quests:"sheetQuests",types:"sheetTypes",langs:"sheetLangs",quality:"sheetQuality",effects:"sheetEffects"};
   $("#sheet-title").textContent=SHEET_TITLES[page]?t(SHEET_TITLES[page]):(found.dataset.title||"");
   $("#sheet-wrap").classList.add("on");
+  document.body.classList.add("sheet-open");
+  var rc=$("#reset-confirm");if(rc)rc.classList.remove("on");
   document.querySelector(".sheet-body").scrollTop=0;
 }
-function closeSheet(){stopListenPlayer();$("#sheet-wrap").classList.remove("on");}
+function closeSheet(){stopListenPlayer();$("#sheet-wrap").classList.remove("on");
+  document.body.classList.remove("sheet-open");}
+/* ---------- 설정: 학습 초기화 ----------
+   아이디·캐릭터·목표 급수·언어는 남기고, 학습 이력과 진행도만
+   처음 상태로 되돌린다. 확인은 시트 안에서 한 번 더 받는다. */
+function resetLearningHistory(){
+  stopQTimer(false);pauseSolveTimer();stopListenPlayer();
+  S.gems=20;S.streak=1;S.xp=0;S.answeredToday=0;S.lesson=1;
+  S.quiz=null;S.lastResult=null;S.questsDone={};
+  S.listenCorrect=0;S.bestCombo=0;S.ability=null;S.weakArea=null;
+  S.lessonStars={};S.lessonReports={};
+  S.lastStudyDate=null;S.questDate=todayKey();
+  S.rl={byKey:{},total:0,pending:[],seenQ:{}};S.dayPlan=null;
+  saveHistory();
+  renderProfile();renderLevel();renderPath();renderStats();renderReport();
+  closeSheet();show("home");
+  toast("학습 기록을 초기화했어요. 1차시부터 다시 시작해요.");
+}
+$("#btn-reset-history").addEventListener("click",function(){
+  SFX.click();
+  var rc=$("#reset-confirm");rc.classList.add("on");
+  rc.scrollIntoView({block:"nearest",behavior:"smooth"});
+});
+$("#btn-reset-cancel").addEventListener("click",function(){
+  SFX.click();$("#reset-confirm").classList.remove("on");
+});
+$("#btn-reset-confirm").addEventListener("click",function(){
+  SFX.click();resetLearningHistory();
+});
 document.addEventListener("click",function(e){
   var opener=e.target.closest("[data-open-sheet]");
   if(opener){SFX.click();openSheet(opener.dataset.openSheet);return;}
