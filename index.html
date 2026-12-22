@@ -1834,13 +1834,12 @@ body.sheet-open .checkbar,body.sheet-open .bottomnav{visibility:hidden}
 
 /* ============================================================
    그림 문항: 듣기 1~3번 보기 그림(2x2 사분면)과 읽기 5~10번 지문 그림.
-   그림 보기는 어느 폭에서도 2x2로 두고, 한 화면에 들어오도록
-   화면 높이에 맞춰 전체 폭을 제한한다. 번호는 그림 안에 있어
-   번호 배지는 숨긴다.
+   그림 보기는 어느 폭에서도 한 행에 2개씩(2x2) 두고, PC 넓은
+   화면에서도 가운데 작게 몰지 않고 좁은 창처럼 본문 폭을
+   가득 채운다. 번호는 그림 안에 있어 번호 배지는 숨긴다.
    ============================================================ */
 .options.options-img{grid-template-columns:1fr 1fr;
-  width:min(100%,5.4rem,max(3.1rem,calc(100dvh - 350px)));
-  margin-left:auto;margin-right:auto}
+  width:100%;margin-left:0;margin-right:0}
 .opt.opt-img{padding:.06rem;min-height:0}
 .opt.opt-img.right,.opt.opt-img.wrong{padding-right:.06rem}
 .opt.opt-img.sel{box-shadow:0 0 0 .03rem var(--blue)}
@@ -1859,10 +1858,9 @@ body.sheet-open .checkbar,body.sheet-open .bottomnav{visibility:hidden}
   border:.02rem solid var(--line)}
 
 /* 넓은 화면에서도 그림 보기는 한 행에 2개씩(2열 2행) 그대로 두고,
-   높이 안에 들어오도록 폭만 화면 높이에 맞춰 제한한다 */
+   폭은 좁은 창과 마찬가지로 본문 폭을 가득 채운다 */
 @media(min-width:900px){
-  .options.options-img{grid-template-columns:1fr 1fr;
-    width:min(100%,5.8rem,max(3.2rem,calc(100dvh - 560px)))}
+  .options.options-img{grid-template-columns:1fr 1fr;width:100%}
   .rq-opts-img{grid-template-columns:1fr 1fr}
 }
 
