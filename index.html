@@ -1834,9 +1834,9 @@ body.sheet-open .checkbar,body.sheet-open .bottomnav{visibility:hidden}
 
 /* ============================================================
    그림 문항: 듣기 1~3번 보기 그림(2x2 사분면)과 읽기 5~10번 지문 그림.
-   그림 보기는 어느 폭에서도 한 행에 2개씩(2x2) 두고, PC 넓은
-   화면에서도 가운데 작게 몰지 않고 좁은 창처럼 본문 폭을
-   가득 채운다. 번호는 그림 안에 있어 번호 배지는 숨긴다.
+   그림 보기는 좁은 화면에서 한 행에 2개씩(2x2), PC 넓은 화면
+   (900px 이상)에서는 4개를 한 행으로 놓고 본문 폭을 가득 채운다.
+   번호는 그림 안에 있어 번호 배지는 숨긴다.
    ============================================================ */
 .options.options-img{grid-template-columns:1fr 1fr;
   width:100%;margin-left:0;margin-right:0}
@@ -1857,11 +1857,11 @@ body.sheet-open .checkbar,body.sheet-open .bottomnav{visibility:hidden}
 .rq-opt.rq-opt-img .tag{position:absolute;top:.1rem;right:.1rem;
   border:.02rem solid var(--line)}
 
-/* 넓은 화면에서도 그림 보기는 한 행에 2개씩(2열 2행) 그대로 두고,
-   폭은 좁은 창과 마찬가지로 본문 폭을 가득 채운다 */
+/* PC 넓은 화면(900px 이상)에서는 그림 보기 4개를 한 행으로 놓고,
+   폭은 본문 폭을 가득 채운다. 좁은 화면은 위 규칙대로 한 행 2개씩 */
 @media(min-width:900px){
-  .options.options-img{grid-template-columns:1fr 1fr;width:100%}
-  .rq-opts-img{grid-template-columns:1fr 1fr}
+  .options.options-img{grid-template-columns:repeat(4,1fr);width:100%}
+  .rq-opts-img{grid-template-columns:repeat(4,1fr)}
 }
 
 /* ============================================================
