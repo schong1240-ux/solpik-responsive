@@ -1811,14 +1811,20 @@ body.sheet-open{overflow:hidden}
    나오지 않게 한다(visibility라 뒤 화면 배치는 그대로다) */
 body.sheet-open .checkbar,body.sheet-open .bottomnav{visibility:hidden}
 .toast{z-index:220}
-/* 설정 안 학습 초기화 */
-.reset-box{margin-top:.2rem;padding-top:.16rem;border-top:.02rem solid var(--line)}
+/* 설정 안 학습 초기화: 스크롤되는 본문 맨 아래에 두면 열자마자
+   보이지 않아 못 찾는다. 시트 하단 고정 영역(.sheet-foot)에 두고
+   설정 페이지를 열 때만 보여줘, 스크롤 없이 바로 보이게 한다 */
+.sheet-foot{display:none;flex:none;background:#fff;
+  border-top:.02rem solid var(--line);
+  padding:.12rem .18rem calc(.14rem + var(--bottom-pad))}
+.sheet-foot.on{display:block}
 .reset-box .set-label{margin-top:0;color:var(--red-d)}
-.reset-box .sub{margin:0 0 .1rem}
+.reset-box .sub{margin:0 0 .1rem;color:var(--muted);
+  font-size:.135rem;font-weight:500;line-height:1.55}
 .btn-reset{display:flex;align-items:center;justify-content:center;width:100%;
-  font-family:"Jua","Noto Sans KR",sans-serif;font-size:.17rem;letter-spacing:.03em;
-  color:var(--red-d);background:#fff;border:.02rem solid var(--red);
-  border-radius:.14rem;min-height:.52rem;padding:.11rem .18rem;
+  font-family:"Jua","Noto Sans KR",sans-serif;font-size:.19rem;letter-spacing:.03em;
+  color:var(--red-d);background:var(--red-bg);border:.02rem solid var(--red);
+  border-radius:.14rem;min-height:.58rem;padding:.12rem .18rem;
   box-shadow:0 .03rem 0 var(--red-bg)}
 .btn-reset:active{transform:translateY(.02rem);box-shadow:0 .01rem 0 var(--red-bg)}
 .reset-confirm{display:none;margin-top:.1rem;background:var(--red-bg);
@@ -2073,18 +2079,6 @@ body.sheet-open .checkbar,body.sheet-open .bottomnav{visibility:hidden}
           <div class="kv"><span>목표 점수</span><b id="kv-goal">120점 이상 / 300점</b></div>
         </div>
         <button class="btn" data-close-sheet style="margin-top:.16rem">이 목표로 하기</button>
-        <div class="reset-box">
-          <span class="set-label">학습 기록</span>
-          <p class="sub">완료한 차시·별·리포트·XP와 풀다 만 문제를 지우고 1차시부터 다시 시작해요. 아이디·캐릭터·목표 급수는 그대로예요.</p>
-          <button type="button" class="btn-reset" id="btn-reset-history">학습 초기화</button>
-          <div class="reset-confirm" id="reset-confirm" role="alertdialog" aria-label="학습 초기화 확인">
-            <p>정말 초기화할까요? 지운 학습 기록은 되돌릴 수 없어요.</p>
-            <div class="row">
-              <button type="button" class="cancel" id="btn-reset-cancel">취소</button>
-              <button type="button" class="danger" id="btn-reset-confirm">초기화하기</button>
-            </div>
-          </div>
-        </div>
       </section>
 
       <section class="sheet-page" data-page="friends" data-title="씨앗별 친구 소개">
@@ -2145,6 +2139,22 @@ body.sheet-open .checkbar,body.sheet-open .bottomnav{visibility:hidden}
         <div id="report-q-body"></div>
       </section>
 
+    </div>
+    <!-- 설정에서만 보이는 하단 고정 영역: 학습 초기화를 스크롤 없이
+         열자마자 보이게 한다(openSheet가 설정일 때만 .on을 붙인다) -->
+    <div class="sheet-foot" id="sheet-foot">
+      <div class="reset-box">
+        <span class="set-label">학습 기록</span>
+        <p class="sub">완료한 차시·별·리포트·XP와 풀다 만 문제를 지우고 1차시부터 다시 시작해요. 아이디·캐릭터·목표 급수는 그대로예요.</p>
+        <button type="button" class="btn-reset" id="btn-reset-history">학습 초기화</button>
+        <div class="reset-confirm" id="reset-confirm" role="alertdialog" aria-label="학습 초기화 확인">
+          <p>정말 초기화할까요? 지운 학습 기록은 되돌릴 수 없어요.</p>
+          <div class="row">
+            <button type="button" class="cancel" id="btn-reset-cancel">취소</button>
+            <button type="button" class="danger" id="btn-reset-confirm">초기화하기</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -5239,6 +5249,8 @@ function openSheet(page){
   $("#sheet-title").textContent=SHEET_TITLES[page]?t(SHEET_TITLES[page]):(found.dataset.title||"");
   $("#sheet-wrap").classList.add("on");
   document.body.classList.add("sheet-open");
+  /* 학습 초기화 하단 고정 영역은 설정 페이지에서만 보인다 */
+  var foot=$("#sheet-foot");if(foot)foot.classList.toggle("on",page==="level");
   var rc=$("#reset-confirm");if(rc)rc.classList.remove("on");
   document.querySelector(".sheet-body").scrollTop=0;
 }
@@ -5262,8 +5274,8 @@ function resetLearningHistory(){
 }
 $("#btn-reset-history").addEventListener("click",function(){
   SFX.click();
-  var rc=$("#reset-confirm");rc.classList.add("on");
-  rc.scrollIntoView({block:"nearest",behavior:"smooth"});
+  /* 확인 창도 하단 고정 영역 안에 있어 스크롤 없이 바로 보인다 */
+  $("#reset-confirm").classList.add("on");
 });
 $("#btn-reset-cancel").addEventListener("click",function(){
   SFX.click();$("#reset-confirm").classList.remove("on");
