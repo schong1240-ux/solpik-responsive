@@ -1865,6 +1865,19 @@ body.sheet-open .checkbar,body.sheet-open .bottomnav{visibility:hidden}
     width:min(100%,5.8rem,max(3.2rem,calc(100dvh - 560px)))}
   .rq-opts-img{grid-template-columns:1fr 1fr}
 }
+
+/* ============================================================
+   해설 영역 폭 제한: PC(넓은 화면)에서 문제 풀이 후 해설
+   (정답 해설·듣기 대본·어휘)과 그 위 숙련도 바, 리포트
+   상세의 해설 박스가 본문 전폭(1280px)으로 늘어져 한 줄이
+   너무 길었다. 해설 영역만 최대 760px에서 멈추고 가운데
+   정렬한다. 문제·보기·확인 바(버튼 포함) 폭은 그대로다.
+   휴대폰 폭에서는 100%가 상한보다 좁아 기존과 똑같다.
+   ============================================================ */
+.checkbar .feedback,.checkbar .fb-mastery{
+  width:min(760px,100%);max-width:760px;
+  margin-left:auto;margin-right:auto;align-self:center}
+.rq-box{max-width:760px;margin-left:auto;margin-right:auto}
 </style>
 </head>
 <body>
