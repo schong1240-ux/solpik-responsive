@@ -1866,11 +1866,12 @@ body.sheet-open .checkbar,body.sheet-open .bottomnav{visibility:hidden}
 .review-img{display:inline-block;width:1.5rem;vertical-align:middle;margin-left:.06rem}
 .review-img .qopt-img{border:.02rem solid var(--line)}
 
-/* 넓은 화면에서는 그림 보기를 한 줄 네 칸으로 펴서, 아래 칸이
-   확인하기 바에 잘리지 않고 한 화면에 들어오게 한다 */
+/* 넓은 화면에서도 그림 보기는 한 행에 2개씩(2열 2행) 그대로 두고,
+   높이 안에 들어오도록 폭만 화면 높이에 맞춰 제한한다 */
 @media(min-width:900px){
-  .options.options-img{grid-template-columns:repeat(4,1fr);
-    width:min(100%,9.2rem,max(5.6rem,calc((100dvh - 520px)*4)))}
+  .options.options-img{grid-template-columns:1fr 1fr;
+    width:min(100%,5.8rem,max(3.2rem,calc(100dvh - 560px)))}
+  .rq-opts-img{grid-template-columns:1fr 1fr}
 }
 </style>
 </head>
@@ -2307,23 +2308,50 @@ var QUESTIONS=Q300.map(function(r,i){
   q.en=q.explain;
   return q;
 });
+/* 문항 id로 현재 문항은행을 다시 조회한다. 그림 교체 전에 저장된
+   풀다 만 차시·결과·리포트가 옛 보기 텍스트를 들고 있어도, id만으로
+   지금 문항(그림 포함)을 다시 연결해 그림으로 보여주기 위한 것이다 */
+var Q_BY_ID={};
+QUESTIONS.forEach(function(q){Q_BY_ID[q.id]=q;});
+function freshQuestion(ref){
+  if(ref==null)return null;
+  if(typeof ref==="number")return QUESTIONS[ref]||null;
+  if(typeof ref==="string")return Q_BY_ID[ref]||null;
+  if(typeof ref==="object"){
+    if(ref.id&&Q_BY_ID[ref.id])return Q_BY_ID[ref.id];
+    if(ref.q){var byQ=freshQuestion(ref.q);if(byQ)return byQ;}
+    if(typeof ref.qIdx==="number"&&QUESTIONS[ref.qIdx])return QUESTIONS[ref.qIdx];
+  }
+  return null;
+}
+function qOptImage(q){
+  var f=freshQuestion(q)||q;
+  return f?(f.optImg||QIMG[f.id]||null):null;
+}
+function qPassageImage(q){
+  var f=freshQuestion(q)||q;
+  return f?(f.passageImg||((f.area==="읽기"&&f.qno>=5&&f.qno<=10)?QIMG[f.id]:null)||null):null;
+}
 /* 그림 문항 표시: 듣기 1~3번은 네 그림이 한 장(2x2)에 들어 있어 보기 칸마다
    해당 사분면을 잘라 보여주고(번호는 그림 안에 있다), 읽기 5~10번은 지문
    텍스트 대신 지문 그림을 보여준다. 보기 텍스트 설명은 화면에 내지 않고
    화면 읽기용 이름으로만 남긴다 */
 function qOptImgHtml(q,i){
+  var f=freshQuestion(q)||q;
   var x=(i%2)*100,y=Math.floor(i/2)*100;
-  return '<span class="qopt-img'+(q.qno===3?" wide":"")+'" aria-hidden="true" style="background-image:url('+
-    q.optImg+');background-position:'+x+'% '+y+'%"></span>';
+  return '<span class="qopt-img'+(f.qno===3?" wide":"")+'" aria-hidden="true" style="background-image:url('+
+    qOptImage(f)+');background-position:'+x+'% '+y+'%"></span>';
 }
 function qOptLabel(q,i){
-  return (i+1)+"번 그림 보기: "+String(q.options[i]||"")
+  var f=freshQuestion(q)||q;
+  return (i+1)+"번 그림 보기: "+String((f.options||[])[i]||"")
     .replace(/<[^>]+>/g," ").replace(/"/g,"").replace(/\s+/g," ").trim();
 }
 function qPassageHtml(q){
-  if(q.passageImg)return '<div class="passage passage-img'+(q.qno<=8?" banner":"")+
-    '"><img src="'+q.passageImg+'" alt="'+escHtml(q.title)+' 지문 그림"></div>';
-  return q.passage?'<div class="passage">'+q.passage+'</div>':"";
+  var f=freshQuestion(q)||q,img=qPassageImage(f);
+  if(img)return '<div class="passage passage-img'+(f.qno<=8?" banner":"")+
+    '"><img src="'+img+'" alt="'+escHtml(f.title)+' 지문 그림"></div>';
+  return f.passage?'<div class="passage">'+f.passage+'</div>':"";
 }
 var LESSON_Q=10;
 function qKey(q){return q.area+":"+q.qno;}
@@ -2664,15 +2692,19 @@ function todayKey(offsetDays){
   return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
 }
 function serResult(r){
-  return r&&r.q?{qIdx:r.q.qIdx,ok:!!r.ok,picked:(r.picked==null?null:r.picked),
+  var fq=r?freshQuestion(r.q||r):null;
+  return fq?{id:fq.id,qIdx:fq.qIdx,ok:!!r.ok,picked:(r.picked==null?null:r.picked),
     mastery:(typeof r.mastery==="number"?r.mastery:null),
     orderPicked:Array.isArray(r.orderPicked)?r.orderPicked.slice():null,
     optOrder:Array.isArray(r.optOrder)?r.optOrder.slice():null,
     elapsedSec:(typeof r.elapsedSec==="number"?r.elapsedSec:null)}:null;
 }
 function deResult(r){
-  if(!r||typeof r.qIdx!=="number"||!QUESTIONS[r.qIdx])return null;
-  return {q:QUESTIONS[r.qIdx],ok:!!r.ok,picked:(r.picked==null?null:r.picked),
+  /* 옛 저장본이 보기 텍스트까지 든 문제 객체를 들고 있어도 버리고
+     id(없으면 qIdx)로 현재 문항은행에서 다시 가져온다 */
+  var fq=freshQuestion(r);
+  if(!fq)return null;
+  return {q:fq,ok:!!r.ok,picked:(r.picked==null?null:r.picked),
     mastery:(typeof r.mastery==="number"?r.mastery:null),
     orderPicked:Array.isArray(r.orderPicked)?r.orderPicked.slice():null,
     optOrder:Array.isArray(r.optOrder)?r.optOrder.slice():null,
@@ -2696,14 +2728,39 @@ function deReport(rep){
     ability:(typeof rep.ability==="number"?rep.ability:null),
     results:deResults(rep.results)};
 }
-function validSeq(seq){
-  if(!Array.isArray(seq)||seq.length!==LESSON_Q)return false;
-  var seen={};
+/* 저장된 seq가 번호·id 문자열·옛 문제 객체 중 무엇이든 현재
+   문항은행의 번호로 바꿔 준다. 하나라도 못 찾으면 null */
+function normalizeSeq(seq){
+  if(!Array.isArray(seq)||seq.length!==LESSON_Q)return null;
+  var seen={},out=[];
   for(var i=0;i<seq.length;i++){
-    if(typeof seq[i]!=="number"||!QUESTIONS[seq[i]]||seen[seq[i]])return false;
-    seen[seq[i]]=true;
+    var fq=freshQuestion(seq[i]);
+    if(!fq||seen[fq.qIdx])return null;
+    seen[fq.qIdx]=true;out.push(fq.qIdx);
   }
-  return true;
+  return out;
+}
+function validSeq(seq){return !!normalizeSeq(seq);}
+/* 그림 보기는 그림 안 번호 순서 그대로여야 한다. 텍스트 보기 시절
+   섞어 둔 순서가 저장돼 있으면 원래 순서로 되돌린다 */
+function sanitizeImgVariants(seq,variants){
+  if(!seq||!variants||typeof variants!=="object")return variants||{};
+  seq.forEach(function(qIdx,slot){
+    var q=QUESTIONS[qIdx];
+    if(q&&qOptImage(q)&&variants[slot]&&typeof variants[slot]==="object")
+      variants[slot].optOrder=q.options.map(function(_,i){return i;});
+  });
+  return variants;
+}
+function normalizePending(list){
+  if(!Array.isArray(list))return [];
+  var out=[];
+  list.forEach(function(p){
+    var fq=freshQuestion(p);
+    if(fq)out.push({qIdx:fq.qIdx,dueAt:p.dueAt,reason:p.reason,
+      placed:!!p.placed});
+  });
+  return out;
 }
 function serQuiz(quiz){
   if(!quiz)return null;
@@ -2719,7 +2776,8 @@ function serQuiz(quiz){
     due:(quiz.due||[]).filter(function(d){return d&&!d.placed;})};
 }
 function deQuiz(quiz){
-  if(!quiz||!validSeq(quiz.seq)||typeof quiz.lesson!=="number")return null;
+  var seq=quiz?normalizeSeq(quiz.seq):null;
+  if(!quiz||!seq||typeof quiz.lesson!=="number")return null;
   var results=deResults(quiz.results);
   /* 옛 저장본에는 전체 푼 시간이 없어 문항별 걸린 시간 합으로 이어 둔다 */
   var solveMs=(typeof quiz.solveMs==="number"&&isFinite(quiz.solveMs)&&quiz.solveMs>=0)
@@ -2733,12 +2791,12 @@ function deQuiz(quiz){
     orderPicked:Array.isArray(quiz.orderPicked)?quiz.orderPicked.slice():[],
     checked:!!quiz.checked,advancing:false,lesson:quiz.lesson,
     ability:(typeof quiz.ability==="number"?quiz.ability:2),
-    seq:quiz.seq.slice(),weak:quiz.weak||{},weakType:quiz.weakType||{},
+    seq:seq,weak:quiz.weak||{},weakType:quiz.weakType||{},
     adaptNote:quiz.adaptNote||"stay",nextQ:null,nextReason:quiz.nextReason||"fresh",
     states:Array.isArray(quiz.states)?quiz.states:[],
-    slotReason:quiz.slotReason||{},variants:quiz.variants||{},
-    due:Array.isArray(quiz.due)?quiz.due.filter(function(d){
-      return d&&QUESTIONS[d.qIdx];}):[],
+    slotReason:quiz.slotReason||{},
+    variants:sanitizeImgVariants(seq,quiz.variants||{}),
+    due:normalizePending(quiz.due).filter(function(d){return !d.placed;}),
     lastSchedule:null};
 }
 function saveHistory(){
@@ -2748,7 +2806,7 @@ function saveHistory(){
       reports[k]=serReport(S.lessonReports[k]);
     });
     localStorage.setItem(HISTORY_KEY,JSON.stringify({
-      v:1,bank:"q300-v1",lang:S.lang,level:S.level,profileName:S.profileName,profileChar:S.profileChar,
+      v:2,img:2,bank:"q300-v1",lang:S.lang,level:S.level,profileName:S.profileName,profileChar:S.profileChar,
       gems:S.gems,
       streak:S.streak,xp:S.xp,answeredToday:S.answeredToday,lesson:S.lesson,
       questsDone:S.questsDone,listenCorrect:S.listenCorrect,
@@ -2803,13 +2861,21 @@ function loadHistory(){
   if(d.rl&&typeof d.rl==="object"){
     if(d.rl.byKey&&typeof d.rl.byKey==="object")S.rl.byKey=d.rl.byKey;
     if(typeof d.rl.total==="number")S.rl.total=d.rl.total;
-    if(bankOk&&Array.isArray(d.rl.pending))S.rl.pending=d.rl.pending.filter(function(p){
-      return p&&QUESTIONS[p.qIdx];});
-    if(bankOk&&d.rl.seenQ&&typeof d.rl.seenQ==="object")S.rl.seenQ=d.rl.seenQ;
+    if(bankOk&&Array.isArray(d.rl.pending))S.rl.pending=normalizePending(d.rl.pending);
+    if(bankOk&&d.rl.seenQ&&typeof d.rl.seenQ==="object"){
+      /* 키가 문항 id인 옛 기록도 현재 번호로 옮긴다 */
+      S.rl.seenQ={};
+      Object.keys(d.rl.seenQ).forEach(function(k){
+        var fq=freshQuestion(k)||freshQuestion(+k);
+        if(fq)S.rl.seenQ[fq.qIdx]=d.rl.seenQ[k];
+      });
+    }
   }
-  if(bankOk&&d.dayPlan&&validSeq(d.dayPlan.seq)&&typeof d.dayPlan.lesson==="number")
-    S.dayPlan={lesson:d.dayPlan.lesson,seq:d.dayPlan.seq.slice(),
-      slotReason:d.dayPlan.slotReason||{},variants:d.dayPlan.variants||{}};
+  var planSeq=(bankOk&&d.dayPlan)?normalizeSeq(d.dayPlan.seq):null;
+  if(planSeq&&typeof d.dayPlan.lesson==="number")
+    S.dayPlan={lesson:d.dayPlan.lesson,seq:planSeq,
+      slotReason:d.dayPlan.slotReason||{},
+      variants:sanitizeImgVariants(planSeq,d.dayPlan.variants||{})};
   S.quiz=bankOk?deQuiz(d.quiz):null;
   /* 푼 문제 기록이 리포트·풀다 만 퀴즈에만 남아 있는 옛 저장본도
      반복 검사가 볼 수 있게 합쳐 둔다 */
@@ -4492,7 +4558,9 @@ function showFeedback(q,ok){
 }
 function renderQuestion(){
   stopListenPlayer(); /* 이전 문제의 듣기와 슬라이드를 정리한다 */
-  var q=QUESTIONS[S.quiz.seq[S.quiz.i]];
+  /* 저장본에서 온 옛 문제라도 id로 현재 문항을 다시 잡아 그림으로 낸다 */
+  var q=freshQuestion(S.quiz.seq[S.quiz.i]);
+  if(q)S.quiz.seq[S.quiz.i]=q.qIdx;
   S.quiz.selected=null;S.quiz.orderPicked=[];S.quiz.checked=false;S.quiz.advancing=false;
   renderQuizNav();
   $("#q-meta").innerHTML=qMetaHtml(q);
@@ -4508,11 +4576,12 @@ function renderQuestion(){
       '<div class="tiles" id="tiles">'+((S.quiz.variants[S.quiz.i]||{}).tileOrder||q.tiles.map(function(_,i){return i}))
         .map(function(i){return '<button class="tile" data-tile="'+i+'">'+q.tiles[i]+'</button>';}).join("")+'</div>';
   }else{
-    var optOrder=q.optImg?q.options.map(function(_,i){return i})
+    var optImg=qOptImage(q);
+    var optOrder=optImg?q.options.map(function(_,i){return i})
       :((S.quiz.variants[S.quiz.i]||{}).optOrder||q.options.map(function(_,i){return i}));
-    body+='<div class="options'+(q.optImg?" options-img":"")+'">'+optOrder
+    body+='<div class="options'+(optImg?" options-img":"")+'">'+optOrder
       .map(function(i,pos){
-        if(q.optImg)return '<button class="opt opt-img" data-opt="'+i+'" aria-label="'+
+        if(optImg)return '<button class="opt opt-img" data-opt="'+i+'" aria-label="'+
           escHtml(qOptLabel(q,i))+'">'+qOptImgHtml(q,i)+'</button>';
         return '<button class="opt" data-opt="'+i+'"><span class="num">'+(pos+1)+'</span><span>'+q.options[i]+'</span></button>';
       }).join("")+'</div>';
@@ -4948,7 +5017,8 @@ function startListen(p,fromChar){
    답을 골라 뒀어도 틀린 것으로 처리해 틀렸을 때 액션이 그대로 나온다 */
 function gradeAnswer(timedOut){
   var quiz=S.quiz;if(!quiz||quiz.checked||quiz.advancing)return;
-  var q=QUESTIONS[quiz.seq[quiz.i]],ok=false;
+  var q=freshQuestion(quiz.seq[quiz.i]);if(q)quiz.seq[quiz.i]=q.qIdx;
+  var ok=false;
   if(q.kind==="order"){
     ok=quiz.orderPicked.join(",")===q.order.join(",");
   }else ok=quiz.selected===q.answer;
@@ -5076,7 +5146,8 @@ var currentReport=null;
 /* 리포트 행 전체를 누르면 그 문항 보기: 문제와 보기, 정답(과 내 답), 해설을 확인한다 */
 function openReportQuestion(pos,r){
   stopListenPlayer();
-  var q=r.q,m=resultMastery(r);
+  var q=freshQuestion(r.q||r)||r.q;r.q=q;
+  var m=resultMastery(r);
   var L={
     title:{ko:"{n}번 문항",en:"Question {n}",zh:"第{n}题",ja:"{n}番の問題",
       vi:"Câu {n}",th:"ข้อ {n}",mn:"{n}-р асуулт",fr:"Question {n}"},
@@ -5114,18 +5185,19 @@ function openReportQuestion(pos,r){
         }).join("")+'</div>';
     }
   }else{
-    var order=(!q.optImg&&r.optOrder&&r.optOrder.length===q.options.length)
+    var optImg=qOptImage(q);
+    var order=(!optImg&&r.optOrder&&r.optOrder.length===q.options.length)
       ?r.optOrder:q.options.map(function(_,i){return i});
     var optsHtml=order.map(function(oi,i){
       var cls=oi===q.answer?" right":(oi===r.picked?" wrong":"");
       var tag=oi===q.answer?'<span class="tag">'+lab("answer")+'</span>'
         :(oi===r.picked?'<span class="tag">'+lab("mine")+'</span>':"");
-      if(q.optImg)return '<div class="rq-opt rq-opt-img'+cls+'" role="img" aria-label="'+
+      if(optImg)return '<div class="rq-opt rq-opt-img'+cls+'" role="img" aria-label="'+
         escHtml(qOptLabel(q,oi))+'">'+qOptImgHtml(q,oi)+tag+'</div>';
       return '<div class="rq-opt'+cls+'"><span class="num">'+(i+1)+'</span>'+
         '<span class="rq-text">'+q.options[oi]+'</span>'+tag+'</div>';
     }).join("");
-    html+=q.optImg?'<div class="rq-opts-img">'+optsHtml+'</div>':optsHtml;
+    html+=optImg?'<div class="rq-opts-img">'+optsHtml+'</div>':optsHtml;
   }
   /* 차시를 마치고 유형을 눌러 들어온 상세에서는
      정답 해설과 오답 해설을 모두 보여준다 */
@@ -5145,6 +5217,10 @@ function openReportQuestion(pos,r){
   if(q.listen)prepareListen(q);
 }
 function renderLessonResult(rep,isReplay){
+  /* 결과·리포트도 옛 문제 객체를 들고 있으면 현재 문항으로 바꾼다 */
+  (rep.results||[]).forEach(function(r){
+    if(r){var fq=freshQuestion(r.q||r);if(fq)r.q=fq;}
+  });
   var acc=rep.acc,stars=rep.stars;
   $("#result-face").src=imgSrc(acc>=70?"piki-yellow":acc>=40?"piki-green":"piki-blue");
   $("#result-title").textContent=isReplay
@@ -5217,7 +5293,7 @@ function renderLessonResult(rep,isReplay){
   $("#r-review").innerHTML=wrong.map(function(r){
     var ans=r.q.kind==="order"
       ?r.q.order.map(function(ti){return r.q.tiles[ti]}).join(" → ")
-      :r.q.optImg?'<span class="review-img">'+qOptImgHtml(r.q,r.q.answer)+'</span>':r.q.options[r.q.answer];
+      :qOptImage(r.q)?'<span class="review-img">'+qOptImgHtml(r.q,r.q.answer)+'</span>':r.q.options[r.q.answer];
     var answerLabel={ko:"정답",en:"Answer",zh:"正确答案",ja:"正解",vi:"Đáp án",th:"คำตอบ",mn:"Зөв хариулт",fr:"Bonne réponse"}[S.lang]||"정답";
     return '<div class="review-item"><div class="rq">'+typeNoLabel(r.q)+' · '+typeLabel(r.q.type)+' — '+escHtml(r.q.title)+'</div>'+
       '<div class="ra">'+answerLabel+': <b>'+ans+'</b><br><b>정답 해설</b> '+escHtml(r.q.explain)+'</div></div>';
