@@ -2033,7 +2033,6 @@ body.feedback-open .checkbar #btn-check{flex:none}
         <p class="today-lesson" id="today-lesson"></p>
         <div class="gbar"><i id="goal-fill"></i></div>
         <button class="btn btn-start" id="btn-start-today" data-i18n="start">학습 시작하기</button>
-        <button class="btn btn-mock" id="btn-start-mock">1/3 진단 모의고사 시작하기 · 듣기 15 · 읽기 15 · 쓰기 2</button>
       </div>
     </section>
     <div class="path" id="path-mini"></div>
@@ -3105,10 +3104,6 @@ function renderStats(){
   $("#goal-sub").textContent=done>=10?t("goalDone"):t("todayGoal");
   var sb=$("#btn-start-today");
   if(sb)sb.textContent=quizInProgress()?(RESUME_LABEL[S.lang]||RESUME_LABEL.ko):t("start");
-  var mb=$("#btn-start-mock");
-  if(mb)mb.textContent=mockInProgress()
-    ?(MOCK_LABEL.resume[S.lang]||MOCK_LABEL.resume.ko)
-    :(MOCK_LABEL.start[S.lang]||MOCK_LABEL.start.ko);
   var mp=$("#mock-half-pill");
   if(mp)mp.textContent=mockInProgress()
     ?(MOCK_LABEL.resumeShort[S.lang]||MOCK_LABEL.resumeShort.ko)
@@ -3571,7 +3566,7 @@ function renderPath(){
       '<span class="jbar-thumb" id="jbar-thumb"></span>'+
       '<span class="jbar-marker" id="jbar-marker" style="left:'+barPct+'%"></span>'+
     '</div><div class="jbar-labels"><span>'+t("completedLessons",{n:"<b>"+done+"</b>"})+'</span>'+
-      '<span class="jbar-view" id="jbar-view">'+t("viewingNow",{label:t("lesson",{n:Math.min(S.lesson,93)})})+' · '+t("swipeHint")+'</span>'+
+      '<span class="jbar-view" id="jbar-view">'+t("viewingNow",{label:t("lesson",{n:Math.min(S.lesson,93)})})+'</span>'+
       '<span>'+t("totalLessons")+'</span></div></div>'+
     '</div>';
   wireJourneyScroll(items,nowIdx);
@@ -3630,7 +3625,7 @@ function wireJourneyScroll(items,nowIdx){
     var centre=Math.round((sc.scrollLeft+sc.clientWidth/2-pad-slot/2)/slot);
     centre=Math.max(0,Math.min(items.length-1,centre));
     var it=items[centre];
-    view.innerHTML=t(centre===nowIdx?"viewingNow":"viewing",{label:it.label})+" · "+t("swipeHint");
+    view.innerHTML=t(centre===nowIdx?"viewingNow":"viewing",{label:it.label});
     if(bar){
       bar.setAttribute("aria-valuenow",String(Math.max(1,Math.min(93,centre))));
       bar.setAttribute("aria-valuetext",it.label);
@@ -6421,7 +6416,6 @@ $("#r-types").addEventListener("click",function(e){
 });
 $("#btn-result-home").addEventListener("click",function(){SFX.click();show("home")});
 $("#btn-start-today").addEventListener("click",function(){SFX.click();startQuiz()});
-$("#btn-start-mock").addEventListener("click",function(){SFX.click();startMock()});
 $("#mock-card-half").addEventListener("click",function(){SFX.click();startMock()});
 
 /* ---------- report ---------- */
