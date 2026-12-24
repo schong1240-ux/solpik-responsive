@@ -2133,12 +2133,19 @@ body.feedback-open .checkbar #btn-check{flex:none}
 }
 /* ============================================================
    53·54 원고지 확장 (620px 이하): 페이지를 아래로 스크롤할 수
-   있게 풀고, 원고지 높이를 화면 높이에서 글자 수 표시·10칸/
-   20칸·붙여넣기/TXT/키보드 돌아가기 버튼·자체 키보드·확인하기
-   높이를 뺀 만큼으로 키운다. 아래로 스크롤해 확인하기까지
-   보이면 위쪽 문제 텍스트와 번호 이동 영역 자리까지 원고지가
-   채우고, 키보드와 확인하기는 그 아래에 그대로 보인다.
-   문제·자료는 위로 스크롤하면 다시 볼 수 있다.
+   있게 풀고, 원고지 보이는 행 수를 아래 기준으로 정한다:
+   위에 글자 수 표시(예: 299자)가 나오고, 아래에 자체 키보드
+   전체(자음·모음·기능 줄까지 5줄)와 확인하기가 한 화면에
+   다 보이는 것. 즉 상단 바 + 글자 수 표시 + 진행 막대 +
+   원고지 + 10칸/20칸 + 붙여넣기/TXT/키보드 돌아가기 +
+   키보드 5줄 + 확인하기가 화면 높이(100dvh) 안에 들어가도록
+   남는 높이를 전부 원고지가 받는다. 아래로 스크롤해
+   확인하기까지 보이면 위쪽 문제 텍스트와 번호 이동 영역
+   자리까지 원고지가 채우고, 문제·자료는 위로 스크롤하면
+   다시 볼 수 있다. 실제 높이는 휴대폰마다 달라서 JS
+   fitPaper()가 각 요소 높이를 재서 원고지를 전체 행 단위로
+   맞추고, 아래 calc()는 그 전 초기값이다(상단 바·글자 수·
+   막대·도구 줄·버튼 줄·키보드 간격·확인하기를 합친 값).
    ============================================================ */
 @media(max-width:620px){
   body.write-grid:not(.feedback-open){height:auto;overflow:visible}
@@ -2159,8 +2166,10 @@ body.feedback-open .checkbar #btn-check{flex:none}
     display:flex;gap:6px;white-space:nowrap}
   body.write-grid .wr-paper{grid-area:paper;min-height:0;display:flex}
   body.write-grid:not(.feedback-open) .wr-paper{
-    height:max(190px,calc(100dvh - var(--bottom-pad) - 170px
+    height:max(100px,calc(100dvh - var(--bottom-pad) - 212px
       - 5*var(--wr-key-h,36px)))}
+  /* 해설이 뜨면 JS가 맞춘 원고지 높이를 풀어 기존 6:4 배치로 돌아간다 */
+  body.write-grid.feedback-open .wr-paper{height:auto!important}
   body.write-grid .wr-scroll{flex:1 1 auto;min-height:0;width:100%;
     height:100%;max-height:none}
   body.write-grid .wr-tools{grid-area:tools;align-self:center}
@@ -5439,6 +5448,7 @@ function createWriteEditor(root,q,state,onChange){
     '<div class="wr-kb"></div></div>';
   var wrap=root.querySelector(".wr");
   var gridEl=root.querySelector(".wr-grid");
+  var paperEl=root.querySelector(".wr-paper");
   var scrollEl=root.querySelector(".wr-scroll");
   var kbEl=root.querySelector(".wr-kb");
   var cellEls=[];
@@ -5677,7 +5687,8 @@ function createWriteEditor(root,q,state,onChange){
     var cellW=gridEl.clientWidth/colsN;
     if(!cellW||!scrollEl.clientHeight)return;
     var rowsTotal=Math.ceil(nCells/colsN);
-    var rowsNeed=Math.ceil(scrollEl.clientHeight/cellW);
+    /* 반올림으로 반 행짜리 빈 칸이 한 줄 더 생기지 않게 1px을 뺀다 */
+    var rowsNeed=Math.ceil((scrollEl.clientHeight-1)/cellW);
     var need=Math.max(0,(rowsNeed-rowsTotal)*colsN);
     while(fillerEls.length<need){
       var d=document.createElement("div");
@@ -5691,6 +5702,62 @@ function createWriteEditor(root,q,state,onChange){
       var last=fillerEls.pop();
       if(last.parentNode)last.parentNode.removeChild(last);
     }
+  }
+  /* 원고지 보이는 행 수 맞추기(휴대폰): 위에 글자 수 표시가
+     나오고 아래에 자체 키보드 전체(5줄)와 확인하기가 한 화면에
+     다 보이는 것을 기준으로, 상단 바·글자 수 표시·진행 막대·
+     10칸/20칸·붙여넣기/TXT/키보드 돌아가기·키보드·확인하기의
+     실제 높이를 재서 남는 높이를 원고지가 받게 한다. 휴대폰
+     높이가 달라도(회전·주소창 표시 변화 포함) 이 기준이 유지되고,
+     원고지 높이는 반 행이 잘리지 않게 전체 행 단위로 내린다.
+     붙여넣기 칸이 열려 키보드가 접힌 동안에도 키보드 높이는
+     마지막으로 잰 값을 써서 원고지 행 수가 흔들리지 않는다 */
+  var lastKbH=0;
+  function fitPaper(){
+    if(isLine||!paperEl||!gridEl||!scrollEl)return;
+    if(!window.matchMedia("(max-width:620px)").matches||
+       document.body.classList.contains("feedback-open")){
+      paperEl.style.height="";return;
+    }
+    /* 높이는 offsetHeight로 잰다. 문제 등장 애니메이션(기울어진
+       이동) 중에는 화면상 높이(getBoundingClientRect)가 부풀고
+       window.innerHeight도 실제 보이는 높이보다 크게 잡힐 수
+       있어, 배치 높이와 visualViewport 높이를 기준으로 삼는다 */
+    function h(el){return el?el.offsetHeight:0;}
+    function m(el,prop){
+      return el?parseFloat(getComputedStyle(el)[prop])||0:0;}
+    var topbar=document.querySelector(".topbar");
+    var lang=document.querySelector(".lang-wrap");
+    /* 언어 알약이 상단 바 아래로 삐져나온 만큼도 차지한 높이로 본다 */
+    var topH=Math.max(h(topbar),h(lang));
+    var head=wrap.querySelector(".wr-head");
+    var barRow=Math.max(h(wrap.querySelector(".wr-bar")),
+                        h(wrap.querySelector(".wr-bar-labels")));
+    var tools=wrap.querySelector(".wr-tools");
+    var up=wrap.querySelector(".wr>.wr-up");
+    var kbH=h(kbEl);
+    if(kbH>0)lastKbH=kbH;else kbH=lastKbH;
+    var view=document.querySelector("#view-quiz");
+    var others=topH
+      +h(head)+m(head,"marginBottom")
+      +barRow
+      +m(tools,"marginTop")+h(tools)
+      +m(up,"marginTop")+h(up)
+      +m(kbEl,"marginTop")+kbH
+      +(view?m(view,"paddingBottom"):0)
+      +h(document.querySelector(".checkbar"))
+      +2; /* 반올림 여유 */
+    var cellW=gridEl.clientWidth/cols(part());
+    if(!cellW||!kbH)return;
+    /* 종이 테두리·안쪽 여백을 뺀 안쪽 높이가 실제 보이는 행 높이 */
+    var chrome=paperEl.offsetHeight-scrollEl.clientHeight;
+    var viewportH=(window.visualViewport&&visualViewport.height)||
+      document.documentElement.clientHeight||window.innerHeight;
+    var innerAvail=viewportH-others-chrome;
+    var rows=Math.max(3,Math.floor((innerAvail+0.5)/cellW));
+    var newH=rows*cellW+chrome;
+    if(Math.abs(paperEl.offsetHeight-newH)>0.5)
+      paperEl.style.height=newH+"px";
   }
   var filling=false;
   function render(){
@@ -5738,6 +5805,8 @@ function createWriteEditor(root,q,state,onChange){
       root.querySelectorAll(".wr-colbtn").forEach(function(b){
         b.classList.toggle("on",+b.dataset.cols===cols(p));
       });
+      renderKb(); /* 키보드 높이를 재야 원고지 행 수를 정할 수 있다 */
+      fitPaper();
       syncFiller();
       var cur=cellEls[p.cursor];
       if(cur&&scrollEl){
@@ -5851,11 +5920,24 @@ function createWriteEditor(root,q,state,onChange){
     });
   }
   render();
-  /* 화면 높이가 바뀌면(다른 휴대폰·회전) 원고지 보이는 행 수가
-     달라지므로 쓰는 줄이 다시 보이게 맞춘다 */
+  /* 화면 높이가 바뀌면(다른 휴대폰·회전·주소창 표시 변화) 원고지
+     보이는 행 수를 다시 정하고 쓰는 줄이 보이게 맞춘다. 글꼴이
+     늦게 실려 글자 수 표시 등 높이가 바뀌는 경우도 다시 맞춘다 */
   window.addEventListener("resize",function(){
     if(document.contains(root))render();
   });
+  if(window.visualViewport)
+    visualViewport.addEventListener("resize",function(){
+      if(document.contains(root))render();
+    });
+  /* 문제 등장 애니메이션이 끝나고 배치가 안정된 뒤 한 번 더 맞춘다 */
+  setTimeout(function(){
+    if(document.contains(root))render();
+  },700);
+  if(document.fonts&&document.fonts.ready)
+    document.fonts.ready.then(function(){
+      if(document.contains(root))render();
+    });
   return {
     state:state,fillText:fillText,
     texts:function(){return state.parts.map(partText);},
