@@ -2015,6 +2015,7 @@ body.feedback-open .checkbar #btn-check{flex:none}
    채점 뒤 해설(피드백)이 뜨면 기존 6:4 배치가 우선한다.
    ============================================================ */
 @media(max-width:620px){
+  body.write-open{--wr-key-h:clamp(31px,4.4dvh,44px)}
   body.write-open .topbar{padding:2px 10px;flex:none}
   body.write-open .profile-avatar{width:28px;height:28px}
   body.write-open .top-settings{width:30px;height:30px}
@@ -2073,7 +2074,7 @@ body.feedback-open .checkbar #btn-check{flex:none}
   body.write-open .wr-upbtn{height:28px;padding:0 10px;font-size:12px;white-space:nowrap}
   body.write-open .wr-kb{margin-top:6px;gap:3px}
   body.write-open .wr-row{gap:3px}
-  body.write-open .wr-key{height:36px;height:clamp(31px,4.4dvh,44px);
+  body.write-open .wr-key{height:36px;height:var(--wr-key-h);
     font-size:16px;border-radius:8px}
   body.write-open .wr-key.fn{font-size:12px}
   body.write-open .wr-line-wrap{margin:7px 0 2px;gap:7px}
@@ -2096,6 +2097,7 @@ body.feedback-open .checkbar #btn-check{flex:none}
   body.write-open .wr-data h4{display:none}
 }
 @media(max-width:620px) and (max-height:680px){
+  body.write-open{--wr-key-h:28px}
   body.write-open .wr-key{height:28px;font-size:15px}
   body.write-open .q-title{font-size:13px}
   body.write-open .wr-data .wr-drow{font-size:11px;line-height:1.3}
@@ -2103,7 +2105,8 @@ body.feedback-open .checkbar #btn-check{flex:none}
   body.write-open .q-nav .q-seg{height:18px}
   body.write-open .checkbar #btn-check{min-height:38px}
 }
-/* 한 화면 고정 배치: 위아래 스크롤 없이 원고지만 높이를 조절한다.
+/* 51·52 입력줄은 한 화면 고정 배치로 위아래 스크롤 없이 들어가고,
+   53·54 원고지는 아래 블록에서 화면 대부분을 차지하도록 키운다.
    가로로 눕힌 아주 낮은 화면에서는 잠그지 않고 스크롤을 허용한다 */
 @media(max-width:620px) and (min-height:560px){
   body.write-open:not(.feedback-open){height:100vh;height:100dvh;overflow:hidden}
@@ -2123,33 +2126,55 @@ body.feedback-open .checkbar #btn-check{flex:none}
   body.write-open:not(.feedback-open) #wr-editor{
     flex:1 1 auto;min-height:0;display:flex}
   body.write-open:not(.feedback-open) .checkbar{flex:none}
-  /* 53·54: 글자 수 막대와 0·목표·최대 표시, 10칸/20칸과
-     TXT 올리기·붙여넣기를 각각 한 행에 나란히 둔다 */
-  body.write-grid:not(.feedback-open) .wr{
-    flex:1 1 auto;min-height:0;display:grid;column-gap:6px;
-    grid-template-columns:auto minmax(0,1fr) auto;
-    grid-template-rows:auto auto minmax(0,1fr) auto auto auto;
-    grid-template-areas:"head head head" "bar bar labels" "paper paper paper"
-      "tools up up" "paste paste paste" "kb kb kb"}
-  body.write-grid .wr-head{grid-area:head}
-  body.write-grid .wr-bar{grid-area:bar;align-self:center}
-  body.write-grid .wr-bar-labels{grid-area:labels;align-self:center;
-    display:flex;gap:6px;white-space:nowrap}
-  body.write-grid .wr-paper{grid-area:paper;min-height:0;display:flex}
-  body.write-grid .wr-scroll{flex:1 1 auto;min-height:0;width:100%;
-    height:100%;max-height:none}
-  body.write-grid .wr-tools{grid-area:tools;align-self:center}
-  body.write-grid .wr-tools .wr-hint{display:none}
-  body.write-grid .wr-up{grid-area:up;align-self:center}
-  body.write-grid .wr-paste{grid-area:paste}
-  body.write-grid .wr-kb{grid-area:kb}
-  /* 붙여넣기 칸이 열리면 그 동안 자체 키보드를 접어 원고지를 지킨다 */
-  body.write-grid:not(.feedback-open) .wr:has(.wr-paste.on) .wr-kb{display:none}
   /* 51·52: 입력줄 아래 남는 높이는 키보드를 맨 아래에 붙여 채운다 */
   body.write-line:not(.feedback-open) .wr{
     flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
   body.write-line:not(.feedback-open) .wr-kb{margin-top:auto}
 }
+/* ============================================================
+   53·54 원고지 확장 (620px 이하): 페이지를 아래로 스크롤할 수
+   있게 풀고, 원고지 높이를 화면 높이에서 글자 수 표시·10칸/
+   20칸·붙여넣기/TXT/키보드 돌아가기 버튼·자체 키보드·확인하기
+   높이를 뺀 만큼으로 키운다. 아래로 스크롤해 확인하기까지
+   보이면 위쪽 문제 텍스트와 번호 이동 영역 자리까지 원고지가
+   채우고, 키보드와 확인하기는 그 아래에 그대로 보인다.
+   문제·자료는 위로 스크롤하면 다시 볼 수 있다.
+   ============================================================ */
+@media(max-width:620px){
+  body.write-grid:not(.feedback-open){height:auto;overflow:visible}
+  body.write-grid:not(.feedback-open) .app{height:auto;min-height:100dvh}
+  body.write-grid:not(.feedback-open) #view-quiz.on{
+    display:block;flex:none;overflow:visible}
+  body.write-grid:not(.feedback-open) #q-body,
+  body.write-grid:not(.feedback-open) #wr-editor{display:block}
+  body.write-grid:not(.feedback-open) .wr{
+    display:grid;column-gap:6px;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    grid-template-rows:auto auto auto auto auto auto auto;
+    grid-template-areas:"head head head" "bar bar labels" "paper paper paper"
+      "tools tools tools" "up up up" "paste paste paste" "kb kb kb"}
+  body.write-grid .wr-head{grid-area:head}
+  body.write-grid .wr-bar{grid-area:bar;align-self:center}
+  body.write-grid .wr-bar-labels{grid-area:labels;align-self:center;
+    display:flex;gap:6px;white-space:nowrap}
+  body.write-grid .wr-paper{grid-area:paper;min-height:0;display:flex}
+  body.write-grid:not(.feedback-open) .wr-paper{
+    height:max(190px,calc(100dvh - var(--bottom-pad) - 170px
+      - 5*var(--wr-key-h,36px)))}
+  body.write-grid .wr-scroll{flex:1 1 auto;min-height:0;width:100%;
+    height:100%;max-height:none}
+  body.write-grid .wr-tools{grid-area:tools;align-self:center}
+  body.write-grid .wr>.wr-up{grid-area:up;align-self:center;
+    justify-content:space-between}
+  body.write-grid .wr-paste{grid-area:paste}
+  body.write-grid .wr-kb{grid-area:kb}
+  /* 붙여넣기 칸이 열리면 그 동안 자체 키보드를 접어 원고지를 지킨다.
+     옆의 '키보드 돌아가기'를 누르면 붙여넣기 칸이 닫히고 키보드가 돌아온다 */
+  body.write-grid:not(.feedback-open) .wr:has(.wr-paste.on) .wr-kb{display:none}
+}
+/* 키보드 돌아가기는 채운 버튼으로 눈에 띄게 둔다 */
+.wr-kb-btn{background:var(--green);color:#fff}
+.wr-cell.wr-filler{cursor:default}
 </style>
 </head>
 <body>
@@ -5404,8 +5429,9 @@ function createWriteEditor(root,q,state,onChange){
     '<button type="button" class="wr-colbtn" data-cols="20">한 줄 20칸</button></span>')+
     '</div>'+
     (isLine?"":'<div class="wr-up">'+
-      '<button type="button" class="wr-upbtn wr-file-btn">TXT 파일 올리기</button>'+
       '<button type="button" class="wr-upbtn wr-paste-btn">붙여넣기</button>'+
+      '<button type="button" class="wr-upbtn wr-file-btn">TXT 파일 올리기</button>'+
+      '<button type="button" class="wr-upbtn wr-kb-btn">키보드 돌아가기</button>'+
       '<input type="file" class="wr-file" accept=".txt,text/plain" hidden></div>'+
       '<div class="wr-paste"><textarea class="wr-paste-text" inputmode="none" '+
       'placeholder="다른 곳에서 쓴 답안을 여기에 붙여넣으세요"></textarea>'+
@@ -5642,6 +5668,30 @@ function createWriteEditor(root,q,state,onChange){
     fnRow.appendChild(keyBtn("지우기","wr-key fn del",backspace));
     kbEl.appendChild(fnRow);
   }
+  /* 원고지 영역이 실제 칸보다 높으면(53번 한 줄 20칸 등) 빈 칸을
+     아래에 더 그려 원고지가 영역을 끝까지 채우게 한다 */
+  var fillerEls=[];
+  function syncFiller(){
+    if(isLine||!gridEl||!scrollEl)return;
+    var colsN=cols(part());
+    var cellW=gridEl.clientWidth/colsN;
+    if(!cellW||!scrollEl.clientHeight)return;
+    var rowsTotal=Math.ceil(nCells/colsN);
+    var rowsNeed=Math.ceil(scrollEl.clientHeight/cellW);
+    var need=Math.max(0,(rowsNeed-rowsTotal)*colsN);
+    while(fillerEls.length<need){
+      var d=document.createElement("div");
+      d.className="wr-cell wr-filler";d.setAttribute("aria-hidden","true");
+      d.addEventListener("click",function(){
+        moveTo(Math.min(nCells-1,lastIndex(part())+1));
+      });
+      gridEl.appendChild(d);fillerEls.push(d);
+    }
+    while(fillerEls.length>need){
+      var last=fillerEls.pop();
+      if(last.parentNode)last.parentNode.removeChild(last);
+    }
+  }
   var filling=false;
   function render(){
     if(filling)return;
@@ -5688,6 +5738,7 @@ function createWriteEditor(root,q,state,onChange){
       root.querySelectorAll(".wr-colbtn").forEach(function(b){
         b.classList.toggle("on",+b.dataset.cols===cols(p));
       });
+      syncFiller();
       var cur=cellEls[p.cursor];
       if(cur&&scrollEl){
         var top=cur.offsetTop,bottom=top+cur.offsetHeight;
@@ -5738,8 +5789,21 @@ function createWriteEditor(root,q,state,onChange){
     var fileBtn=root.querySelector(".wr-file-btn");
     var fileInput=root.querySelector(".wr-file");
     var pasteBtn=root.querySelector(".wr-paste-btn");
+    var kbBtn=root.querySelector(".wr-kb-btn");
     var pasteBox=root.querySelector(".wr-paste");
     var pasteText=root.querySelector(".wr-paste-text");
+    /* 붙여넣기 칸을 닫고 자체 키보드로 돌아간다. 휴대폰에서는
+       원고지·키보드·확인하기가 한 화면에 보이도록 맨 아래로 내린다 */
+    function closePaste(){
+      pasteBox.classList.remove("on");
+      if(pasteText)pasteText.blur();
+      render(); /* 키보드가 돌아와 원고지가 줄면 쓰는 줄을 다시 맞춘다 */
+      if(window.matchMedia("(max-width:620px)").matches&&
+         !document.body.classList.contains("feedback-open")){
+        requestAnimationFrame(function(){window.scrollTo(0,1000000);});
+      }
+    }
+    kbBtn.addEventListener("click",closePaste);
     fileBtn.addEventListener("click",function(){if(!readonly)fileInput.click();});
     fileInput.addEventListener("change",function(){
       var f=fileInput.files&&fileInput.files[0];
@@ -5750,6 +5814,7 @@ function createWriteEditor(root,q,state,onChange){
       var reader=new FileReader();
       reader.onload=function(){
         var n=fillText(String(reader.result||""));
+        if(pasteBox.classList.contains("on"))closePaste();
         toast("파일 내용을 원고지에 채웠어요. "+n+"자예요.");
       };
       reader.readAsText(f);
@@ -5763,6 +5828,7 @@ function createWriteEditor(root,q,state,onChange){
         navigator.clipboard.readText().then(function(t){
           if(t&&t.trim()){
             var n=fillText(t);
+            if(pasteBox.classList.contains("on"))closePaste();
             toast("붙여넣은 내용을 원고지에 채웠어요. "+n+"자예요.");
           }else pasteBox.classList.add("on");
         }).catch(function(){pasteBox.classList.add("on");});
@@ -5772,7 +5838,7 @@ function createWriteEditor(root,q,state,onChange){
       setTimeout(function(){
         if(pasteText.value.trim()){
           var n=fillText(pasteText.value);
-          pasteText.value="";pasteBox.classList.remove("on");render(); /* 키보드가 돌아와 원고지가 줄면 쓰는 줄을 다시 맞춘다 */
+          pasteText.value="";closePaste();
           toast("붙여넣은 내용을 원고지에 채웠어요. "+n+"자예요.");
         }
       },0);
@@ -5780,7 +5846,7 @@ function createWriteEditor(root,q,state,onChange){
     root.querySelector(".wr-paste-fill").addEventListener("click",function(){
       if(!pasteText.value.trim()){toast("붙여넣은 내용이 없어요.");return;}
       var n=fillText(pasteText.value);
-      pasteText.value="";pasteBox.classList.remove("on");render(); /* 키보드가 돌아와 원고지가 줄면 쓰는 줄을 다시 맞춘다 */
+      pasteText.value="";closePaste();
       toast("붙여넣은 내용을 원고지에 채웠어요. "+n+"자예요.");
     });
   }
