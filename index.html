@@ -177,9 +177,9 @@ h1,h2,h3,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;word-b
    0:00이 되면 알약 전체가 빨간색으로 바뀐다 */
 .q-nav-row{display:flex;align-items:center;gap:.04rem;margin:.04rem .02rem 0}
 .q-nav-row .q-nav{flex:1;min-width:0;margin:0}
-.q-solve-time{position:relative;flex:none;min-width:.76rem;height:.24rem;
+.q-solve-time{position:relative;flex:none;min-width:.52rem;height:.24rem;
   border-radius:9.99rem;background:var(--yellow);color:#664d00;overflow:hidden;
-  display:flex;align-items:center;justify-content:center;padding:0 .09rem;
+  display:flex;align-items:center;justify-content:center;padding:0 .05rem;
   font-size:.115rem;font-weight:900;line-height:1;white-space:nowrap;
   font-variant-numeric:tabular-nums}
 .q-solve-time i{display:none}
@@ -195,6 +195,14 @@ h1,h2,h3,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;word-b
 /* current question number, small inside the coloured segment only */
 .q-seg-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   color:#fff;font-size:.095rem;font-weight:900;line-height:1;pointer-events:none}
+/* 32문항 모의고사: 이동 바를 두 줄(16+16)로 펴고 모든 칸에 숫자를 보인다.
+   10문항 차시는 한 줄 그대로다 */
+.q-nav.two-rows{flex-wrap:wrap;gap:.02rem .025rem}
+.q-nav.two-rows .q-seg{flex:0 0 calc((100% - 15*.025rem)/16);height:.24rem}
+.q-nav.two-rows .q-seg::before{height:.16rem}
+.q-nav.two-rows .q-seg.now::before{height:.18rem}
+.q-nav.two-rows .q-seg-num{font-size:.09rem}
+.q-nav.two-rows .q-seg:not(.ok):not(.bad):not(.now) .q-seg-num{color:#8a7fb8}
 .iconbtn{width:.4rem;height:.4rem;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#a79fc0}
 .iconbtn svg{width:.22rem;height:.22rem}
 /* lesson title centred, quit X at the far right end of the same line */
@@ -2447,7 +2455,10 @@ function freshQuestion(ref){
 }
 function qOptImage(q){
   var f=freshQuestion(q)||q;
-  return f?(f.optImg||QIMG[f.id]||null):null;
+  /* 그림 선지는 듣기 1~3번만이다. 읽기 5~10번 그림은 지문 그림이라
+     QIMG에 있어도 보기 그림으로 쓰면 안 된다 */
+  if(!f||f.area!=="듣기"||f.qno>3)return null;
+  return f.optImg||QIMG[f.id]||null;
 }
 function qPassageImage(q){
   var f=freshQuestion(q)||q;
@@ -4827,14 +4838,16 @@ function renderQuizNav(){
   var quiz=S.quiz,nav=$("#quiz-nav");if(!quiz||!nav)return;
   var goLabel={ko:"{n}번 문제로 이동",en:"Go to question {n}",zh:"转到第{n}题",ja:"{n}問目へ移動",
     vi:"Đến câu {n}",th:"ไปข้อที่ {n}",mn:"{n}-р асуулт руу очих",fr:"Aller à la question {n}"}[S.lang]||"{n}";
+  var total=quizTotal(quiz),two=total>10; /* 32문항 모의고사는 두 줄 */
+  nav.classList.toggle("two-rows",two);
   var html="";
-  for(var k=0;k<quizTotal(quiz);k++){
+  for(var k=0;k<total;k++){
     var cls="q-seg";
     if(quiz.results[k])cls+=quiz.results[k].ok?" ok":" bad";
     if(k===quiz.i)cls+=" now";
     html+='<button type="button" class="'+cls+'" data-pos="'+k+'" aria-label="'+
       goLabel.replace("{n}",k+1)+'"'+(k===quiz.i?' aria-current="true"':'')+'>'+
-      (k===quiz.i?'<span class="q-seg-num" aria-hidden="true">'+(k+1)+'</span>':'')+'</button>';
+      ((two||k===quiz.i)?'<span class="q-seg-num" aria-hidden="true">'+(k+1)+'</span>':'')+'</button>';
   }
   nav.innerHTML=html;
   nav.setAttribute("aria-label",(quiz.i+1)+" / "+quizTotal(quiz));
