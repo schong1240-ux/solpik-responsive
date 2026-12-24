@@ -195,14 +195,19 @@ h1,h2,h3,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;word-b
 /* current question number, small inside the coloured segment only */
 .q-seg-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   color:#fff;font-size:.095rem;font-weight:900;line-height:1;pointer-events:none}
-/* 32문항 모의고사: 이동 바를 두 줄(16+16)로 펴고 모든 칸에 숫자를 보인다.
-   10문항 차시는 한 줄 그대로다 */
-.q-nav.two-rows{flex-wrap:wrap;gap:.02rem .025rem}
-.q-nav.two-rows .q-seg{flex:0 0 calc((100% - 15*.025rem)/16);height:.24rem}
-.q-nav.two-rows .q-seg::before{height:.16rem}
-.q-nav.two-rows .q-seg.now::before{height:.18rem}
-.q-nav.two-rows .q-seg-num{font-size:.09rem}
-.q-nav.two-rows .q-seg:not(.ok):not(.bad):not(.now) .q-seg-num{color:#8a7fb8}
+/* 문항 번호는 두 줄로 펴지 않고 한 줄로 둔다. 휴대폰에서는 한 번에
+   10개만 보이고 나머지는 좌우로 밀어 보며(학습 여정처럼), 현재
+   문제 번호가 보이도록 renderQuizNav가 스크롤 위치를 맞춘다.
+   시간 알약은 줄인 크기 그대로 스크롤 영역 오른쪽에 붙어 있다 */
+.q-nav{position:relative;overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain}
+.q-nav::-webkit-scrollbar{display:none}
+.q-seg{flex:1 0 min(calc((100% - 9*.04rem)/10),.42rem)}
+.q-nav.many .q-seg::before{height:.16rem}
+.q-nav.many .q-seg.now::before{height:.18rem}
+.q-nav.many .q-seg-num{font-size:.09rem}
+.q-nav.many .q-seg:not(.ok):not(.bad):not(.now) .q-seg-num{color:#8a7fb8}
 .iconbtn{width:.4rem;height:.4rem;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#a79fc0}
 .iconbtn svg{width:.22rem;height:.22rem}
 /* lesson title centred, quit X at the far right end of the same line */
@@ -1927,7 +1932,9 @@ body.feedback-open .checkbar #btn-check{flex:none}
 .wr-minmark{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.55}
 .wr-bar-labels{display:flex;justify-content:space-between;font-size:.105rem;color:var(--muted);font-weight:700;margin:0 .02rem .08rem}
 .wr-paper{background:var(--paper);border:2px solid var(--grid);border-radius:.06rem;padding:.06rem}
-.wr-scroll{max-height:2.64rem;overflow-y:auto;overscroll-behavior:contain}
+/* position:relative라야 칸 offsetTop이 원고지 안 좌표가 돼
+   쓰는 줄을 따라 스크롤하는 계산이 맞는다 */
+.wr-scroll{position:relative;max-height:2.64rem;overflow-y:auto;overscroll-behavior:contain}
 .wr-grid{display:grid}
 .wr-cell{aspect-ratio:1/1;border:.5px solid var(--grid);display:flex;align-items:center;justify-content:center;
   font-weight:600;color:var(--paper-text);cursor:pointer;user-select:none;line-height:1;position:relative}
@@ -1990,6 +1997,159 @@ body.feedback-open .checkbar #btn-check{flex:none}
 .wr-paste.on{display:block}
 .wr-paste textarea{width:100%;min-height:.9rem;border:.02rem solid var(--line);border-radius:.12rem;
   padding:.1rem;font-family:inherit;font-size:.14rem;resize:vertical;background:#fff;color:var(--ink)}
+/* 원고지 격자는 종이 안쪽 폭을 정확히 나눠 가진다. 칸 내용 때문에
+   10칸·20칸이 종이 밖으로 밀려나지 않게 최소 폭을 0으로 둔다 */
+.wr-grid{width:100%}
+.wr-cell{min-width:0;min-height:0}
+
+/* ============================================================
+   쓰기 51~54 휴대폰 한 화면 고정 (620px 이하)
+   문제·자료, 글자 수, 원고지, 한 줄 10칸/20칸, TXT 올리기·
+   붙여넣기, 자체 키보드 전체, 확인하기가 스크롤 없이 한
+   화면에 다 보이게 한다. 화면을 위아래로 내렸다 올렸다 하지
+   않도록 높이를 100dvh로 잠그고, 남는 높이는 전부 원고지가
+   받아 휴대폰 높이에 따라 보이는 행 수가 자동으로 늘고 준다
+   (쓰는 줄은 원고지 안에서 따라 스크롤된다). 키 높이와 글자
+   크기도 화면 높이에 비례해 짧은 휴대폰에서는 더 줄어든다.
+   51·52 입력줄 화면도 같은 규칙으로 한 화면에 들어간다.
+   채점 뒤 해설(피드백)이 뜨면 기존 6:4 배치가 우선한다.
+   ============================================================ */
+@media(max-width:620px){
+  body.write-open .topbar{padding:2px 10px;flex:none}
+  body.write-open .profile-avatar{width:28px;height:28px}
+  body.write-open .top-settings{width:30px;height:30px}
+  body.write-open #view-quiz{padding:4px 12px 3px}
+  body.write-open .q-meta{margin:0}
+  body.write-open .q-meta .pill{font-size:12.5px;padding:2px 11px;line-height:1.3}
+  body.write-open .q-meta .iconbtn{width:28px;height:28px}
+  body.write-open .q-nav-row{margin:3px 0 0}
+  body.write-open .q-nav .q-seg{height:20px}
+  body.write-open .q-nav.many .q-seg::before{height:14px}
+  body.write-open .q-nav.many .q-seg.now::before{height:16px}
+  body.write-open .q-solve-time{height:19px;min-width:46px;font-size:11px}
+  body.write-open .q-type{margin-top:4px}
+  body.write-open .q-type .pill{min-height:22px;padding:2px 9px;font-size:11.5px}
+  body.write-open .q-title-row{margin-top:4px;gap:7px}
+  /* 쓰기 제한 시간은 분:초라 원 안에 안 들어가 알약으로 보인다 */
+  body.write-open .q-timer{width:42px;height:26px;border-radius:999px;
+    background:var(--green-bg)}
+  body.write-open .q-timer svg{display:none}
+  body.write-open .q-timer-num{font-size:11.5px}
+  body.write-open .q-timer.low{background:var(--red-bg)}
+  body.write-open .q-title{font-size:14px;
+    font-size:clamp(13.5px,1.95dvh,16px);line-height:1.3}
+  body.write-open #q-body .passage{margin-top:6px;padding:8px 10px;
+    font-size:14px;font-size:clamp(14px,2.05dvh,17px);
+    line-height:1.55;border-radius:12px}
+  body.write-open .wr-data,body.write-open .wr-guide{
+    margin-top:6px;padding:7px 9px;border-radius:12px}
+  /* 53 자료: 이름표와 값을 한 줄로 흘려 높이를 줄이고,
+     집단별 비율 두 줄은 나란히 둔다 */
+  body.write-open .wr-data{display:flex;flex-wrap:wrap;column-gap:10px}
+  body.write-open .wr-data h4{flex:1 1 100%;margin:0 0 3px;font-size:12.5px}
+  body.write-open .wr-data .wr-drow{flex:1 1 100%;display:block;
+    padding:1.5px 0;border-bottom:none;font-size:12px;
+    font-size:clamp(11.5px,1.6dvh,13px);line-height:1.35}
+  body.write-open .wr-data .wr-drow:nth-child(4),
+  body.write-open .wr-data .wr-drow:nth-child(5){flex:1 1 42%}
+  body.write-open .wr-data .wr-drow>span{color:var(--muted);margin-right:6px}
+  body.write-open .wr-data .wr-drow b{display:inline;text-align:left}
+  body.write-open .wr-guide{font-size:12.5px}
+  body.write-open .wr-guide ol{margin:2px 0 0;padding-left:18px;
+    font-size:12.5px;line-height:1.45}
+  body.write-open .combo{display:none}
+  body.write-open .wr{margin-top:6px;width:100%}
+  body.write-open .wr-head{margin:0 2px 3px}
+  body.write-open .wr-count{font-size:14px}
+  body.write-open .wr-badge{font-size:11px;padding:2px 7px}
+  body.write-open .wr-clear{font-size:11.5px;padding:2px}
+  body.write-open .wr-bar{height:6px;margin:0 2px}
+  body.write-open .wr-bar-labels{margin:0;font-size:10px;line-height:1.2}
+  body.write-open .wr-paper{width:100%;padding:4px;border-radius:8px}
+  body.write-open .wr-tools{margin:4px 0 0}
+  body.write-open .wr-hint{font-size:11px}
+  body.write-open .wr-colbtn{height:26px;padding:0 9px;font-size:11.5px}
+  body.write-open .wr-up{margin-top:4px;flex-wrap:nowrap;justify-content:flex-end}
+  body.write-open .wr-upbtn{height:28px;padding:0 10px;font-size:12px;white-space:nowrap}
+  body.write-open .wr-kb{margin-top:6px;gap:3px}
+  body.write-open .wr-row{gap:3px}
+  body.write-open .wr-key{height:36px;height:clamp(31px,4.4dvh,44px);
+    font-size:16px;border-radius:8px}
+  body.write-open .wr-key.fn{font-size:12px}
+  body.write-open .wr-line-wrap{margin:7px 0 2px;gap:7px}
+  body.write-open .wr-blank-tag{font-size:15px;padding-bottom:4px}
+  body.write-open .wr-line{min-height:38px;
+    min-height:clamp(38px,5.2dvh,54px);padding:3px 4px;
+    font-size:15px;font-size:clamp(15px,2dvh,17px);line-height:1.45}
+  body.write-open .wr-line .wr-ph{font-size:12.5px}
+  body.write-open .wr-paste{margin-top:5px}
+  body.write-open .wr-paste textarea{min-height:46px;padding:7px 9px;font-size:13px}
+  body.write-open .checkbar{padding:6px 12px calc(6px + var(--bottom-pad))}
+  body.write-open .checkbar #btn-check{min-height:42px;padding:7px 14px;font-size:16px}
+  /* 해설이 뜬 상태에서는 원고지가 전체 줄 높이로 늘어나지 않게 묶는다 */
+  body.write-open.feedback-open .wr-scroll{max-height:180px}
+}
+/* 높이가 넉넉하지 않은 휴대폰에서는 유형 배지와 자료 제목을 접어
+   원고지 행을 더 확보한다(문제·자료 내용은 그대로 다 보인다) */
+@media(max-width:620px) and (max-height:760px){
+  body.write-open .q-type{display:none}
+  body.write-open .wr-data h4{display:none}
+}
+@media(max-width:620px) and (max-height:680px){
+  body.write-open .wr-key{height:28px;font-size:15px}
+  body.write-open .q-title{font-size:13px}
+  body.write-open .wr-data .wr-drow{font-size:11px;line-height:1.3}
+  body.write-open #q-body .passage{font-size:13px;line-height:1.45}
+  body.write-open .q-nav .q-seg{height:18px}
+  body.write-open .checkbar #btn-check{min-height:38px}
+}
+/* 한 화면 고정 배치: 위아래 스크롤 없이 원고지만 높이를 조절한다.
+   가로로 눕힌 아주 낮은 화면에서는 잠그지 않고 스크롤을 허용한다 */
+@media(max-width:620px) and (min-height:560px){
+  body.write-open:not(.feedback-open){height:100vh;height:100dvh;overflow:hidden}
+  body.write-open:not(.feedback-open) .app{
+    height:100vh;height:100dvh;min-height:0}
+  body.write-open:not(.feedback-open) #view-quiz.on{
+    flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  body.write-open:not(.feedback-open) .q-meta,
+  body.write-open:not(.feedback-open) .q-nav-row,
+  body.write-open:not(.feedback-open) .q-type,
+  body.write-open:not(.feedback-open) .q-title-row{flex:none}
+  body.write-open:not(.feedback-open) #q-body{
+    flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  body.write-open:not(.feedback-open) #q-body .passage,
+  body.write-open:not(.feedback-open) .wr-data,
+  body.write-open:not(.feedback-open) .wr-guide{flex:none}
+  body.write-open:not(.feedback-open) #wr-editor{
+    flex:1 1 auto;min-height:0;display:flex}
+  body.write-open:not(.feedback-open) .checkbar{flex:none}
+  /* 53·54: 글자 수 막대와 0·목표·최대 표시, 10칸/20칸과
+     TXT 올리기·붙여넣기를 각각 한 행에 나란히 둔다 */
+  body.write-grid:not(.feedback-open) .wr{
+    flex:1 1 auto;min-height:0;display:grid;column-gap:6px;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    grid-template-rows:auto auto minmax(0,1fr) auto auto auto;
+    grid-template-areas:"head head head" "bar bar labels" "paper paper paper"
+      "tools up up" "paste paste paste" "kb kb kb"}
+  body.write-grid .wr-head{grid-area:head}
+  body.write-grid .wr-bar{grid-area:bar;align-self:center}
+  body.write-grid .wr-bar-labels{grid-area:labels;align-self:center;
+    display:flex;gap:6px;white-space:nowrap}
+  body.write-grid .wr-paper{grid-area:paper;min-height:0;display:flex}
+  body.write-grid .wr-scroll{flex:1 1 auto;min-height:0;width:100%;
+    height:100%;max-height:none}
+  body.write-grid .wr-tools{grid-area:tools;align-self:center}
+  body.write-grid .wr-tools .wr-hint{display:none}
+  body.write-grid .wr-up{grid-area:up;align-self:center}
+  body.write-grid .wr-paste{grid-area:paste}
+  body.write-grid .wr-kb{grid-area:kb}
+  /* 붙여넣기 칸이 열리면 그 동안 자체 키보드를 접어 원고지를 지킨다 */
+  body.write-grid:not(.feedback-open) .wr:has(.wr-paste.on) .wr-kb{display:none}
+  /* 51·52: 입력줄 아래 남는 높이는 키보드를 맨 아래에 붙여 채운다 */
+  body.write-line:not(.feedback-open) .wr{
+    flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  body.write-line:not(.feedback-open) .wr-kb{margin-top:auto}
+}
 </style>
 </head>
 <body>
@@ -2036,7 +2196,7 @@ body.feedback-open .checkbar #btn-check{flex:none}
         </div>
         <div class="meta">
           <span class="pill r" id="pill-listen">듣기 4</span><span class="pill b" id="pill-read">읽기 4</span><span class="pill g" id="pill-write">쓰기 2</span>
-          <span class="pill" data-i18n="pillMin">약 10분</span>
+          <span class="pill" id="pill-min" data-i18n="pillMin">약 10분</span>
         </div>
         <p class="today-lesson" id="today-lesson"></p>
         <div class="gbar"><i id="goal-fill"></i></div>
@@ -2293,7 +2453,7 @@ body.feedback-open .checkbar #btn-check{flex:none}
     <div class="sheet-foot" id="sheet-foot">
       <div class="reset-box">
         <span class="set-label">학습 기록</span>
-        <p class="sub">완료한 차시·별·리포트·XP와 풀다 만 문제를 지우고 1차시부터 다시 시작해요. 아이디·캐릭터·목표 급수는 그대로예요.</p>
+        <p class="sub">완료한 차시·별·리포트·XP와 풀다 만 문제를 지우고 진단 모의고사부터 다시 시작해요. 아이디·캐릭터·목표 급수는 그대로예요.</p>
         <button type="button" class="btn-reset" id="btn-reset-history">학습 초기화</button>
         <div class="reset-confirm" id="reset-confirm" role="alertdialog" aria-label="학습 초기화 확인">
           <p>정말 초기화할까요? 지운 학습 기록은 되돌릴 수 없어요.</p>
@@ -2611,13 +2771,13 @@ fr:{levelSet:"Niveau cible",today10:"Les 10 questions du jour",todayGoal:"Object
 /* lesson / journey / quiz-chrome strings. Question content itself stays Korean. */
 var I18N_EXTRA={
 ko:{lesson:"{n}차시",done:"완료",nowLabel:"현재",nextLabel:"다음",halfMock:"1/3 진단 모의고사",finalCheck:"최종 점검",journeyCount:"{n} / 93차시",journeyDone:"93차시 완료!",completedLessons:"완료 {n}차시",totalLessons:"총 93차시",swipeHint:"옆으로 밀어 보세요",viewingNow:"현재 <b>{label}</b>",viewing:"<b>{label}</b> 보는 중",levelRange:"{n}급 목표 구간",areaListen:"듣기",areaRead:"읽기",areaWrite:"쓰기",bandFoundation:"기초",bandCore:"기본",bandChallenge:"도전",bandMock:"실전",listenScript:"듣기 대본",listenSay:"{who}가 들려줘요",listenHint:"재생 버튼을 눌러 대화를 들어 보세요. 여러 번 들을 수 있어요.",orderHint:"아래 문장을 순서대로 눌러 보세요. 잘못 올리면 위 타일을 눌러 다시 빼세요",orderRemove:"아래로 빼기",quitToast:"학습을 잠시 멈췄어요. 언제든 다시 시작해요!",resultSub:"{n}차시 10문항을 마쳤어요. 씨앗별 보석 <b>+5</b>를 받았어요.",resultAllDone:"93차시를 모두 완주했어요!",resultNext:"다음 스테이지는 <b>{n}차시</b>예요. 홈 학습 여정에서 바로 이어가요.",toastHalf:"1/3 진단 모의고사 완료! 기준이 설정됐어요.",toastStageNow:"{n}차시는 홈 위쪽 오늘의 10문항에서 시작해요.",toastStageDone:"{n}차시 완료! 다음은 {m}차시예요.",toastStageLock:"{n}차시는 {m}차시를 마치면 차례로 열려요.",questHead:"오늘의 보물 퀘스트 {a} / {b} 완료",questHeadDone:"보물상자를 다 열었어요! 대단해요!",questHeadHint:"퀘스트를 깰 때마다 보석 +5가 상자에 쌓여요.",questDoneStamp:"완료!",questToast:"퀘스트 완료! 씨앗별 보석 +5",questQ10:"오늘의 10문항 풀기",questCombo:"3연속 정답 콤보 만들기",questListen:"듣기 문제 2개 맞히기",sheetLevel:"목표 급수 설정",sheetFriends:"씨앗별 친구 소개",sheetQuests:"오늘의 퀘스트",sheetTypes:"듣기·읽기 문항 유형",sheetLangs:"다국어 해설",sheetQuality:"문항 품질",sheetEffects:"대학·어학원 도입 효과"},
-en:{lesson:"Lesson {n}",done:"Done",nowLabel:"Now",nextLabel:"Next",halfMock:"Half mock",finalCheck:"Final check",journeyCount:"{n} / 93 lessons",journeyDone:"All 93 lessons done!",completedLessons:"{n} done",totalLessons:"93 total",swipeHint:"Swipe",viewingNow:"Now: <b>{label}</b>",viewing:"Viewing <b>{label}</b>",levelRange:"Level {n} target range",areaListen:"Listening",areaRead:"Reading",areaWrite:"Writing",bandFoundation:"Foundation",bandCore:"Core",bandChallenge:"Challenge",bandMock:"Mock exam",listenScript:"Listening script",listenSay:"{who} will read it for you",listenHint:"Tap play to hear the conversation. You can listen many times.",orderHint:"Tap the sentences in order. Tap a placed tile to take it back",orderRemove:"Take back",quitToast:"Paused. Come back anytime!",resultSub:"You finished Lesson {n}'s 10 questions and earned <b>+5</b> seed-star gems.",resultAllDone:"You completed all 93 lessons!",resultNext:"Next stage is <b>Lesson {n}</b>. Continue from the journey on Home.",toastHalf:"Starting half-mock done! Your baseline is set.",toastStageNow:"Lesson {n} starts from Today's 10 at the top of Home.",toastStageDone:"Lesson {n} done! Next is Lesson {m}.",toastStageLock:"Lesson {n} opens after you finish Lesson {m}.",questHead:"Today's treasure quests {a} / {b} done",questHeadDone:"You opened every treasure chest. Amazing!",questHeadHint:"Each quest you clear adds +5 gems to the chest.",questDoneStamp:"Done!",questToast:"Quest complete! +5 seed-star gems",questQ10:"Solve today's 10 questions",questCombo:"Make a 3-answer combo",questListen:"Get 2 listening questions right",sheetLevel:"Set target level",sheetFriends:"Meet the seed-star friends",sheetQuests:"Today's quests",sheetTypes:"Listening & reading types",sheetLangs:"Multilingual explanations",sheetQuality:"Question quality",sheetEffects:"For universities & language schools"},
-zh:{lesson:"第{n}课",done:"完成",nowLabel:"当前",nextLabel:"下一课",halfMock:"半模考",finalCheck:"最终检查",journeyCount:"{n} / 93课",journeyDone:"93课全部完成！",completedLessons:"已完成{n}课",totalLessons:"共93课",swipeHint:"左右滑动查看",viewingNow:"当前 <b>{label}</b>",viewing:"正在看 <b>{label}</b>",levelRange:"{n}级目标区间",areaListen:"听力",areaRead:"阅读",areaWrite:"写作",bandFoundation:"基础",bandCore:"核心",bandChallenge:"挑战",bandMock:"模考",listenScript:"听力原文",listenSay:"{who}读给你听",listenHint:"点播放听对话，可以听很多次。",orderHint:"按顺序点句子。点错了，点上面的卡片可以拿回来",orderRemove:"拿回来",quitToast:"已暂停，随时回来！",resultSub:"完成了第{n}课10题，获得种子星宝石 <b>+5</b>。",resultAllDone:"93课全部完成！",resultNext:"下一关是<b>第{n}课</b>，在首页学习旅程继续。",toastHalf:"起始半模考完成！基准已设定。",toastStageNow:"第{n}课从首页上方的今日10题开始。",toastStageDone:"第{n}课完成！下一课是第{m}课。",toastStageLock:"完成第{m}课后开启第{n}课。",questHead:"今日宝藏任务 {a} / {b} 完成",questHeadDone:"宝箱全部打开了！太棒了！",questHeadHint:"每完成一个任务，宝箱里多5颗宝石。",questDoneStamp:"完成！",questToast:"任务完成！种子星宝石 +5",questQ10:"做今日10题",questCombo:"连续答对3题",questListen:"答对2道听力题",sheetLevel:"设置目标等级",sheetFriends:"种子星朋友介绍",sheetQuests:"今日任务",sheetTypes:"听力·阅读题型",sheetLangs:"多语言解析",sheetQuality:"题目质量",sheetEffects:"大学·语言学校引入效果"},
-ja:{lesson:"{n}課",done:"完了",nowLabel:"現在",nextLabel:"次",halfMock:"ハーフ模試",finalCheck:"最終チェック",journeyCount:"{n} / 93課",journeyDone:"93課すべて完了！",completedLessons:"完了 {n}課",totalLessons:"全93課",swipeHint:"横にスワイプ",viewingNow:"現在 <b>{label}</b>",viewing:"<b>{label}</b> を表示中",levelRange:"{n}級 目標範囲",areaListen:"聞き取り",areaRead:"読解",areaWrite:"書き取り",bandFoundation:"基礎",bandCore:"基本",bandChallenge:"挑戦",bandMock:"模試",listenScript:"聞き取り原稿",listenSay:"{who}が聞かせてくれるよ",listenHint:"再生ボタンを押して会話を聞こう。何度でも聞けます。",orderHint:"文を順番に押してね。間違えたら上のタイルを押して戻せるよ",orderRemove:"戻す",quitToast:"一時停止しました。いつでも再開できます！",resultSub:"{n}課の10問を終え、種星の宝石 <b>+5</b> を受け取りました。",resultAllDone:"93課すべて完走しました！",resultNext:"次のステージは<b>{n}課</b>です。ホームの学習の旅から続けよう。",toastHalf:"開始ハーフ模試完了！基準が設定されました。",toastStageNow:"{n}課はホーム上部の今日の10問から始まります。",toastStageDone:"{n}課完了！次は{m}課です。",toastStageLock:"{n}課は{m}課を終えると順に開きます。",questHead:"今日の宝クエスト {a} / {b} 完了",questHeadDone:"宝箱を全部開けました！すごい！",questHeadHint:"クエストをクリアするたび宝石+5が貯まります。",questDoneStamp:"完了！",questToast:"クエスト完了！種星の宝石 +5",questQ10:"今日の10問を解く",questCombo:"3連続正解コンボを作る",questListen:"聞き取りを2問当てる",sheetLevel:"目標級の設定",sheetFriends:"種星の友だち紹介",sheetQuests:"今日のクエスト",sheetTypes:"聞き取り・読解タイプ",sheetLangs:"多言語解説",sheetQuality:"問題の品質",sheetEffects:"大学・語学学校への導入効果"},
-vi:{lesson:"Bài {n}",done:"Xong",nowLabel:"Hiện tại",nextLabel:"Tiếp",halfMock:"Thi thử nửa",finalCheck:"Kiểm tra cuối",journeyCount:"{n} / 93 bài",journeyDone:"Hoàn thành 93 bài!",completedLessons:"Đã xong {n} bài",totalLessons:"Tổng 93 bài",swipeHint:"Vuốt ngang để xem",viewingNow:"Hiện tại: <b>{label}</b>",viewing:"Đang xem <b>{label}</b>",levelRange:"Khoảng mục tiêu cấp {n}",areaListen:"Nghe",areaRead:"Đọc",areaWrite:"Viết",bandFoundation:"Nền tảng",bandCore:"Cơ bản",bandChallenge:"Thử thách",bandMock:"Thi thử",listenScript:"Lời thoại nghe",listenSay:"{who} sẽ đọc cho bạn nghe",listenHint:"Nhấn phát để nghe hội thoại. Nghe nhiều lần cũng được.",orderHint:"Nhấn các câu theo thứ tự. Nhấn thẻ ở trên để lấy lại nếu sai",orderRemove:"Lấy lại",quitToast:"Đã tạm dừng. Quay lại bất cứ lúc nào!",resultSub:"Bạn đã xong 10 câu của Bài {n} và nhận <b>+5</b> ngọc sao hạt giống.",resultAllDone:"Bạn đã hoàn thành cả 93 bài!",resultNext:"Chặng tiếp theo là <b>Bài {n}</b>. Tiếp tục từ hành trình ở Trang chủ.",toastHalf:"Thi thử nửa đầu đã xong! Mốc chuẩn đã đặt.",toastStageNow:"Bài {n} bắt đầu từ 10 câu hôm nay ở đầu Trang chủ.",toastStageDone:"Bài {n} xong! Tiếp theo là Bài {m}.",toastStageLock:"Bài {n} mở sau khi bạn xong Bài {m}.",questHead:"Nhiệm vụ kho báu hôm nay {a} / {b} xong",questHeadDone:"Bạn đã mở hết rương kho báu. Tuyệt vời!",questHeadHint:"Mỗi nhiệm vụ xong, rương thêm +5 ngọc.",questDoneStamp:"Xong!",questToast:"Hoàn thành nhiệm vụ! +5 ngọc sao hạt giống",questQ10:"Làm 10 câu hôm nay",questCombo:"Tạo combo 3 câu đúng",questListen:"Đúng 2 câu nghe",sheetLevel:"Đặt cấp độ mục tiêu",sheetFriends:"Giới thiệu bạn sao hạt giống",sheetQuests:"Nhiệm vụ hôm nay",sheetTypes:"Dạng nghe & đọc",sheetLangs:"Giải thích đa ngôn ngữ",sheetQuality:"Chất lượng câu hỏi",sheetEffects:"Hiệu quả cho trường đại học & trung tâm"},
-th:{lesson:"บทที่ {n}",done:"เสร็จ",nowLabel:"ปัจจุบัน",nextLabel:"ถัดไป",halfMock:"สอบจำลองครึ่งชุด",finalCheck:"ตรวจสุดท้าย",journeyCount:"{n} / 93 บท",journeyDone:"จบครบ 93 บท!",completedLessons:"เสร็จ {n} บท",totalLessons:"รวม 93 บท",swipeHint:"ปัดไปด้านข้าง",viewingNow:"ปัจจุบัน: <b>{label}</b>",viewing:"กำลังดู <b>{label}</b>",levelRange:"ช่วงเป้าหมายระดับ {n}",areaListen:"ฟัง",areaRead:"อ่าน",areaWrite:"เขียน",bandFoundation:"พื้นฐาน",bandCore:"หลัก",bandChallenge:"ท้าทาย",bandMock:"สอบจำลอง",listenScript:"บทสนทนา",listenSay:"{who}จะอ่านให้ฟัง",listenHint:"กดเล่นเพื่อฟังบทสนทนา ฟังได้หลายครั้ง",orderHint:"กดประโยคตามลำดับ ถ้าผิด กดการ์ดด้านบนเพื่อเอากลับ",orderRemove:"เอากลับ",quitToast:"หยุดพักแล้ว กลับมาได้ทุกเมื่อ!",resultSub:"จบบทที่ {n} 10 ข้อแล้ว ได้รับอัญมณีดาวเมล็ดพันธุ์ <b>+5</b>",resultAllDone:"จบครบทั้ง 93 บทแล้ว!",resultNext:"ด่านถัดไปคือ<b>บทที่ {n}</b> ไปต่อจากเส้นทางในหน้าแรก",toastHalf:"สอบจำลองครึ่งชุดเสร็จ! ตั้งเกณฑ์แล้ว",toastStageNow:"บทที่ {n} เริ่มจาก 10 ข้อวันนี้ด้านบนหน้าแรก",toastStageDone:"บทที่ {n} เสร็จ! ถัดไปบทที่ {m}",toastStageLock:"บทที่ {n} จะเปิดเมื่อจบบทที่ {m}",questHead:"เควสต์สมบัติวันนี้ {a} / {b} เสร็จ",questHeadDone:"เปิดหีบสมบัติครบแล้ว! สุดยอด!",questHeadHint:"ทุกเควสต์ที่จบ หีบจะได้อัญมณี +5",questDoneStamp:"เสร็จ!",questToast:"เควสต์สำเร็จ! อัญมณีดาวเมล็ดพันธุ์ +5",questQ10:"ทำ 10 ข้อวันนี้",questCombo:"ทำคอมโบถูก 3 ข้อติด",questListen:"ตอบข้อฟังถูก 2 ข้อ",sheetLevel:"ตั้งระดับเป้าหมาย",sheetFriends:"แนะนำเพื่อนดาวเมล็ดพันธุ์",sheetQuests:"เควสต์วันนี้",sheetTypes:"แบบฟังและอ่าน",sheetLangs:"คำอธิบายหลายภาษา",sheetQuality:"คุณภาพข้อสอบ",sheetEffects:"ผลสำหรับมหาวิทยาลัยและสถาบันภาษา"},
-mn:{lesson:"{n}-р хичээл",done:"Дууссан",nowLabel:"Одоо",nextLabel:"Дараа",halfMock:"Хагас туршилт",finalCheck:"Эцсийн шалгалт",journeyCount:"{n} / 93 хичээл",journeyDone:"93 хичээл бүгд дууслаа!",completedLessons:"{n} хичээл дууссан",totalLessons:"Нийт 93 хичээл",swipeHint:"Хажуу тийш гулсуулна уу",viewingNow:"Одоо: <b>{label}</b>",viewing:"<b>{label}</b> үзэж байна",levelRange:"{n}-р түвшний зорилтот хүрээ",areaListen:"Сонсох",areaRead:"Унших",areaWrite:"Бичих",bandFoundation:"Суурь",bandCore:"Үндсэн",bandChallenge:"Сорилт",bandMock:"Туршилт",listenScript:"Сонсох эх",listenSay:"{who} сонсгоно",listenHint:"Тоглуулах товчийг дарж яриаг сонсоорой. Олон удаа сонсож болно.",orderHint:"Өгүүлбэрүүдийг дарааллаар нь дарна уу. Буруу бол дээд талыг дарж буцаана уу",orderRemove:"Буцаах",quitToast:"Түр зогсоолоо. Хэзээ ч үргэлжлүүлж болно!",resultSub:"{n}-р хичээлийн 10 асуултыг дуусгаж, үрийн одны эрдэнэ <b>+5</b> авлаа.",resultAllDone:"93 хичээлийг бүгдийг нь дуусгалаа!",resultNext:"Дараагийн шат бол <b>{n}-р хичээл</b>. Нүүр хуудасны замаас үргэлжлүүлээрэй.",toastHalf:"Эхлэлийн хагас туршилт дууслаа! Суурь тогтоогдлоо.",toastStageNow:"{n}-р хичээл Нүүр хуудасны дээд талын өнөөдрийн 10-аас эхэлнэ.",toastStageDone:"{n}-р хичээл дууслаа! Дараа нь {m}-р хичээл.",toastStageLock:"{n}-р хичээл {m}-р хичээлийг дуусгасны дараа нээгдэнэ.",questHead:"Өнөөдрийн эрдэнэсийн даалгавар {a} / {b} дууссан",questHeadDone:"Эрдэнэсийн авдрыг бүгдийг нь нээлээ! Гайхалтай!",questHeadHint:"Даалгавар бүрийг дуусгахад авдарт +5 эрдэнэ нэмэгдэнэ.",questDoneStamp:"Дууссан!",questToast:"Даалгавар биеллээ! Үрийн одны эрдэнэ +5",questQ10:"Өнөөдрийн 10 асуултыг бодох",questCombo:"3 дараалсан зөв комбо хийх",questListen:"Сонсох 2 асуултад зөв хариулах",sheetLevel:"Зорилтот түвшин тохируулах",sheetFriends:"Үрийн одны найзууд",sheetQuests:"Өнөөдрийн даалгавар",sheetTypes:"Сонсох·унших төрөл",sheetLangs:"Олон хэлний тайлбар",sheetQuality:"Асуултын чанар",sheetEffects:"Их сургууль, хэлний сургуульд үзүүлэх нөлөө"},
-fr:{lesson:"Leçon {n}",done:"Terminé",nowLabel:"Actuel",nextLabel:"Suivant",halfMock:"Demi-examen",finalCheck:"Contrôle final",journeyCount:"{n} / 93 leçons",journeyDone:"Les 93 leçons terminées !",completedLessons:"{n} leçons terminées",totalLessons:"93 leçons au total",swipeHint:"Glissez sur le côté",viewingNow:"Actuel : <b>{label}</b>",viewing:"Affichage de <b>{label}</b>",levelRange:"Plage cible niveau {n}",areaListen:"Écoute",areaRead:"Lecture",areaWrite:"Écriture",bandFoundation:"Fondation",bandCore:"Essentiel",bandChallenge:"Défi",bandMock:"Examen blanc",listenScript:"Transcription",listenSay:"{who} te le lit",listenHint:"Touchez lecture pour écouter le dialogue. Autant de fois que tu veux.",orderHint:"Touchez les phrases dans l'ordre. Touchez une tuile placée pour la retirer",orderRemove:"Retirer",quitToast:"Pause. Reviens quand tu veux !",resultSub:"Tu as terminé les 10 questions de la leçon {n} et gagné <b>+5</b> gemmes graine-étoile.",resultAllDone:"Tu as terminé les 93 leçons !",resultNext:"La prochaine étape est la <b>leçon {n}</b>. Continue depuis le parcours sur l'accueil.",toastHalf:"Demi-examen de départ terminé ! Ton niveau de base est défini.",toastStageNow:"La leçon {n} commence avec les 10 du jour en haut de l'accueil.",toastStageDone:"Leçon {n} terminée ! Suivante : leçon {m}.",toastStageLock:"La leçon {n} s'ouvre après la leçon {m}.",questHead:"Quêtes au trésor du jour {a} / {b} terminées",questHeadDone:"Tu as ouvert tous les coffres. Incroyable !",questHeadHint:"Chaque quête terminée ajoute +5 gemmes au coffre.",questDoneStamp:"Terminé !",questToast:"Quête terminée ! +5 gemmes graine-étoile",questQ10:"Faire les 10 questions du jour",questCombo:"Faire un combo de 3 bonnes réponses",questListen:"Réussir 2 questions d'écoute",sheetLevel:"Niveau cible",sheetFriends:"Les amis graine-étoile",sheetQuests:"Quêtes du jour",sheetTypes:"Types écoute & lecture",sheetLangs:"Explications multilingues",sheetQuality:"Qualité des questions",sheetEffects:"Pour universités et écoles de langue"}
+en:{lesson:"Lesson {n}",done:"Done",nowLabel:"Now",nextLabel:"Next",halfMock:"1/3 mock",finalCheck:"Final check",journeyCount:"{n} / 93 lessons",journeyDone:"All 93 lessons done!",completedLessons:"{n} done",totalLessons:"93 total",swipeHint:"Swipe",viewingNow:"Now: <b>{label}</b>",viewing:"Viewing <b>{label}</b>",levelRange:"Level {n} target range",areaListen:"Listening",areaRead:"Reading",areaWrite:"Writing",bandFoundation:"Foundation",bandCore:"Core",bandChallenge:"Challenge",bandMock:"Mock exam",listenScript:"Listening script",listenSay:"{who} will read it for you",listenHint:"Tap play to hear the conversation. You can listen many times.",orderHint:"Tap the sentences in order. Tap a placed tile to take it back",orderRemove:"Take back",quitToast:"Paused. Come back anytime!",resultSub:"You finished Lesson {n}'s 10 questions and earned <b>+5</b> seed-star gems.",resultAllDone:"You completed all 93 lessons!",resultNext:"Next stage is <b>Lesson {n}</b>. Continue from the journey on Home.",toastHalf:"Starting half-mock done! Your baseline is set.",toastStageNow:"Lesson {n} starts from Today's 10 at the top of Home.",toastStageDone:"Lesson {n} done! Next is Lesson {m}.",toastStageLock:"Lesson {n} opens after you finish Lesson {m}.",questHead:"Today's treasure quests {a} / {b} done",questHeadDone:"You opened every treasure chest. Amazing!",questHeadHint:"Each quest you clear adds +5 gems to the chest.",questDoneStamp:"Done!",questToast:"Quest complete! +5 seed-star gems",questQ10:"Solve today's 10 questions",questCombo:"Make a 3-answer combo",questListen:"Get 2 listening questions right",sheetLevel:"Set target level",sheetFriends:"Meet the seed-star friends",sheetQuests:"Today's quests",sheetTypes:"Listening & reading types",sheetLangs:"Multilingual explanations",sheetQuality:"Question quality",sheetEffects:"For universities & language schools"},
+zh:{lesson:"第{n}课",done:"完成",nowLabel:"当前",nextLabel:"下一课",halfMock:"1/3诊断模考",finalCheck:"最终检查",journeyCount:"{n} / 93课",journeyDone:"93课全部完成！",completedLessons:"已完成{n}课",totalLessons:"共93课",swipeHint:"左右滑动查看",viewingNow:"当前 <b>{label}</b>",viewing:"正在看 <b>{label}</b>",levelRange:"{n}级目标区间",areaListen:"听力",areaRead:"阅读",areaWrite:"写作",bandFoundation:"基础",bandCore:"核心",bandChallenge:"挑战",bandMock:"模考",listenScript:"听力原文",listenSay:"{who}读给你听",listenHint:"点播放听对话，可以听很多次。",orderHint:"按顺序点句子。点错了，点上面的卡片可以拿回来",orderRemove:"拿回来",quitToast:"已暂停，随时回来！",resultSub:"完成了第{n}课10题，获得种子星宝石 <b>+5</b>。",resultAllDone:"93课全部完成！",resultNext:"下一关是<b>第{n}课</b>，在首页学习旅程继续。",toastHalf:"起始半模考完成！基准已设定。",toastStageNow:"第{n}课从首页上方的今日10题开始。",toastStageDone:"第{n}课完成！下一课是第{m}课。",toastStageLock:"完成第{m}课后开启第{n}课。",questHead:"今日宝藏任务 {a} / {b} 完成",questHeadDone:"宝箱全部打开了！太棒了！",questHeadHint:"每完成一个任务，宝箱里多5颗宝石。",questDoneStamp:"完成！",questToast:"任务完成！种子星宝石 +5",questQ10:"做今日10题",questCombo:"连续答对3题",questListen:"答对2道听力题",sheetLevel:"设置目标等级",sheetFriends:"种子星朋友介绍",sheetQuests:"今日任务",sheetTypes:"听力·阅读题型",sheetLangs:"多语言解析",sheetQuality:"题目质量",sheetEffects:"大学·语言学校引入效果"},
+ja:{lesson:"{n}課",done:"完了",nowLabel:"現在",nextLabel:"次",halfMock:"1/3診断模試",finalCheck:"最終チェック",journeyCount:"{n} / 93課",journeyDone:"93課すべて完了！",completedLessons:"完了 {n}課",totalLessons:"全93課",swipeHint:"横にスワイプ",viewingNow:"現在 <b>{label}</b>",viewing:"<b>{label}</b> を表示中",levelRange:"{n}級 目標範囲",areaListen:"聞き取り",areaRead:"読解",areaWrite:"書き取り",bandFoundation:"基礎",bandCore:"基本",bandChallenge:"挑戦",bandMock:"模試",listenScript:"聞き取り原稿",listenSay:"{who}が聞かせてくれるよ",listenHint:"再生ボタンを押して会話を聞こう。何度でも聞けます。",orderHint:"文を順番に押してね。間違えたら上のタイルを押して戻せるよ",orderRemove:"戻す",quitToast:"一時停止しました。いつでも再開できます！",resultSub:"{n}課の10問を終え、種星の宝石 <b>+5</b> を受け取りました。",resultAllDone:"93課すべて完走しました！",resultNext:"次のステージは<b>{n}課</b>です。ホームの学習の旅から続けよう。",toastHalf:"開始ハーフ模試完了！基準が設定されました。",toastStageNow:"{n}課はホーム上部の今日の10問から始まります。",toastStageDone:"{n}課完了！次は{m}課です。",toastStageLock:"{n}課は{m}課を終えると順に開きます。",questHead:"今日の宝クエスト {a} / {b} 完了",questHeadDone:"宝箱を全部開けました！すごい！",questHeadHint:"クエストをクリアするたび宝石+5が貯まります。",questDoneStamp:"完了！",questToast:"クエスト完了！種星の宝石 +5",questQ10:"今日の10問を解く",questCombo:"3連続正解コンボを作る",questListen:"聞き取りを2問当てる",sheetLevel:"目標級の設定",sheetFriends:"種星の友だち紹介",sheetQuests:"今日のクエスト",sheetTypes:"聞き取り・読解タイプ",sheetLangs:"多言語解説",sheetQuality:"問題の品質",sheetEffects:"大学・語学学校への導入効果"},
+vi:{lesson:"Bài {n}",done:"Xong",nowLabel:"Hiện tại",nextLabel:"Tiếp",halfMock:"Thi thử 1/3",finalCheck:"Kiểm tra cuối",journeyCount:"{n} / 93 bài",journeyDone:"Hoàn thành 93 bài!",completedLessons:"Đã xong {n} bài",totalLessons:"Tổng 93 bài",swipeHint:"Vuốt ngang để xem",viewingNow:"Hiện tại: <b>{label}</b>",viewing:"Đang xem <b>{label}</b>",levelRange:"Khoảng mục tiêu cấp {n}",areaListen:"Nghe",areaRead:"Đọc",areaWrite:"Viết",bandFoundation:"Nền tảng",bandCore:"Cơ bản",bandChallenge:"Thử thách",bandMock:"Thi thử",listenScript:"Lời thoại nghe",listenSay:"{who} sẽ đọc cho bạn nghe",listenHint:"Nhấn phát để nghe hội thoại. Nghe nhiều lần cũng được.",orderHint:"Nhấn các câu theo thứ tự. Nhấn thẻ ở trên để lấy lại nếu sai",orderRemove:"Lấy lại",quitToast:"Đã tạm dừng. Quay lại bất cứ lúc nào!",resultSub:"Bạn đã xong 10 câu của Bài {n} và nhận <b>+5</b> ngọc sao hạt giống.",resultAllDone:"Bạn đã hoàn thành cả 93 bài!",resultNext:"Chặng tiếp theo là <b>Bài {n}</b>. Tiếp tục từ hành trình ở Trang chủ.",toastHalf:"Thi thử nửa đầu đã xong! Mốc chuẩn đã đặt.",toastStageNow:"Bài {n} bắt đầu từ 10 câu hôm nay ở đầu Trang chủ.",toastStageDone:"Bài {n} xong! Tiếp theo là Bài {m}.",toastStageLock:"Bài {n} mở sau khi bạn xong Bài {m}.",questHead:"Nhiệm vụ kho báu hôm nay {a} / {b} xong",questHeadDone:"Bạn đã mở hết rương kho báu. Tuyệt vời!",questHeadHint:"Mỗi nhiệm vụ xong, rương thêm +5 ngọc.",questDoneStamp:"Xong!",questToast:"Hoàn thành nhiệm vụ! +5 ngọc sao hạt giống",questQ10:"Làm 10 câu hôm nay",questCombo:"Tạo combo 3 câu đúng",questListen:"Đúng 2 câu nghe",sheetLevel:"Đặt cấp độ mục tiêu",sheetFriends:"Giới thiệu bạn sao hạt giống",sheetQuests:"Nhiệm vụ hôm nay",sheetTypes:"Dạng nghe & đọc",sheetLangs:"Giải thích đa ngôn ngữ",sheetQuality:"Chất lượng câu hỏi",sheetEffects:"Hiệu quả cho trường đại học & trung tâm"},
+th:{lesson:"บทที่ {n}",done:"เสร็จ",nowLabel:"ปัจจุบัน",nextLabel:"ถัดไป",halfMock:"สอบจำลอง 1/3",finalCheck:"ตรวจสุดท้าย",journeyCount:"{n} / 93 บท",journeyDone:"จบครบ 93 บท!",completedLessons:"เสร็จ {n} บท",totalLessons:"รวม 93 บท",swipeHint:"ปัดไปด้านข้าง",viewingNow:"ปัจจุบัน: <b>{label}</b>",viewing:"กำลังดู <b>{label}</b>",levelRange:"ช่วงเป้าหมายระดับ {n}",areaListen:"ฟัง",areaRead:"อ่าน",areaWrite:"เขียน",bandFoundation:"พื้นฐาน",bandCore:"หลัก",bandChallenge:"ท้าทาย",bandMock:"สอบจำลอง",listenScript:"บทสนทนา",listenSay:"{who}จะอ่านให้ฟัง",listenHint:"กดเล่นเพื่อฟังบทสนทนา ฟังได้หลายครั้ง",orderHint:"กดประโยคตามลำดับ ถ้าผิด กดการ์ดด้านบนเพื่อเอากลับ",orderRemove:"เอากลับ",quitToast:"หยุดพักแล้ว กลับมาได้ทุกเมื่อ!",resultSub:"จบบทที่ {n} 10 ข้อแล้ว ได้รับอัญมณีดาวเมล็ดพันธุ์ <b>+5</b>",resultAllDone:"จบครบทั้ง 93 บทแล้ว!",resultNext:"ด่านถัดไปคือ<b>บทที่ {n}</b> ไปต่อจากเส้นทางในหน้าแรก",toastHalf:"สอบจำลองครึ่งชุดเสร็จ! ตั้งเกณฑ์แล้ว",toastStageNow:"บทที่ {n} เริ่มจาก 10 ข้อวันนี้ด้านบนหน้าแรก",toastStageDone:"บทที่ {n} เสร็จ! ถัดไปบทที่ {m}",toastStageLock:"บทที่ {n} จะเปิดเมื่อจบบทที่ {m}",questHead:"เควสต์สมบัติวันนี้ {a} / {b} เสร็จ",questHeadDone:"เปิดหีบสมบัติครบแล้ว! สุดยอด!",questHeadHint:"ทุกเควสต์ที่จบ หีบจะได้อัญมณี +5",questDoneStamp:"เสร็จ!",questToast:"เควสต์สำเร็จ! อัญมณีดาวเมล็ดพันธุ์ +5",questQ10:"ทำ 10 ข้อวันนี้",questCombo:"ทำคอมโบถูก 3 ข้อติด",questListen:"ตอบข้อฟังถูก 2 ข้อ",sheetLevel:"ตั้งระดับเป้าหมาย",sheetFriends:"แนะนำเพื่อนดาวเมล็ดพันธุ์",sheetQuests:"เควสต์วันนี้",sheetTypes:"แบบฟังและอ่าน",sheetLangs:"คำอธิบายหลายภาษา",sheetQuality:"คุณภาพข้อสอบ",sheetEffects:"ผลสำหรับมหาวิทยาลัยและสถาบันภาษา"},
+mn:{lesson:"{n}-р хичээл",done:"Дууссан",nowLabel:"Одоо",nextLabel:"Дараа",halfMock:"1/3 туршилт",finalCheck:"Эцсийн шалгалт",journeyCount:"{n} / 93 хичээл",journeyDone:"93 хичээл бүгд дууслаа!",completedLessons:"{n} хичээл дууссан",totalLessons:"Нийт 93 хичээл",swipeHint:"Хажуу тийш гулсуулна уу",viewingNow:"Одоо: <b>{label}</b>",viewing:"<b>{label}</b> үзэж байна",levelRange:"{n}-р түвшний зорилтот хүрээ",areaListen:"Сонсох",areaRead:"Унших",areaWrite:"Бичих",bandFoundation:"Суурь",bandCore:"Үндсэн",bandChallenge:"Сорилт",bandMock:"Туршилт",listenScript:"Сонсох эх",listenSay:"{who} сонсгоно",listenHint:"Тоглуулах товчийг дарж яриаг сонсоорой. Олон удаа сонсож болно.",orderHint:"Өгүүлбэрүүдийг дарааллаар нь дарна уу. Буруу бол дээд талыг дарж буцаана уу",orderRemove:"Буцаах",quitToast:"Түр зогсоолоо. Хэзээ ч үргэлжлүүлж болно!",resultSub:"{n}-р хичээлийн 10 асуултыг дуусгаж, үрийн одны эрдэнэ <b>+5</b> авлаа.",resultAllDone:"93 хичээлийг бүгдийг нь дуусгалаа!",resultNext:"Дараагийн шат бол <b>{n}-р хичээл</b>. Нүүр хуудасны замаас үргэлжлүүлээрэй.",toastHalf:"Эхлэлийн хагас туршилт дууслаа! Суурь тогтоогдлоо.",toastStageNow:"{n}-р хичээл Нүүр хуудасны дээд талын өнөөдрийн 10-аас эхэлнэ.",toastStageDone:"{n}-р хичээл дууслаа! Дараа нь {m}-р хичээл.",toastStageLock:"{n}-р хичээл {m}-р хичээлийг дуусгасны дараа нээгдэнэ.",questHead:"Өнөөдрийн эрдэнэсийн даалгавар {a} / {b} дууссан",questHeadDone:"Эрдэнэсийн авдрыг бүгдийг нь нээлээ! Гайхалтай!",questHeadHint:"Даалгавар бүрийг дуусгахад авдарт +5 эрдэнэ нэмэгдэнэ.",questDoneStamp:"Дууссан!",questToast:"Даалгавар биеллээ! Үрийн одны эрдэнэ +5",questQ10:"Өнөөдрийн 10 асуултыг бодох",questCombo:"3 дараалсан зөв комбо хийх",questListen:"Сонсох 2 асуултад зөв хариулах",sheetLevel:"Зорилтот түвшин тохируулах",sheetFriends:"Үрийн одны найзууд",sheetQuests:"Өнөөдрийн даалгавар",sheetTypes:"Сонсох·унших төрөл",sheetLangs:"Олон хэлний тайлбар",sheetQuality:"Асуултын чанар",sheetEffects:"Их сургууль, хэлний сургуульд үзүүлэх нөлөө"},
+fr:{lesson:"Leçon {n}",done:"Terminé",nowLabel:"Actuel",nextLabel:"Suivant",halfMock:"Examen 1/3",finalCheck:"Contrôle final",journeyCount:"{n} / 93 leçons",journeyDone:"Les 93 leçons terminées !",completedLessons:"{n} leçons terminées",totalLessons:"93 leçons au total",swipeHint:"Glissez sur le côté",viewingNow:"Actuel : <b>{label}</b>",viewing:"Affichage de <b>{label}</b>",levelRange:"Plage cible niveau {n}",areaListen:"Écoute",areaRead:"Lecture",areaWrite:"Écriture",bandFoundation:"Fondation",bandCore:"Essentiel",bandChallenge:"Défi",bandMock:"Examen blanc",listenScript:"Transcription",listenSay:"{who} te le lit",listenHint:"Touchez lecture pour écouter le dialogue. Autant de fois que tu veux.",orderHint:"Touchez les phrases dans l'ordre. Touchez une tuile placée pour la retirer",orderRemove:"Retirer",quitToast:"Pause. Reviens quand tu veux !",resultSub:"Tu as terminé les 10 questions de la leçon {n} et gagné <b>+5</b> gemmes graine-étoile.",resultAllDone:"Tu as terminé les 93 leçons !",resultNext:"La prochaine étape est la <b>leçon {n}</b>. Continue depuis le parcours sur l'accueil.",toastHalf:"Demi-examen de départ terminé ! Ton niveau de base est défini.",toastStageNow:"La leçon {n} commence avec les 10 du jour en haut de l'accueil.",toastStageDone:"Leçon {n} terminée ! Suivante : leçon {m}.",toastStageLock:"La leçon {n} s'ouvre après la leçon {m}.",questHead:"Quêtes au trésor du jour {a} / {b} terminées",questHeadDone:"Tu as ouvert tous les coffres. Incroyable !",questHeadHint:"Chaque quête terminée ajoute +5 gemmes au coffre.",questDoneStamp:"Terminé !",questToast:"Quête terminée ! +5 gemmes graine-étoile",questQ10:"Faire les 10 questions du jour",questCombo:"Faire un combo de 3 bonnes réponses",questListen:"Réussir 2 questions d'écoute",sheetLevel:"Niveau cible",sheetFriends:"Les amis graine-étoile",sheetQuests:"Quêtes du jour",sheetTypes:"Types écoute & lecture",sheetLangs:"Explications multilingues",sheetQuality:"Qualité des questions",sheetEffects:"Pour universités et écoles de langue"}
 };
 Object.keys(I18N_EXTRA).forEach(function(lang){
   Object.keys(I18N_EXTRA[lang]).forEach(function(k){I18N[lang][k]=I18N_EXTRA[lang][k];});
@@ -3110,11 +3270,21 @@ function renderStats(){
   var lq=lessonQuizRef();
   var done=(lq&&lq.lesson===Math.min(S.lesson,93))
     ?Math.min(lq.results.filter(Boolean).length,10):0;
-  $("#goal-text").textContent=done+" / 10 "+t("questions");
-  $("#goal-fill").style.width=(done*10)+"%";
-  $("#goal-sub").textContent=done>=10?t("goalDone"):t("todayGoal");
   var sb=$("#btn-start-today");
-  if(sb)sb.textContent=quizInProgress()?(RESUME_LABEL[S.lang]||RESUME_LABEL.ko):t("start");
+  if(!diagDone()){
+    /* 진단 전에는 홈 목표·시작 버튼도 진단 모의고사 기준이다 */
+    var mq=mockQuizRef();
+    var mdone=mq?Math.min(mq.results.filter(Boolean).length,32):0;
+    $("#goal-text").textContent=mdone+" / 32 "+t("questions");
+    $("#goal-fill").style.width=(mdone/32*100)+"%";
+    $("#goal-sub").textContent=t("todayGoal");
+    if(sb)sb.textContent=mockInProgress()?mockLabel("resume"):mockLabel("diag");
+  }else{
+    $("#goal-text").textContent=done+" / 10 "+t("questions");
+    $("#goal-fill").style.width=(done*10)+"%";
+    $("#goal-sub").textContent=done>=10?t("goalDone"):t("todayGoal");
+    if(sb)sb.textContent=quizInProgress()?(RESUME_LABEL[S.lang]||RESUME_LABEL.ko):t("start");
+  }
   var mp=$("#mock-half-pill");
   if(mp)mp.textContent=mockInProgress()
     ?(MOCK_LABEL.resumeShort[S.lang]||MOCK_LABEL.resumeShort.ko)
@@ -3166,6 +3336,18 @@ function shortType(type){
 }
 function renderTodayLesson(){
   var el=$("#today-lesson");if(!el)return;
+  if(!diagDone()){
+    /* 처음에는 1차시 패널이 아니라 진단 모의고사가 먼저 보인다 */
+    var titleEl0=$("#today-title");
+    if(titleEl0)titleEl0.textContent=mockLabel("title");
+    if($("#pill-listen"))$("#pill-listen").textContent=areaLabel("듣기")+" 15";
+    if($("#pill-read"))$("#pill-read").textContent=areaLabel("읽기")+" 15";
+    if($("#pill-write"))$("#pill-write").textContent=areaLabel("쓰기")+" 2";
+    if($("#pill-min"))$("#pill-min").textContent=t("pillMin").replace("10","32");
+    el.textContent=diagText("panel");
+    return;
+  }
+  if($("#pill-min"))$("#pill-min").textContent=t("pillMin");
   var n=Math.min(S.lesson,93);
   var hasPlan=!!(S.dayPlan&&S.dayPlan.lesson===n);
   var planSeq=hasPlan?S.dayPlan.seq:initialSeq(initialAbility(n));
@@ -3327,7 +3509,10 @@ function show(view){
     b.classList.toggle("sel",b.dataset.view===view);
   });
   document.body.classList.toggle("quizzing",view==="quiz");
-  if(view!=="quiz")setFeedbackLayout(false);
+  if(view!=="quiz"){
+    setFeedbackLayout(false);
+    document.body.classList.remove("write-open","write-grid","write-line");
+  }
   $("#checkbar").classList.toggle("on",view==="quiz");
   window.scrollTo({top:0});
   /* 성적표에서 홈으로 돌아올 때와, 문제 풀다가 X로 빠져나와 홈으로
@@ -3437,7 +3622,7 @@ function renderLevel(){
   $("#kv-goal").textContent=L.goal+"점 이상 / "+L.max+"점 ("+L.exam+")";
   $("#unit-title").textContent=t("unitGoal",{n:S.level});
   $("#unit-sub").textContent=t("base",{a:L.base[0],b:L.base[1]})+(L.chal?" · "+t("chal",{a:L.chal[0],b:L.chal[1]}):" · "+t("allBase"));
-  $("#piki-say").innerHTML=t("pikiSay",{n:S.level});
+  $("#piki-say").innerHTML=diagDone()?t("pikiSay",{n:S.level}):diagText("say");
   /* range visual: 5 cells of 10 */
   var cells="";
   for(var i=0;i<5;i++){
@@ -3503,12 +3688,15 @@ function lessonThemeText(d){
 }
 var MILESTONES={31:"실전 모의고사",62:"실전 모의고사",93:"최종 점검"};
 function lessonState(n){
+  if(!diagDone())return "lock"; /* 진단 전에는 차시가 열리지 않는다 */
   if(S.lesson>93||n<S.lesson)return "done";
   if(n===S.lesson)return "now";
   return "lock";
 }
 function stageItems(){
-  var items=[{key:"half",label:t("halfMock"),sub:t("done"),state:"done",icon:"flag"}];
+  var items=[{key:"half",label:t("halfMock"),
+    sub:diagDone()?t("done"):t("nowLabel"),
+    state:diagDone()?"done":"now",icon:"flag"}];
   for(var n=1;n<=93;n++){
     var st=lessonState(n),d=lessonData(n);
     items.push({key:"l"+n,n:n,label:t("lesson",{n:n}),
@@ -3530,7 +3718,7 @@ function starsHtml(n,cls){
 }
 var SLOT=78,lastCenteredLesson=null,suppressStageClick=0;
 function stageHtml(it,i,nowIdx){
-  var inner=it.state==="done"&&!it.n?ICONS[it.icon]
+  var inner=!it.n?ICONS[it.icon]
     :it.state==="done"?ICONS.check
     :it.mile?ICONS.trophy
     :String(it.n);
@@ -3552,17 +3740,18 @@ function stageHtml(it,i,nowIdx){
 }
 function renderPath(){
   var items=stageItems();
-  var nowIdx=S.lesson>93?items.length-1:S.lesson;
-  var done=Math.min(93,Math.max(0,S.lesson-1));
+  var diag=!diagDone();
+  var nowIdx=diag?0:(S.lesson>93?items.length-1:S.lesson);
+  var done=diag?0:Math.min(93,Math.max(0,S.lesson-1));
   var fillPct=nowIdx/(items.length-1)*100;
-  var barPct=Math.min(100,Math.max(0,(S.lesson>93?93:S.lesson)/93*100));
+  var barPct=diag?0:Math.min(100,Math.max(0,(S.lesson>93?93:S.lesson)/93*100));
   $("#path-mini").innerHTML='<div class="journey">'+
     '<span class="cloud" style="left:5%;top:15%;width:.52rem;height:.16rem"></span>'+
     '<span class="cloud" style="right:7%;top:26%;width:.42rem;height:.13rem;animation-delay:-3s"></span>'+
     '<span class="spark" style="left:42%;top:12%;font-size:.16rem">✦</span>'+
     '<span class="spark" style="left:88%;top:52%;font-size:.13rem;animation-delay:-.7s">✦</span>'+
     '<div class="journey-head"><h2>'+t("journey")+'</h2>'+
-      '<span class="map-chip" id="journey-count">'+(S.lesson>93?t("journeyDone"):t("journeyCount",{n:S.lesson}))+'</span>'+
+      '<span class="map-chip" id="journey-count">'+(diag?mockLabel("title"):S.lesson>93?t("journeyDone"):t("journeyCount",{n:S.lesson}))+'</span>'+
       '<button class="quest-btn" data-open-sheet="quests" aria-label="'+t("quests")+'">'+CHEST_SVG+
         '<span>'+t("quests")+'</span><span class="qbadge" id="quest-badge">'+questsDoneCount()+' / '+QUESTS.length+'</span></button></div>'+
     '<div class="journey-scroll" id="journey-scroll" aria-label="'+t("journey")+'"><div class="journey-track">'+
@@ -3577,7 +3766,7 @@ function renderPath(){
       '<span class="jbar-thumb" id="jbar-thumb"></span>'+
       '<span class="jbar-marker" id="jbar-marker" style="left:'+barPct+'%"></span>'+
     '</div><div class="jbar-labels"><span>'+t("completedLessons",{n:"<b>"+done+"</b>"})+'</span>'+
-      '<span class="jbar-view" id="jbar-view">'+t("viewingNow",{label:t("lesson",{n:Math.min(S.lesson,93)})})+'</span>'+
+      '<span class="jbar-view" id="jbar-view">'+t("viewingNow",{label:diag?items[0].label:t("lesson",{n:Math.min(S.lesson,93)})})+'</span>'+
       '<span>'+t("totalLessons")+'</span></div></div>'+
     '</div>';
   wireJourneyScroll(items,nowIdx);
@@ -3726,6 +3915,7 @@ document.addEventListener("click",function(e){
   var b=e.target.closest("[data-stage]");if(!b||Date.now()<suppressStageClick)return;
   var key=b.dataset.stage;SFX.pop();
   if(key==="half"){startMock();return;}
+  if(!diagDone()){toast(diagText("lock"));return;}
   var n=+key.slice(1),st=lessonState(n),d=lessonData(n);
   var head=d?t("lesson",{n:n})+" · "+lessonThemeText(d)+" · "+bandLabel(d.band)+" — ":"";
   /* 현재 차시를 누르면 풀던 학습이 그대로 이어지고(안 풀었으면 시작),
@@ -4504,6 +4694,17 @@ var MOCK_LABEL={
  sub:{ko:"듣기 15 · 읽기 15 · 쓰기 2, 모두 32문항을 마쳤어요.",
    en:"Listening 15 · Reading 15 · Writing 2 — 32 questions done."}};
 function mockLabel(k){return MOCK_LABEL[k][S.lang]||MOCK_LABEL[k].ko;}
+/* 시작 위치: 처음 시작과 학습 초기화 후에는 1차시가 아니라
+   1/3 진단 모의고사부터 시작한다. 진단을 마쳐야 차시 학습이 열린다 */
+function diagDone(){return (S.mockCount||0)>0||!!S.mockReport;}
+var DIAG_TEXT={
+ say:{ko:"진단 모의고사부터 시작하자!",en:"Start with the diagnostic mock!"},
+ panel:{ko:"진단 모의고사를 마쳐야 차시 학습이 열려요. 듣기 15 · 읽기 15 · 쓰기 2, 모두 32문항이에요.",
+   en:"Finish the diagnostic mock to unlock lessons. Listening 15 · Reading 15 · Writing 2 — 32 questions."},
+ lock:{ko:"진단 모의고사를 먼저 마쳐야 차시 학습이 열려요.",
+   en:"Finish the diagnostic mock first to unlock lessons."},
+ next:{ko:"{n}차시 학습 시작하기",en:"Start Lesson {n}"}};
+function diagText(k){return DIAG_TEXT[k][S.lang]||DIAG_TEXT[k].ko;}
 function lessonQuizRef(){
   if(S.quiz&&S.quiz.mode!=="mock")return S.quiz;
   return S.stash.lesson;
@@ -4595,6 +4796,8 @@ function quizInProgress(){
     q.results.filter(Boolean).length<LESSON_Q);
 }
 function startQuiz(){
+  /* 진단을 마치지 않았으면 차시가 아니라 진단 모의고사부터 시작한다 */
+  if(!diagDone()){startMock();return;}
   closeSheet();
   switchQuizMode("lesson");
   stopQTimer(true);
@@ -4838,8 +5041,9 @@ function renderQuizNav(){
   var quiz=S.quiz,nav=$("#quiz-nav");if(!quiz||!nav)return;
   var goLabel={ko:"{n}번 문제로 이동",en:"Go to question {n}",zh:"转到第{n}题",ja:"{n}問目へ移動",
     vi:"Đến câu {n}",th:"ไปข้อที่ {n}",mn:"{n}-р асуулт руу очих",fr:"Aller à la question {n}"}[S.lang]||"{n}";
-  var total=quizTotal(quiz),two=total>10; /* 32문항 모의고사는 두 줄 */
-  nav.classList.toggle("two-rows",two);
+  var total=quizTotal(quiz),many=total>10;
+  /* 32문항도 두 줄로 펴지 않고 한 줄에서 10개만 보이고 좌우로 민다 */
+  nav.classList.toggle("many",many);
   var html="";
   for(var k=0;k<total;k++){
     var cls="q-seg";
@@ -4847,10 +5051,19 @@ function renderQuizNav(){
     if(k===quiz.i)cls+=" now";
     html+='<button type="button" class="'+cls+'" data-pos="'+k+'" aria-label="'+
       goLabel.replace("{n}",k+1)+'"'+(k===quiz.i?' aria-current="true"':'')+'>'+
-      ((two||k===quiz.i)?'<span class="q-seg-num" aria-hidden="true">'+(k+1)+'</span>':'')+'</button>';
+      ((many||k===quiz.i)?'<span class="q-seg-num" aria-hidden="true">'+(k+1)+'</span>':'')+'</button>';
   }
   nav.innerHTML=html;
   nav.setAttribute("aria-label",(quiz.i+1)+" / "+quizTotal(quiz));
+  /* 현재 문제 번호가 보이도록 칸 단위로 맞춰 민다. 가운데에 정확히
+     맞추면 양쪽 칸이 반쯤 잘려 9개만 온전히 보이므로, 현재 번호가
+     보이는 10개 중 다섯 번째쯤 오게 시작 칸을 정한다 */
+  if(nav.clientWidth>0&&nav.children.length){
+    var start=Math.max(0,Math.min(quiz.i-4,Math.max(0,total-10)));
+    var first=nav.children[start];
+    if(first)nav.scrollLeft=Math.max(0,
+      Math.min(first.offsetLeft,nav.scrollWidth-nav.clientWidth));
+  }
 }
 function goToQuestion(pos){
   var quiz=S.quiz;
@@ -4867,6 +5080,10 @@ function goToQuestion(pos){
 $("#quiz-nav").addEventListener("click",function(e){
   var b=e.target.closest("[data-pos]");if(!b)return;
   goToQuestion(+b.dataset.pos);
+});
+/* 화면 폭이 바뀌어도 현재 문제 번호가 번호 줄 안에 보이게 다시 맞춘다 */
+window.addEventListener("resize",function(){
+  if(S.quiz&&$("#view-quiz").classList.contains("on"))renderQuizNav();
 });
 /* 출제 이유 배지를 누르면 왜 이 문제가 나왔는지 설명이 뜬다 */
 $("#q-type").addEventListener("click",function(e){
@@ -5187,7 +5404,7 @@ function createWriteEditor(root,q,state,onChange){
     '<button type="button" class="wr-colbtn" data-cols="20">한 줄 20칸</button></span>')+
     '</div>'+
     (isLine?"":'<div class="wr-up">'+
-      '<button type="button" class="wr-upbtn wr-file-btn">텍스트 파일(.txt) 올리기</button>'+
+      '<button type="button" class="wr-upbtn wr-file-btn">TXT 파일 올리기</button>'+
       '<button type="button" class="wr-upbtn wr-paste-btn">붙여넣기</button>'+
       '<input type="file" class="wr-file" accept=".txt,text/plain" hidden></div>'+
       '<div class="wr-paste"><textarea class="wr-paste-text" inputmode="none" '+
@@ -5457,7 +5674,7 @@ function createWriteEditor(root,q,state,onChange){
       fill.className="wr-fill"+(n>max?" over":n>=min?" ok":"");
       wrap.querySelector(".wr-minmark").style.left=(min/max*100)+"%";
       gridEl.className="wr-grid c"+cols(p);
-      gridEl.style.gridTemplateColumns="repeat("+cols(p)+",1fr)";
+      gridEl.style.gridTemplateColumns="repeat("+cols(p)+",minmax(0,1fr))";
       for(var i=0;i<nCells;i++){
         var el=cellEls[i],txt=p.cells[i]||"";
         if(i===p.cursor&&p.comp)txt=wrCompChar(p.comp);
@@ -5555,7 +5772,7 @@ function createWriteEditor(root,q,state,onChange){
       setTimeout(function(){
         if(pasteText.value.trim()){
           var n=fillText(pasteText.value);
-          pasteText.value="";pasteBox.classList.remove("on");
+          pasteText.value="";pasteBox.classList.remove("on");render(); /* 키보드가 돌아와 원고지가 줄면 쓰는 줄을 다시 맞춘다 */
           toast("붙여넣은 내용을 원고지에 채웠어요. "+n+"자예요.");
         }
       },0);
@@ -5563,11 +5780,16 @@ function createWriteEditor(root,q,state,onChange){
     root.querySelector(".wr-paste-fill").addEventListener("click",function(){
       if(!pasteText.value.trim()){toast("붙여넣은 내용이 없어요.");return;}
       var n=fillText(pasteText.value);
-      pasteText.value="";pasteBox.classList.remove("on");
+      pasteText.value="";pasteBox.classList.remove("on");render(); /* 키보드가 돌아와 원고지가 줄면 쓰는 줄을 다시 맞춘다 */
       toast("붙여넣은 내용을 원고지에 채웠어요. "+n+"자예요.");
     });
   }
   render();
+  /* 화면 높이가 바뀌면(다른 휴대폰·회전) 원고지 보이는 행 수가
+     달라지므로 쓰는 줄이 다시 보이게 맞춘다 */
+  window.addEventListener("resize",function(){
+    if(document.contains(root))render();
+  });
   return {
     state:state,fillText:fillText,
     texts:function(){return state.parts.map(partText);},
@@ -5609,6 +5831,10 @@ function renderQuestion(){
   /* 저장본에서 온 옛 문제라도 id로 현재 문항을 다시 잡아 그림으로 낸다 */
   var q=freshQuestion(S.quiz.seq[S.quiz.i]);
   if(q)S.quiz.seq[S.quiz.i]=q.qIdx;
+  /* 쓰기 문제는 휴대폰 한 화면 고정 배치(body.write-*)로 낸다 */
+  document.body.classList.toggle("write-open",isWrite(q));
+  document.body.classList.toggle("write-grid",isWrite(q)&&q.qno>=53);
+  document.body.classList.toggle("write-line",isWrite(q)&&q.qno<=52);
   S.quiz.selected=null;S.quiz.orderPicked=[];S.quiz.checked=false;S.quiz.advancing=false;
   renderQuizNav();
   $("#q-meta").innerHTML=qMetaHtml(q);
@@ -6325,6 +6551,15 @@ function renderLessonResult(rep,isReplay){
       (S.lesson>93?t("resultAllDone")
         :t("resultNext",{n:S.lesson})+(nextData?" "+lessonThemeText(nextData)+" · "+bandLabel(nextData.band):""));
   }
+  var rb=$("#btn-result-home");
+  if(rep.kind==="mock"&&!isReplay&&S.lesson<=93){
+    rb.textContent=quizInProgress()?(RESUME_LABEL[S.lang]||RESUME_LABEL.ko)
+      :diagText("next").split("{n}").join(Math.min(S.lesson,93));
+    rb.dataset.next="lesson";
+  }else{
+    rb.textContent=t("goHome");
+    delete rb.dataset.next;
+  }
   countUp($("#r-xp"),rep.xp,"");
   countUp($("#r-acc"),acc,"%");
   $("#r-acc-sub").textContent=t("correctOf",{a:rep.correct,b:(rep.results||[]).filter(Boolean).length||LESSON_Q});
@@ -6395,6 +6630,7 @@ function finishQuiz(){
       level:S.level,ability:quiz.ability};
     S.mockReport=repM;S.lastResult=repM;S.mockCount=(S.mockCount||0)+1;
     S.gems+=5;popStat("#stat-gem");
+    renderPath(); /* 여정 현재 위치가 진단에서 차시로 넘어간다 */
     renderLessonResult(repM,false);
     renderStats();checkQuests();renderReport();renderLevel();
     if(acc>=70){SFX.fanfare();confetti(90);}else SFX.combo();
@@ -6427,7 +6663,12 @@ $("#r-types").addEventListener("click",function(e){
   var pos=+b.dataset.qpos,r=currentReport.results[pos];
   if(r){SFX.click();openReportQuestion(pos,r);}
 });
-$("#btn-result-home").addEventListener("click",function(){SFX.click();show("home")});
+$("#btn-result-home").addEventListener("click",function(){
+  SFX.click();
+  /* 진단 결과를 본 뒤에는 바로 차시 학습으로 이어간다 */
+  if(this.dataset.next==="lesson")startQuiz();
+  else show("home");
+});
 $("#btn-start-today").addEventListener("click",function(){SFX.click();startQuiz()});
 $("#mock-card-half").addEventListener("click",function(){SFX.click();startMock()});
 
@@ -6504,7 +6745,7 @@ function resetLearningHistory(){
   saveHistory();
   renderProfile();renderLevel();renderPath();renderStats();renderReport();
   closeSheet();show("home");
-  toast("학습 기록을 초기화했어요. 1차시부터 다시 시작해요.");
+  toast("학습 기록을 초기화했어요. 진단 모의고사부터 다시 시작해요.");
 }
 $("#btn-reset-history").addEventListener("click",function(){
   SFX.click();
