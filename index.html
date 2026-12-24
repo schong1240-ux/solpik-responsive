@@ -1903,6 +1903,85 @@ body.feedback-open .checkbar .feedback{flex:1 1 auto;min-height:0;
 body.feedback-open .checkbar .feedback .fb-face{
   position:sticky;top:0}
 body.feedback-open .checkbar #btn-check{flex:none}
+
+/* ---------- 쓰기 51~54: 입력줄(51·52) + 원고지(53·54) + 자체 키보드 ---------- */
+.wr{margin-top:.14rem;max-width:640px;margin-left:auto;margin-right:auto;--paper:#fff8ec;--paper-text:#2b2118;--grid:#c96f5a;--wcur:#7c4dff;--wok:#1f9d55;--wover:#d64545}
+.wr *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.wr-head{display:flex;justify-content:space-between;align-items:center;gap:.08rem;margin:0 .02rem .06rem}
+.wr-count{font-size:.15rem;font-weight:900}
+.wr-badge{font-size:.115rem;font-weight:900;padding:.02rem .08rem;border-radius:999px;background:var(--green-bg);color:var(--green-d)}
+.wr-badge.ok{background:var(--wok);color:#fff}
+.wr-badge.over{background:var(--wover);color:#fff}
+.wr-clear{border:none;background:none;color:var(--muted);font-size:.12rem;font-weight:700;cursor:pointer;padding:.04rem;font-family:inherit}
+.wr-bar{position:relative;height:.08rem;border-radius:999px;background:var(--line);margin:0 .02rem .04rem;overflow:hidden}
+.wr-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--wcur);border-radius:999px;transition:width .15s}
+.wr-fill.ok{background:var(--wok)} .wr-fill.over{background:var(--wover)}
+.wr-minmark{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.55}
+.wr-bar-labels{display:flex;justify-content:space-between;font-size:.105rem;color:var(--muted);font-weight:700;margin:0 .02rem .08rem}
+.wr-paper{background:var(--paper);border:2px solid var(--grid);border-radius:.06rem;padding:.06rem}
+.wr-scroll{max-height:2.64rem;overflow-y:auto;overscroll-behavior:contain}
+.wr-grid{display:grid}
+.wr-cell{aspect-ratio:1/1;border:.5px solid var(--grid);display:flex;align-items:center;justify-content:center;
+  font-weight:600;color:var(--paper-text);cursor:pointer;user-select:none;line-height:1;position:relative}
+.wr-grid.c10 .wr-cell{font-size:clamp(15px,5.2vw,24px)}
+.wr-grid.c20 .wr-cell{font-size:clamp(10px,3.4vw,16px)}
+.wr-cell.cur{box-shadow:inset 0 0 0 2px var(--wcur);background:rgba(124,77,255,.14)}
+.wr-cell.cur::after{content:"";position:absolute;left:18%;right:18%;bottom:8%;height:2px;border-radius:2px;background:var(--wcur);animation:wrblink 1.1s steps(1) infinite}
+@keyframes wrblink{50%{opacity:.15}}
+.wr-line-wrap{display:flex;align-items:flex-end;gap:.08rem;margin:.16rem 0 .04rem}
+.wr-blank-tag{flex:none;font-size:.17rem;font-weight:900;color:var(--green-d);padding-bottom:.06rem}
+.wr-line{flex:1;min-width:0;min-height:.44rem;border-bottom:.03rem solid var(--line);padding:.05rem .04rem;
+  font-size:.175rem;font-weight:700;line-height:1.5;word-break:break-all;cursor:text}
+.wr-line.on{border-bottom-color:var(--wcur)}
+.wr-line .wr-ph{color:var(--muted);font-weight:500;font-size:.14rem}
+.wr-caret{display:inline-block;width:2px;height:1.05em;background:var(--wcur);vertical-align:-.18em;margin-left:1px;animation:wrblink 1.1s steps(1) infinite}
+.wr-line-count{flex:none;font-size:.115rem;color:var(--muted);font-weight:700;padding-bottom:.08rem}
+.wr-tools{display:flex;justify-content:space-between;align-items:center;gap:.08rem;margin:.07rem .02rem .08rem}
+.wr-hint{font-size:.115rem;color:var(--muted);font-weight:700}
+.wr-cols{display:flex;gap:.04rem;flex:none}
+.wr-colbtn{height:.26rem;padding:0 .1rem;border:.02rem solid var(--line);border-radius:999px;background:#fff;
+  color:var(--muted);font-size:.115rem;font-weight:900;cursor:pointer;font-family:inherit}
+.wr-colbtn.on{background:var(--green);color:#fff;border-color:transparent}
+.wr-kb{display:flex;flex-direction:column;gap:.05rem;margin-top:.08rem}
+.wr-row{display:flex;gap:.04rem}
+.wr-key{flex:1 1 0;min-width:0;height:.46rem;border:.02rem solid var(--line);border-radius:.09rem;background:#fff;
+  color:var(--ink);font-size:.17rem;font-weight:700;cursor:pointer;padding:0;font-family:inherit;box-shadow:0 .02rem 0 var(--line)}
+.wr-key:active{background:var(--green);color:#fff}
+.wr-key.vowel{background:var(--green-bg)}
+.wr-key.fn{font-size:.13rem;font-weight:900}
+.wr-key.wide{flex:2.6 1 0}
+.wr-key.del{color:var(--wover)}
+.wr-key:disabled{opacity:.45;cursor:default}
+.wr-data{border:.02rem solid var(--line);border-radius:.16rem;padding:.14rem .16rem;margin-top:.14rem;background:#fff}
+.wr-data h4{margin:0 0 .08rem;font-size:.15rem}
+.wr-data .wr-drow{display:flex;justify-content:space-between;gap:.1rem;font-size:.14rem;font-weight:700;padding:.035rem 0;border-bottom:1px dashed var(--line)}
+.wr-data .wr-drow:last-child{border-bottom:none}
+.wr-data .wr-drow>span{flex:none;white-space:nowrap}
+.wr-data .wr-drow b{color:var(--green-d);text-align:right;word-break:keep-all}
+.wr-guide{border:.02rem solid var(--line);border-radius:.16rem;padding:.14rem .16rem;margin-top:.14rem;background:#fff}
+.wr-guide ol{margin:.06rem 0 0;padding-left:.2rem;font-size:.145rem;font-weight:700;line-height:1.65}
+.wr-blank-hl{background:var(--green-bg);color:var(--green-d);border-radius:.05rem;padding:0 .04rem;font-weight:900}
+.wr-answer{white-space:pre-wrap;word-break:break-all}
+@media(min-width:900px){.wr-scroll{max-height:3.4rem}}
+
+.btn-mock{margin-top:.09rem;background:#fff;color:var(--green-d);border:.02rem solid var(--green);box-shadow:0 .04rem 0 var(--green-bg);font-size:.145rem}
+.mock-card-btn{text-align:left;background:#fff;font-family:inherit;width:100%}
+.mock-card-btn:active{transform:scale(.98)}
+
+.wr-cmp{display:grid;grid-template-columns:1fr;gap:.08rem;margin:.08rem 0}
+@media(min-width:900px){.wr-cmp{grid-template-columns:1fr 1fr}}
+.wr-cmp-box{display:block;border:.02rem solid var(--line);border-radius:.12rem;padding:.1rem .12rem;background:#fff}
+.wr-cmp-box b{display:block;margin-bottom:.04rem;color:var(--green-d)}
+.wr-check{display:block;margin:.06rem 0}
+.wr-check .wr-chk{display:block;font-weight:700;padding:.02rem 0}
+.wr-check .ok{color:#1f9d55}.wr-check .miss{color:var(--red)}
+.wr-up{display:flex;gap:.06rem;flex-wrap:wrap;margin-top:.08rem}
+.wr-upbtn{height:.38rem;padding:0 .14rem;border:.02rem solid var(--green);border-radius:999px;background:#fff;
+  color:var(--green-d);font-size:.13rem;font-weight:900;cursor:pointer;font-family:inherit}
+.wr-paste{display:none;margin-top:.08rem}
+.wr-paste.on{display:block}
+.wr-paste textarea{width:100%;min-height:.9rem;border:.02rem solid var(--line);border-radius:.12rem;
+  padding:.1rem;font-family:inherit;font-size:.14rem;resize:vertical;background:#fff;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -1948,12 +2027,13 @@ body.feedback-open .checkbar #btn-check{flex:none}
           <div class="goal"><span id="goal-sub" data-i18n="todayGoal">오늘의 목표</span><b id="goal-text">0 / 10 문항</b></div>
         </div>
         <div class="meta">
-          <span class="pill r" id="pill-listen">듣기 5</span><span class="pill b" id="pill-read">읽기 5</span>
+          <span class="pill r" id="pill-listen">듣기 4</span><span class="pill b" id="pill-read">읽기 4</span><span class="pill g" id="pill-write">쓰기 2</span>
           <span class="pill" data-i18n="pillMin">약 10분</span>
         </div>
         <p class="today-lesson" id="today-lesson"></p>
         <div class="gbar"><i id="goal-fill"></i></div>
         <button class="btn btn-start" id="btn-start-today" data-i18n="start">학습 시작하기</button>
+        <button class="btn btn-mock" id="btn-start-mock">1/3 진단 모의고사 시작하기 · 듣기 15 · 읽기 15 · 쓰기 2</button>
       </div>
     </section>
     <div class="path" id="path-mini"></div>
@@ -2027,8 +2107,8 @@ body.feedback-open .checkbar #btn-check{flex:none}
       <div><h2 data-i18n="mock">모의고사</h2><p>실전은 총 300점 만점. 목표 급수 구간을 먼저 확보하는 게 비결이에요.</p></div>
     </div>
     <div class="mock-cards">
-      <div class="mock-card"><img data-img="piki-green" alt=""><b>시작 하프모의</b>
-        <span>듣기 25 · 읽기 25문항<br>기준 설정</span><span class="pill g">진단</span></div>
+      <button type="button" class="mock-card mock-card-btn" id="mock-card-half"><img data-img="piki-green" alt=""><b>1/3 진단 모의고사</b>
+        <span>듣기 15 · 읽기 15 · 쓰기 2<br>모두 32문항 · 기준 설정</span><span class="pill g" id="mock-half-pill">진단 · 시작하기</span></button>
       <div class="mock-card"><img data-img="piki-yellow" alt=""><b>실전 모의고사</b>
         <span>듣기·읽기 300문항<br>실전 점검 · 기준 재설정</span><span class="pill b">실전</span></div>
     </div>
@@ -2093,8 +2173,8 @@ body.feedback-open .checkbar #btn-check{flex:none}
     <section class="card">
       <h2>이렇게 공부해요</h2>
       <div class="steps">
-        <div class="step"><div class="sn" style="background:var(--blue)">1</div><div><b>시작 하프모의로 기준 설정</b><span>듣기 25 · 읽기 25문항으로 진단해요.</span></div></div>
-        <div class="step"><div class="sn" style="background:var(--green)">2</div><div><b>차시별 오늘의 10문항</b><span>듣기 150 · 읽기 150, 모두 300문항으로 구성했어요. 매일 듣기 5 · 읽기 5, 약 10분이면 끝나요.</span></div></div>
+        <div class="step"><div class="sn" style="background:var(--blue)">1</div><div><b>1/3 진단 모의고사로 기준 설정</b><span>듣기 15 · 읽기 15 · 쓰기 2, 모두 32문항으로 진단해요. 홈이나 모의 화면에서 바로 시작할 수 있어요.</span></div></div>
+        <div class="step"><div class="sn" style="background:var(--green)">2</div><div><b>차시별 오늘의 10문항</b><span>듣기 150 · 읽기 150 · 쓰기 48, 모두 348문항으로 구성했어요. 매일 듣기 4 · 읽기 4 · 쓰기 2를 풀어요.</span></div></div>
         <div class="step"><div class="sn" style="background:var(--orange)">3</div><div><b>실전 점검으로 기준 재설정</b><span>31차시 실전 점검 결과로 구간을 조정해요.</span></div></div>
         <div class="step"><div class="sn" style="background:var(--purple)">4</div><div><b>최종 점검과 리포트</b><span>93차시 최종 모의고사로 목표 급수 도달을 검증해요.</span></div></div>
       </div>
@@ -2178,12 +2258,12 @@ body.feedback-open .checkbar #btn-check{flex:none}
       </section>
 
       <section class="sheet-page" data-page="quality" data-title="문항 품질">
-        <p class="sub">첨부된 듣기 106·107·108회와 읽기 4·5·6세트의 문제·정답·해설 300문항으로 구성했어요. 한 문제를 풀면 정답 해설만, 차시를 마치고 유형을 누르면 오답 해설까지 볼 수 있어요.</p>
+        <p class="sub">첨부된 듣기 106·107·108회와 읽기 4·5·6세트의 문제·정답·해설 300문항에, 자체 제작 쓰기 51~54번 유사문항 48문항을 더했어요. 한 문제를 풀면 정답 해설만, 차시를 마치고 유형을 누르면 오답 해설까지 볼 수 있어요.</p>
         <div class="bigstats">
-          <div class="bigstat"><b>300문항</b><span>듣기 150 · 읽기 150<br>세트별 50문항</span></div>
-          <div class="bigstat"><b>26개</b><span>듣기 13 · 읽기 13<br>문항 유형</span></div>
+          <div class="bigstat"><b>348문항</b><span>듣기 150 · 읽기 150 · 쓰기 48<br>쓰기는 51~54번 12세트</span></div>
+          <div class="bigstat"><b>30개</b><span>듣기 13 · 읽기 13 · 쓰기 4<br>문항 유형</span></div>
           <div class="bigstat"><b>1~50번</b><span>듣기·읽기 번호별<br>유형 기준</span></div>
-          <div class="bigstat"><b>10문항</b><span>하루 듣기 5 · 읽기 5<br>서로 다른 유형</span></div>
+          <div class="bigstat"><b>10문항</b><span>하루 듣기 4 · 읽기 4 · 쓰기 2<br>서로 다른 유형</span></div>
         </div>
       </section>
 
@@ -2281,12 +2361,12 @@ var LEVELS={
 };
 var TYPES={"listen": [["세부 내용 파악", 54, 36], ["중심 내용 파악", 36, 24], ["이어질 말 고르기", 15, 10], ["다음 행동 파악", 12, 8], ["내용과 일치하는 그림 고르기", 6, 4], ["태도 파악", 6, 4], ["내용과 일치하는 그래프 고르기", 3, 2], ["의도 파악", 3, 2], ["직업 파악", 3, 2], ["담화 목적 파악", 3, 2], ["선행 내용 추론", 3, 2], ["담화 방식 파악", 3, 2], ["태도 파악/담화 방식 파악", 3, 2]], "read": [["빈칸 추론", 48, 32], ["세부 내용 파악", 30, 20], ["주제 파악", 21, 14], ["순서 배열", 9, 6], ["기사 제목 파악", 9, 6], ["유의 표현", 6, 4], ["목적 파악", 6, 4], ["인물의 심정 파악", 6, 4], ["중심 소재 파악", 3, 2], ["장소 파악", 3, 2], ["세부 내용 파악(안내문)", 3, 2], ["세부 내용 파악(도표/그래프)", 3, 2], ["태도 파악", 3, 2]]};
 var PATH=[
-  {t:"시작 하프모의",s:"듣기 25·읽기 25",icon:"flag",state:"done",char:"piki-blue"},
-  {t:"1~30차시 기본 학습",s:"차시별 듣기 5·읽기 5",icon:"book",state:"now",char:"piki-yellow"},
+  {t:"1/3 진단 모의고사",s:"듣기 15·읽기 15·쓰기 2",icon:"flag",state:"done",char:"piki-blue"},
+  {t:"1~30차시 기본 학습",s:"차시별 듣기 4·읽기 4·쓰기 2",icon:"book",state:"now",char:"piki-yellow"},
   {t:"31차시 실전 모의고사",s:"총 300점 · 기준 재설정",icon:"trophy",state:"lock",char:null},
   {t:"32~61차시 실전 학습",s:"실전 결과 중심 10문항",icon:"bolt",state:"lock",char:"piki-red"},
   {t:"62차시 실전 모의고사",s:"총 300점 · 기준 재설정",icon:"trophy",state:"lock",char:null},
-  {t:"63~92차시 목표 학습",s:"듣기·읽기 10문항",icon:"star",state:"lock",char:"piki-green"},
+  {t:"63~92차시 목표 학습",s:"듣기·읽기·쓰기 10문항",icon:"star",state:"lock",char:"piki-green"},
   {t:"93차시 최종 점검",s:"최종 모의고사 · 과정 종료 리포트",icon:"crown",state:"lock",char:"piki-orange"}
 ];
 var ICONS={
@@ -2336,6 +2416,23 @@ var QUESTIONS=Q300.map(function(r,i){
 /* 문항 id로 현재 문항은행을 다시 조회한다. 그림 교체 전에 저장된
    풀다 만 차시·결과·리포트가 옛 보기 텍스트를 들고 있어도, id만으로
    지금 문항(그림 포함)을 다시 연결해 그림으로 보여주기 위한 것이다 */
+/* ---------- 쓰기 51~54 유사문항 48문항 (자체 제작 12세트) ----------
+   듣기·읽기 300문항 뒤에 붙여 같은 출제·기록·리포트 흐름을 탄다.
+   51·52는 ㉠·㉡ 입력줄, 53·54는 원고지로 작성한다. */
+var WRITING=[{"id":"SIM-W51-01","set":1,"number":51,"type":"실용문 빈칸 완성","topic":"도서관 휴관 안내","prompt":"다음을 읽고 ㉠과 ㉡에 들어갈 말을 각각 한 문장으로 쓰십시오.","explanation":"실용문의 격식체 표현과 앞뒤 문맥에 맞는 종결 표현을 사용한다.","points":10,"input":{"mode":"manuscript","blanks":2,"cells_per_blank":60},"passage":"안녕하십니까? 우리 도서관은 시설 점검을 위해 다음 주 월요일부터 수요일까지 문을 닫습니다. 이 기간에는 책을 빌리거나 반납하실 수 없으니 ( ㉠ ) 바랍니다. 점검 기간에 반납일이 지난 책은 연체료 없이 ( ㉡ ).","model_answer":{"㉠":"이용에 착오가 없으시기","㉡":"반납하실 수 있습니다"}},{"id":"SIM-W52-01","set":1,"number":52,"type":"설명문 빈칸 완성","topic":"수면의 중요성","prompt":"다음을 읽고 ㉠과 ㉡에 들어갈 말을 각각 한 문장으로 쓰십시오.","explanation":"설명문의 논리적 흐름과 문어체 종결 표현(-다 체)을 사용한다.","points":10,"input":{"mode":"manuscript","blanks":2,"cells_per_blank":60},"passage":"잠을 충분히 자지 못하면 기억력이 떨어지고 집중하기 어려워진다. 이는 뇌가 쉬는 동안 하루 동안 배운 내용을 ( ㉠ ) 때문이다. 따라서 규칙적으로 자고 일어나는 습관을 ( ㉡ ) 중요하다.","model_answer":{"㉠":"정리하기","㉡":"기르는 것이"}},{"id":"SIM-W53-01","set":1,"number":53,"type":"자료 설명","topic":"인주시 온라인 강의 수강생 변화","prompt":"다음을 참고하여 '인주시 온라인 강의 수강생 변화'에 대한 글을 200~300자로 쓰십시오. 단, 글의 제목을 쓰지 마십시오.","explanation":"도입(조사 소개)-전개(전체 변화와 집단별 비교)-마무리(원인과 전망) 순서로 쓰고, 제목과 개인 의견을 넣지 않는다.","points":30,"input":{"mode":"manuscript","cells":300,"min_chars":200,"max_chars":300},"data":{"source_org":"인주시 교육연구소","period":[2015,2025],"total":{"name":"전체 수강생","from":20,"to":50,"unit":"만 명"},"groups":[{"name":"20~30대","from_percent":40,"to_percent":55},{"name":"40대 이상","from_percent":25,"to_percent":35}],"cause":"직장인들이 자기 계발을 위해 온라인 강의를 찾기 시작한 것","outlook":"2035년에는 수강생이 70만 명을 넘을"},"model_answer":"인주시 교육연구소에서 인주시 온라인 강의 수강생 변화을 조사하였다. 조사 결과 전체 수강생은 2015년 20만 명에서 2025년 50만 명으로 늘어 2.5배가 되었다. 20~30대 비율은 40%에서 55%로 늘었고, 40대 이상 비율도 25%에서 35%로 증가하였다. 이러한 변화의 원인은 직장인들이 자기 계발을 위해 온라인 강의를 찾기 시작한 것이다. 이에 따라 2035년에는 수강생이 70만 명을 넘을 전망이다."},{"id":"SIM-W54-01","set":1,"number":54,"type":"주제 의견 쓰기","topic":"인공지능과 일자리","prompt":"다음을 주제로 하여 자신의 생각을 600~700자로 글을 쓰십시오. 단, 문제를 그대로 옮겨 쓰지 마시오.","explanation":"안내 질문 세 가지에 모두 답하고, 문단을 나누며, -다 체로 쓴다.","points":50,"input":{"mode":"manuscript","cells":700,"min_chars":600,"max_chars":700},"passage":"인공지능 기술이 빠르게 발전하면서 사람의 일자리가 줄어들 것이라는 걱정이 커지고 있다.","guide_questions":["인공지능이 일자리에 미치는 긍정적인 영향은 무엇인가?","부정적인 영향은 무엇인가?","이에 어떻게 대응해야 하는가?"],"outline":["서론: 주제 배경과 자신의 입장 (약 100~150자)","본론 1: 안내 질문 1에 대한 근거와 예 (약 150자)","본론 2: 안내 질문 2에 대한 근거와 예 (약 150자)","본론 3: 안내 질문 3에 대한 제안 (약 150자)","결론: 입장 정리 (약 100자)"]},{"id":"SIM-W51-02","set":2,"number":51,"type":"실용문 빈칸 완성","topic":"동아리 신입 회원 모집","prompt":"다음을 읽고 ㉠과 ㉡에 들어갈 말을 각각 한 문장으로 쓰십시오.","explanation":"실용문의 격식체 표현과 앞뒤 문맥에 맞는 종결 표현을 사용한다.","points":10,"input":{"mode":"manuscript","blanks":2,"cells_per_blank":60},"passage":"사진 동아리에서 신입 회원을 모집합니다. 사진에 관심이 있는 학생이라면 누구나 ( ㉠ ) 있습니다. 신청은 이번 주 금요일까지 학생회관 2층 동아리방에서 ( ㉡ ).","model_answer":{"㉠":"지원하실 수","㉡":"받겠습니다"}},{"id":"SIM-W52-02","set":2,"number":52,"type":"설명문 빈칸 완성","topic":"운동의 효과","prompt":"다음을 읽고 ㉠과 ㉡에 들어갈 말을 각각 한 문장으로 쓰십시오.","explanation":"설명문의 논리적 흐름과 문어체 종결 표현(-다 체)을 사용한다.","points":10,"input":{"mode":"manuscript","blanks":2,"cells_per_blank":60},"passage":"규칙적인 운동은 몸의 건강뿐 아니라 마음의 건강에도 도움이 된다. 운동을 하면 스트레스가 줄고 기분이 ( ㉠ ). 그러므로 바쁜 사람일수록 짧은 시간이라도 꾸준히 ( ㉡ ) 필요하다.","model_answer":{"㉠":"좋아지기 때문이다","㉡":"운동하는 것이"}},{"id":"SIM-W53-02","set":2,"number":53,"type":"자료 설명","topic":"인주시 공공자전거 이용 변화","prompt":"다음을 참고하여 '인주시 공공자전거 이용 변화'에 대한 글을 200~300자로 쓰십시오. 단, 글의 제목을 쓰지 마십시오.","explanation":"도입(조사 소개)-전개(전체 변화와 집단별 비교)-마무리(원인과 전망) 순서로 쓰고, 제목과 개인 의견을 넣지 않는다.","points":30,"input":{"mode":"manuscript","cells":300,"min_chars":200,"max_chars":300},"data":{"source_org":"인주시 교통공사","period":[2016,2026],"total":{"name":"전체 이용 건수","from":100,"to":260,"unit":"만 건"},"groups":[{"name":"출퇴근 이용","from_percent":30,"to_percent":48},{"name":"주말 이용","from_percent":20,"to_percent":32}],"cause":"자전거 도로가 늘어나고 대여소가 곳곳에 생긴 것","outlook":"2036년에는 이용 건수가 350만 건에 이를"},"model_answer":"인주시 교통공사에서 인주시 공공자전거 이용 변화을 조사하였다. 조사 결과 전체 이용 건수은 2016년 100만 건에서 2026년 260만 건으로 늘어 2.6배가 되었다. 출퇴근 이용 비율은 30%에서 48%로 늘었고, 주말 이용 비율도 20%에서 32%로 증가하였다. 이러한 변화의 원인은 자전거 도로가 늘어나고 대여소가 곳곳에 생긴 것이다. 이에 따라 2036년에는 이용 건수가 350만 건에 이를 전망이다."},{"id":"SIM-W54-02","set":2,"number":54,"type":"주제 의견 쓰기","topic":"재택근무의 확산","prompt":"다음을 주제로 하여 자신의 생각을 600~700자로 글을 쓰십시오. 단, 문제를 그대로 옮겨 쓰지 마시오.","explanation":"안내 질문 세 가지에 모두 답하고, 문단을 나누며, -다 체로 쓴다.","points":50,"input":{"mode":"manuscript","cells":700,"min_chars":600,"max_chars":700},"passage":"최근 많은 회사에서 집에서 일하는 재택근무를 도입하고 있다.","guide_questions":["재택근무의 장점은 무엇인가?","단점은 무엇인가?","재택근무를 잘 운영하려면 무엇이 필요한가?"],"outline":["서론: 주제 배경과 자신의 입장 (약 100~150자)","본론 1: 안내 질문 1에 대한 근거와 예 (약 150자)","본론 2: 안내 질문 2에 대한 근거와 예 (약 150자)","본론 3: 안내 질문 3에 대한 제안 (약 150자)","결론: 입장 정리 (약 100자)"]},{"id":"SIM-W51-03","set":3,"number":51,"type":"실용문 빈칸 완성","topic":"수업 시간 변경 안내","prompt":"다음을 읽고 ㉠과 ㉡에 들어갈 말을 각각 한 문장으로 쓰십시오.","explanation":"실용문의 격식체 표현과 앞뒤 문맥에 맞는 종결 표현을 사용한다.","points":10,"input":{"mode":"manuscript","blanks":2,"cells_per_blank":60},"passage":"다음 주부터 한국어 수업 시간이 오전 9시에서 오전 10시로 바뀝니다. 교실은 지금과 같은 305호를 ( ㉠ ). 시간 변경으로 수업에 참석하기 어려운 학생은 담당 선생님께 ( ㉡ ) 바랍니다.","model_answer":{"㉠":"사용합니다","㉡":"미리 말씀해 주시기"}},{"id":"SIM-W52-03","set":3,"number":52,"type":"설명문 빈칸 완성","topic":"독서의 힘","prompt":"다음을 읽고 ㉠과 ㉡에 들어갈 말을 각각 한 문장으로 쓰십시오.","explanation":"설명문의 논리적 흐름과 문어체 종결 표현(-다 체)을 사용한다.","points":10,"input":{"mode":"manuscript","blanks":2,"cells_per_blank":60},"passage":"책을 읽으면 새로운 지식을 얻을 수 있을 뿐만 아니라 다른 사람의 생각을 이해하게 된다. 이는 책 속 인물의 삶을 통해 세상을 보는 눈이 ( ㉠ ) 때문이다. 그래서 어릴 때부터 책 읽는 습관을 ( ㉡ ) 좋다.","model_answer":{"㉠":"넓어지기","㉡":"기르는 것이"}},{"id":"SIM-W53-03","set":3,"number":53,"type":"자료 설명","topic":"인주시 도서관 이용자 변화","prompt":"다음을 참고하여 '인주시 도서관 이용자 변화'에 대한 글을 200~300자로 쓰십시오. 단, 글의 제목을 쓰지 마십시오.","explanation":"도입(조사 소개)-전개(전체 변화와 집단별 비교)-마무리(원인과 전망) 순서로 쓰고, 제목과 개인 의견을 넣지 않는다.","points":30,"input":{"mode":"manuscript","cells":300,"min_chars":200,"max_chars":300},"data":{"source_org":"인주시립도서관","period":[2014,2024],"total":{"name":"전체 이용자","from":30,"to":45,"unit":"만 명"},"groups":[{"name":"어린이 이용자","from_percent":20,"to_percent":35},{"name":"노인 이용자","from_percent":10,"to_percent":25}],"cause":"어린이 프로그램과 노인 대상 강좌가 늘어난 것","outlook":"2034년에는 이용자가 55만 명을 넘을"},"model_answer":"인주시립도서관에서 인주시 도서관 이용자 변화을 조사하였다. 조사 결과 전체 이용자은 2014년 30만 명에서 2024년 45만 명으로 늘어 1.5배가 되었다. 어린이 이용자 비율은 20%에서 35%로 늘었고, 노인 이용자 비율도 10%에서 25%로 증가하였다. 이러한 변화의 원인은 어린이 프로그램과 노인 대상 강좌가 늘어난 것이다. 이에 따라 2034년에는 이용자가 55만 명을 넘을 전망이다."},{"id":"SIM-W54-03","set":3,"number":54,"type":"주제 의견 쓰기","topic":"고령화 사회","prompt":"다음을 주제로 하여 자신의 생각을 600~700자로 글을 쓰십시오. 단, 문제를 그대로 옮겨 쓰지 마시오.","explanation":"안내 질문 세 가지에 모두 답하고, 문단을 나누며, -다 체로 쓴다.","points":50,"input":{"mode":"manuscript","cells":700,"min_chars":600,"max_chars":700},"passage":"평균 수명이 늘어나면서 노인 인구의 비율이 빠르게 높아지고 있다.","guide_questions":["고령화가 사회에 미치는 영향은 무엇인가?","노인들이 겪는 어려움은 무엇인가?","어떤 준비가 필요한가?"],"outline":["서론: 주제 배경과 자신의 입장 (약 100~150자)","본론 1: 안내 질문 1에 대한 근거와 예 (약 150자)","본론 2: 안내 질문 2에 대한 근거와 예 (약 150자)","본론 3: 안내 질문 3에 대한 제안 (약 150자)","결론: 입장 정리 (약 100자)"]},{"id":"SIM-W51-04","set":4,"number":51,"type":"실용문 빈칸 완성","topic":"분실물 안내","prompt":"다음을 읽고 ㉠과 ㉡에 들어갈 말을 각각 한 문장으로 쓰십시오.","explanation":"실용문의 격식체 표현과 앞뒤 문맥에 맞는 종결 표현을 사용한다.","points":10,"input":{"mode":"manuscript","blanks":2,"cells_per_blank":60},"passage":"어제 강당에서 검은색 지갑을 주웠습니다. 지갑 안에 학생증이 들어 있어 주인이 학생인 것으로 ( ㉠ ). 지갑을 잃어버리신 분은 행정실로 오셔서 ( ㉡ ) 바랍니다.","model_answer":{"㉠":"보입니다","㉡":"찾아 가시기"}},{"id":"SIM-W52-04","set":4,"number":52,"type":"설명문 빈칸 완성","topic":"물 절약","prompt":"다음을 읽고 ㉠과 ㉡에 들어갈 말을 각각 한 문장으로 쓰십시오.","explanation":"설명문의 논리적 흐름과 문어체 종결 표현(-다 체)을 사용한다.","points":10,"input":{"mode":"manuscript","blanks":2,"cells_per_blank":60},"passage":"물은 우리 생활에 꼭 필요하지만 쓸 수 있는 물의 양은 정해져 있다. 물을 아끼지 않으면 미래에는 물 부족으로 큰 어려움을 ( ㉠ ). 따라서 양치할 때 컵을 사용하는 것처럼 작은 실천부터 ( ㉡ ).","model_answer":{"㉠":"겪을 수 있다","㉡":"시작해야 한다"}},{"id":"SIM-W53-04","set":4,"number":53,"type":"자료 설명","topic":"인주시 카페 방문객 변화","prompt":"다음을 참고하여 '인주시 카페 방문객 변화'에 대한 글을 200~300자로 쓰십시오. 단, 글의 제목을 쓰지 마십시오.","explanation":"도입(조사 소개)-전개(전체 변화와 집단별 비교)-마무리(원인과 전망) 순서로 쓰고, 제목과 개인 의견을 넣지 않는다.","points":30,"input":{"mode":"manuscript","cells":300,"min_chars":200,"max_chars":300},"data":{"source_org":"인주시 상권연구소","period":[2015,2025],"total":{"name":"전체 방문객","from":80,"to":140,"unit":"만 명"},"groups":[{"name":"20대 방문객","from_percent":35,"to_percent":50},{"name":"혼자 오는 손님","from_percent":15,"to_percent":40}],"cause":"공부하거나 일할 수 있는 카페가 인기를 끌게 된 것","outlook":"2035년에는 방문객이 180만 명에 이를"},"model_answer":"인주시 상권연구소에서 인주시 카페 방문객 변화을 조사하였다. 조사 결과 전체 방문객은 2015년 80만 명에서 2025년 140만 명으로 늘어 1.8배가 되었다. 20대 방문객 비율은 35%에서 50%로 늘었고, 혼자 오는 손님 비율도 15%에서 40%로 증가하였다. 이러한 변화의 원인은 공부하거나 일할 수 있는 카페가 인기를 끌게 된 것이다. 이에 따라 2035년에는 방문객이 180만 명에 이를 전망이다."},{"id":"SIM-W54-04","set":4,"number":54,"type":"주제 의견 쓰기","topic":"환경 보호와 생활 습관","prompt":"다음을 주제로 하여 자신의 생각을 600~700자로 글을 쓰십시오. 단, 문제를 그대로 옮겨 쓰지 마시오.","explanation":"안내 질문 세 가지에 모두 답하고, 문단을 나누며, -다 체로 쓴다.","points":50,"input":{"mode":"manuscript","cells":700,"min_chars":600,"max_chars":700},"passage":"환경 오염이 심각해지면서 일상생활에서 환경을 지키는 노력이 중요해지고 있다.","guide_questions":["환경 보호가 중요한 이유는 무엇인가?","개인들이 실천할 수 있는 일은 무엇인가?","정부와 기업은 어떤 노력을 해야 하는가?"],"outline":["서론: 주제 배경과 자신의 입장 (약 100~150자)","본론 1: 안내 질문 1에 대한 근거와 예 (약 150자)","본론 2: 안내 질문 2에 대한 근거와 예 (약 150자)","본론 3: 안내 질문 3에 대한 제안 (약 150자)","결론: 입장 정리 (약 100자)"]},{"id":"SIM-W51-05","set":5,"number":51,"type":"실용문 빈칸 완성","topic":"졸업 전시회 초대","prompt":"다음을 읽고 ㉠과 ㉡에 들어갈 말을 각각 한 문장으로 쓰십시오.","explanation":"실용문의 격식체 표현과 앞뒤 문맥에 맞는 종결 표현을 사용한다.","points":10,"input":{"mode":"manuscript","blanks":2,"cells_per_blank":60},"passage":"미술학과 졸업 전시회에 여러분을 초대합니다. 이번 전시회에서는 졸업생들의 작품 50여 점을 ( ㉠ ) 있습니다. 전시회는 다음 달 3일부터 7일까지 대학 미술관에서 ( ㉡ ).","model_answer":{"㉠":"보실 수","㉡":"열립니다"}},{"id":"SIM-W52-05","set":5,"number":52,"type":"설명문 빈칸 완성","topic":"재활용의 필요성","prompt":"다음을 읽고 ㉠과 ㉡에 들어갈 말을 각각 한 문장으로 쓰십시오.","explanation":"설명문의 논리적 흐름과 문어체 종결 표현(-다 체)을 사용한다.","points":10,"input":{"mode":"manuscript","blanks":2,"cells_per_blank":60},"passage":"쓰레기를 그대로 버리면 환경을 오염시키고 자원을 낭비하게 된다. 그러나 재활용을 하면 버려지는 물건을 다시 ( ㉠ ) 있다. 그러므로 분리수거를 생활화하는 노력이 ( ㉡ ).","model_answer":{"㉠":"사용할 수","㉡":"필요하다"}},{"id":"SIM-W53-05","set":5,"number":53,"type":"자료 설명","topic":"인주시 운동 앱 사용자 변화","prompt":"다음을 참고하여 '인주시 운동 앱 사용자 변화'에 대한 글을 200~300자로 쓰십시오. 단, 글의 제목을 쓰지 마십시오.","explanation":"도입(조사 소개)-전개(전체 변화와 집단별 비교)-마무리(원인과 전망) 순서로 쓰고, 제목과 개인 의견을 넣지 않는다.","points":30,"input":{"mode":"manuscript","cells":300,"min_chars":200,"max_chars":300},"data":{"source_org":"인주시 건강연구소","period":[2018,2026],"total":{"name":"전체 사용자","from":10,"to":42,"unit":"만 명"},"groups":[{"name":"30대 사용자","from_percent":25,"to_percent":45},{"name":"여성 사용자","from_percent":30,"to_percent":52}],"cause":"건강에 대한 관심이 커지고 앱 기능이 다양해진 것","outlook":"2036년에는 사용자가 60만 명을 넘을"},"model_answer":"인주시 건강연구소에서 인주시 운동 앱 사용자 변화을 조사하였다. 조사 결과 전체 사용자은 2018년 10만 명에서 2026년 42만 명으로 늘어 4.2배가 되었다. 30대 사용자 비율은 25%에서 45%로 늘었고, 여성 사용자 비율도 30%에서 52%로 증가하였다. 이러한 변화의 원인은 건강에 대한 관심이 커지고 앱 기능이 다양해진 것이다. 이에 따라 2036년에는 사용자가 60만 명을 넘을 전망이다."},{"id":"SIM-W54-05","set":5,"number":54,"type":"주제 의견 쓰기","topic":"사회관계망서비스의 영향","prompt":"다음을 주제로 하여 자신의 생각을 600~700자로 글을 쓰십시오. 단, 문제를 그대로 옮겨 쓰지 마시오.","explanation":"안내 질문 세 가지에 모두 답하고, 문단을 나누며, -다 체로 쓴다.","points":50,"input":{"mode":"manuscript","cells":700,"min_chars":600,"max_chars":700},"passage":"많은 사람들이 사회관계망서비스를 통해 소식을 나누고 관계를 맺고 있다.","guide_questions":["사회관계망서비스의 긍정적인 면은 무엇인가?","부정적인 면은 무엇인가?","바람직한 사용 방법은 무엇인가?"],"outline":["서론: 주제 배경과 자신의 입장 (약 100~150자)","본론 1: 안내 질문 1에 대한 근거와 예 (약 150자)","본론 2: 안내 질문 2에 대한 근거와 예 (약 150자)","본론 3: 안내 질문 3에 대한 제안 (약 150자)","결론: 입장 정리 (약 100자)"]},{"id":"SIM-W51-06","set":6,"number":51,"type":"실용문 빈칸 완성","topic":"기숙사 시설 점검","prompt":"다음을 읽고 ㉠과 ㉡에 들어갈 말을 각각 한 문장으로 쓰십시오.","explanation":"실용문의 격식체 표현과 앞뒤 문맥에 맞는 종결 표현을 사용한다.","points":10,"input":{"mode":"manuscript","blanks":2,"cells_per_blank":60},"passage":"기숙사 소방 시설 점검을 다음 주 화요일 오후 2시에 실시합니다. 점검 시간에는 경보음이 울릴 수 있으니 놀라지 ( ㉠ ) 바랍니다. 점검에 협조해 주셔서 ( ㉡ ).","model_answer":{"㉠":"마시기","㉡":"감사합니다"}},{"id":"SIM-W52-06","set":6,"number":52,"type":"설명문 빈칸 완성","topic":"스마트폰 사용","prompt":"다음을 읽고 ㉠과 ㉡에 들어갈 말을 각각 한 문장으로 쓰십시오.","explanation":"설명문의 논리적 흐름과 문어체 종결 표현(-다 체)을 사용한다.","points":10,"input":{"mode":"manuscript","blanks":2,"cells_per_blank":60},"passage":"스마트폰은 편리하지만 지나치게 사용하면 눈이 나빠지고 잠을 잘 자기 어렵다. 특히 자기 전에 화면을 보면 뇌가 깨어 있어 ( ㉠ ). 따라서 사용 시간을 정해 놓고 지키는 습관이 ( ㉡ ).","model_answer":{"㉠":"잠들기 어렵기 때문이다","㉡":"중요하다"}},{"id":"SIM-W53-06","set":6,"number":53,"type":"자료 설명","topic":"인주시 재활용량 변화","prompt":"다음을 참고하여 '인주시 재활용량 변화'에 대한 글을 200~300자로 쓰십시오. 단, 글의 제목을 쓰지 마십시오.","explanation":"도입(조사 소개)-전개(전체 변화와 집단별 비교)-마무리(원인과 전망) 순서로 쓰고, 제목과 개인 의견을 넣지 않는다.","points":30,"input":{"mode":"manuscript","cells":300,"min_chars":200,"max_chars":300},"data":{"source_org":"인주시 환경공사","period":[2013,2023],"total":{"name":"전체 재활용량","from":50,"to":85,"unit":"만 톤"},"groups":[{"name":"플라스틱","from_percent":20,"to_percent":38},{"name":"종이","from_percent":30,"to_percent":42}],"cause":"분리수거 제도가 정착되고 시민들의 참여가 늘어난 것","outlook":"2033년에는 재활용량이 100만 톤을 넘을"},"model_answer":"인주시 환경공사에서 인주시 재활용량 변화을 조사하였다. 조사 결과 전체 재활용량은 2013년 50만 톤에서 2023년 85만 톤으로 늘어 1.7배가 되었다. 플라스틱 비율은 20%에서 38%로 늘었고, 종이 비율도 30%에서 42%로 증가하였다. 이러한 변화의 원인은 분리수거 제도가 정착되고 시민들의 참여가 늘어난 것이다. 이에 따라 2033년에는 재활용량이 100만 톤을 넘을 전망이다."},{"id":"SIM-W54-06","set":6,"number":54,"type":"주제 의견 쓰기","topic":"평생교육의 필요성","prompt":"다음을 주제로 하여 자신의 생각을 600~700자로 글을 쓰십시오. 단, 문제를 그대로 옮겨 쓰지 마시오.","explanation":"안내 질문 세 가지에 모두 답하고, 문단을 나누며, -다 체로 쓴다.","points":50,"input":{"mode":"manuscript","cells":700,"min_chars":600,"max_chars":700},"passage":"기술과 사회가 빠르게 변하면서 어른이 된 뒤에도 계속 배우는 일이 중요해지고 있다.","guide_questions":["평생교육이 필요한 이유는 무엇인가?","평생교육을 어렵게 하는 요인은 무엇인가?","이를 활성화하려면 어떻게 해야 하는가?"],"outline":["서론: 주제 배경과 자신의 입장 (약 100~150자)","본론 1: 안내 질문 1에 대한 근거와 예 (약 150자)","본론 2: 안내 질문 2에 대한 근거와 예 (약 150자)","본론 3: 안내 질문 3에 대한 제안 (약 150자)","결론: 입장 정리 (약 100자)"]},{"id":"SIM-W51-07","set":7,"number":51,"type":"실용문 빈칸 완성","topic":"봉사활동 참가자 모집","prompt":"다음을 읽고 ㉠과 ㉡에 들어갈 말을 각각 한 문장으로 쓰십시오.","explanation":"실용문의 격식체 표현과 앞뒤 문맥에 맞는 종결 표현을 사용한다.","points":10,"input":{"mode":"manuscript","blanks":2,"cells_per_blank":60},"passage":"지역 아동센터에서 학습 봉사를 할 대학생을 찾고 있습니다. 주 2회 오후 시간에 아이들의 공부를 ( ㉠ ) 분을 찾습니다. 관심이 있는 학생은 센터 홈페이지에서 ( ㉡ ) 바랍니다.","model_answer":{"㉠":"도와주실","㉡":"신청해 주시기"}},{"id":"SIM-W52-07","set":7,"number":52,"type":"설명문 빈칸 완성","topic":"아침 식사","prompt":"다음을 읽고 ㉠과 ㉡에 들어갈 말을 각각 한 문장으로 쓰십시오.","explanation":"설명문의 논리적 흐름과 문어체 종결 표현(-다 체)을 사용한다.","points":10,"input":{"mode":"manuscript","blanks":2,"cells_per_blank":60},"passage":"아침을 거르면 오전에 집중력이 떨어지고 점심을 많이 먹게 된다. 밤사이 비어 있던 몸에 영양이 공급되어야 뇌가 활발하게 ( ㉠ ) 때문이다. 그러므로 간단하더라도 아침을 챙겨 ( ㉡ ) 좋다.","model_answer":{"㉠":"활동하기","㉡":"먹는 것이"}},{"id":"SIM-W53-07","set":7,"number":53,"type":"자료 설명","topic":"인주시 외국인 유학생 변화","prompt":"다음을 참고하여 '인주시 외국인 유학생 변화'에 대한 글을 200~300자로 쓰십시오. 단, 글의 제목을 쓰지 마십시오.","explanation":"도입(조사 소개)-전개(전체 변화와 집단별 비교)-마무리(원인과 전망) 순서로 쓰고, 제목과 개인 의견을 넣지 않는다.","points":30,"input":{"mode":"manuscript","cells":300,"min_chars":200,"max_chars":300},"data":{"source_org":"인주시 대학협의회","period":[2014,2024],"total":{"name":"전체 유학생","from":2,"to":6,"unit":"만 명"},"groups":[{"name":"아시아 출신","from_percent":60,"to_percent":72},{"name":"대학원생","from_percent":25,"to_percent":40}],"cause":"한국 문화에 대한 관심이 커지고 장학 제도가 늘어난 것","outlook":"2034년에는 유학생이 8만 명에 이를"},"model_answer":"인주시 대학협의회에서 인주시 외국인 유학생 변화을 조사하였다. 조사 결과 전체 유학생은 2014년 2만 명에서 2024년 6만 명으로 늘어 3.0배가 되었다. 아시아 출신 비율은 60%에서 72%로 늘었고, 대학원생 비율도 25%에서 40%로 증가하였다. 이러한 변화의 원인은 한국 문화에 대한 관심이 커지고 장학 제도가 늘어난 것이다. 이에 따라 2034년에는 유학생이 8만 명에 이를 전망이다."},{"id":"SIM-W54-07","set":7,"number":54,"type":"주제 의견 쓰기","topic":"반려동물과 함께 사는 삶","prompt":"다음을 주제로 하여 자신의 생각을 600~700자로 글을 쓰십시오. 단, 문제를 그대로 옮겨 쓰지 마시오.","explanation":"안내 질문 세 가지에 모두 답하고, 문단을 나누며, -다 체로 쓴다.","points":50,"input":{"mode":"manuscript","cells":700,"min_chars":600,"max_chars":700},"passage":"반려동물을 가족처럼 키우는 사람들이 점점 늘어나고 있다.","guide_questions":["반려동물을 키우는 것의 좋은 점은 무엇인가?","주의해야 할 점은 무엇인가?","사람과 동물이 함께 잘 살려면 무엇이 필요한가?"],"outline":["서론: 주제 배경과 자신의 입장 (약 100~150자)","본론 1: 안내 질문 1에 대한 근거와 예 (약 150자)","본론 2: 안내 질문 2에 대한 근거와 예 (약 150자)","본론 3: 안내 질문 3에 대한 제안 (약 150자)","결론: 입장 정리 (약 100자)"]},{"id":"SIM-W51-08","set":8,"number":51,"type":"실용문 빈칸 완성","topic":"특별 강연 신청 안내","prompt":"다음을 읽고 ㉠과 ㉡에 들어갈 말을 각각 한 문장으로 쓰십시오.","explanation":"실용문의 격식체 표현과 앞뒤 문맥에 맞는 종결 표현을 사용한다.","points":10,"input":{"mode":"manuscript","blanks":2,"cells_per_blank":60},"passage":"다음 달에 유명 작가의 특별 강연이 열립니다. 자리가 한정되어 있어 선착순으로 신청을 ( ㉠ ). 강연에 참석을 원하시는 분은 이번 달 말까지 ( ㉡ ) 바랍니다.","model_answer":{"㉠":"받겠습니다","㉡":"신청해 주시기"}},{"id":"SIM-W52-08","set":8,"number":52,"type":"설명문 빈칸 완성","topic":"걷기의 장점","prompt":"다음을 읽고 ㉠과 ㉡에 들어갈 말을 각각 한 문장으로 쓰십시오.","explanation":"설명문의 논리적 흐름과 문어체 종결 표현(-다 체)을 사용한다.","points":10,"input":{"mode":"manuscript","blanks":2,"cells_per_blank":60},"passage":"걷기는 특별한 도구 없이 누구나 할 수 있는 운동이다. 하루 30분씩 걸으면 심장이 튼튼해지고 체중 조절에도 ( ㉠ ). 따라서 가까운 거리는 차 대신 걸어 다니는 습관을 ( ㉡ ) 좋다.","model_answer":{"㉠":"도움이 된다","㉡":"기르는 것이"}},{"id":"SIM-W53-08","set":8,"number":53,"type":"자료 설명","topic":"인주시 음식 배달 주문 변화","prompt":"다음을 참고하여 '인주시 음식 배달 주문 변화'에 대한 글을 200~300자로 쓰십시오. 단, 글의 제목을 쓰지 마십시오.","explanation":"도입(조사 소개)-전개(전체 변화와 집단별 비교)-마무리(원인과 전망) 순서로 쓰고, 제목과 개인 의견을 넣지 않는다.","points":30,"input":{"mode":"manuscript","cells":300,"min_chars":200,"max_chars":300},"data":{"source_org":"인주시 소비연구소","period":[2016,2026],"total":{"name":"전체 주문 건수","from":200,"to":520,"unit":"만 건"},"groups":[{"name":"1인 가구 주문","from_percent":25,"to_percent":48},{"name":"주말 주문","from_percent":30,"to_percent":45}],"cause":"1인 가구가 늘고 배달 앱 사용이 편리해진 것","outlook":"2036년에는 주문 건수가 700만 건을 넘을"},"model_answer":"인주시 소비연구소에서 인주시 음식 배달 주문 변화을 조사하였다. 조사 결과 전체 주문 건수은 2016년 200만 건에서 2026년 520만 건으로 늘어 2.6배가 되었다. 1인 가구 주문 비율은 25%에서 48%로 늘었고, 주말 주문 비율도 30%에서 45%로 증가하였다. 이러한 변화의 원인은 1인 가구가 늘고 배달 앱 사용이 편리해진 것이다. 이에 따라 2036년에는 주문 건수가 700만 건을 넘을 전망이다."},{"id":"SIM-W54-08","set":8,"number":54,"type":"주제 의견 쓰기","topic":"지역 축제의 역할","prompt":"다음을 주제로 하여 자신의 생각을 600~700자로 글을 쓰십시오. 단, 문제를 그대로 옮겨 쓰지 마시오.","explanation":"안내 질문 세 가지에 모두 답하고, 문단을 나누며, -다 체로 쓴다.","points":50,"input":{"mode":"manuscript","cells":700,"min_chars":600,"max_chars":700},"passage":"각 지역에서는 지역의 특색을 알리는 축제를 열고 있다.","guide_questions":["지역 축제가 지역 사회에 주는 효과는 무엇인가?","축제 운영의 어려움은 무엇인가?","성공적인 축제를 위해 무엇이 필요한가?"],"outline":["서론: 주제 배경과 자신의 입장 (약 100~150자)","본론 1: 안내 질문 1에 대한 근거와 예 (약 150자)","본론 2: 안내 질문 2에 대한 근거와 예 (약 150자)","본론 3: 안내 질문 3에 대한 제안 (약 150자)","결론: 입장 정리 (약 100자)"]},{"id":"SIM-W51-09","set":9,"number":51,"type":"실용문 빈칸 완성","topic":"시설 공사 안내","prompt":"다음을 읽고 ㉠과 ㉡에 들어갈 말을 각각 한 문장으로 쓰십시오.","explanation":"실용문의 격식체 표현과 앞뒤 문맥에 맞는 종결 표현을 사용한다.","points":10,"input":{"mode":"manuscript","blanks":2,"cells_per_blank":60},"passage":"학생 식당 공사로 인해 다음 주부터 한 달 동안 식당을 이용할 수 없습니다. 공사 기간에는 본관 1층 임시 식당을 ( ㉠ ) 바랍니다. 이용에 불편을 드려 ( ㉡ ).","model_answer":{"㉠":"이용해 주시기","㉡":"죄송합니다"}},{"id":"SIM-W52-09","set":9,"number":52,"type":"설명문 빈칸 완성","topic":"음악과 감정","prompt":"다음을 읽고 ㉠과 ㉡에 들어갈 말을 각각 한 문장으로 쓰십시오.","explanation":"설명문의 논리적 흐름과 문어체 종결 표현(-다 체)을 사용한다.","points":10,"input":{"mode":"manuscript","blanks":2,"cells_per_blank":60},"passage":"음악은 사람의 감정에 큰 영향을 미친다. 슬플 때 위로가 되는 음악을 들으면 마음이 ( ㉠ ). 이처럼 음악을 잘 활용하면 스트레스를 줄이고 기분을 바꿀 수 ( ㉡ ).","model_answer":{"㉠":"편안해지기 때문이다","㉡":"있다"}},{"id":"SIM-W53-09","set":9,"number":53,"type":"자료 설명","topic":"인주시 공원 방문객 변화","prompt":"다음을 참고하여 '인주시 공원 방문객 변화'에 대한 글을 200~300자로 쓰십시오. 단, 글의 제목을 쓰지 마십시오.","explanation":"도입(조사 소개)-전개(전체 변화와 집단별 비교)-마무리(원인과 전망) 순서로 쓰고, 제목과 개인 의견을 넣지 않는다.","points":30,"input":{"mode":"manuscript","cells":300,"min_chars":200,"max_chars":300},"data":{"source_org":"인주시 공원관리소","period":[2015,2025],"total":{"name":"전체 방문객","from":150,"to":240,"unit":"만 명"},"groups":[{"name":"가족 방문객","from_percent":40,"to_percent":55},{"name":"운동 목적 방문객","from_percent":20,"to_percent":38}],"cause":"공원 시설이 좋아지고 건강에 대한 관심이 커진 것","outlook":"2035년에는 방문객이 300만 명에 이를"},"model_answer":"인주시 공원관리소에서 인주시 공원 방문객 변화을 조사하였다. 조사 결과 전체 방문객은 2015년 150만 명에서 2025년 240만 명으로 늘어 1.6배가 되었다. 가족 방문객 비율은 40%에서 55%로 늘었고, 운동 목적 방문객 비율도 20%에서 38%로 증가하였다. 이러한 변화의 원인은 공원 시설이 좋아지고 건강에 대한 관심이 커진 것이다. 이에 따라 2035년에는 방문객이 300만 명에 이를 전망이다."},{"id":"SIM-W54-09","set":9,"number":54,"type":"주제 의견 쓰기","topic":"디지털 격차","prompt":"다음을 주제로 하여 자신의 생각을 600~700자로 글을 쓰십시오. 단, 문제를 그대로 옮겨 쓰지 마시오.","explanation":"안내 질문 세 가지에 모두 답하고, 문단을 나누며, -다 체로 쓴다.","points":50,"input":{"mode":"manuscript","cells":700,"min_chars":600,"max_chars":700},"passage":"스마트폰과 인터넷 사용이 일상화되면서 이를 잘 다루지 못하는 사람들이 불편을 겪고 있다.","guide_questions":["디지털 격차가 생기는 이유는 무엇인가?","이로 인한 문제는 무엇인가?","격차를 줄이기 위해 어떤 노력이 필요한가?"],"outline":["서론: 주제 배경과 자신의 입장 (약 100~150자)","본론 1: 안내 질문 1에 대한 근거와 예 (약 150자)","본론 2: 안내 질문 2에 대한 근거와 예 (약 150자)","본론 3: 안내 질문 3에 대한 제안 (약 150자)","결론: 입장 정리 (약 100자)"]},{"id":"SIM-W51-10","set":10,"number":51,"type":"실용문 빈칸 완성","topic":"시험 일정 안내","prompt":"다음을 읽고 ㉠과 ㉡에 들어갈 말을 각각 한 문장으로 쓰십시오.","explanation":"실용문의 격식체 표현과 앞뒤 문맥에 맞는 종결 표현을 사용한다.","points":10,"input":{"mode":"manuscript","blanks":2,"cells_per_blank":60},"passage":"중간시험이 다음 주 월요일부터 시작됩니다. 시험 시간표는 학과 게시판에서 ( ㉠ ) 있습니다. 시험 당일에는 학생증을 반드시 ( ㉡ ) 바랍니다.","model_answer":{"㉠":"확인하실 수","㉡":"가지고 오시기"}},{"id":"SIM-W52-10","set":10,"number":52,"type":"설명문 빈칸 완성","topic":"식물 기르기","prompt":"다음을 읽고 ㉠과 ㉡에 들어갈 말을 각각 한 문장으로 쓰십시오.","explanation":"설명문의 논리적 흐름과 문어체 종결 표현(-다 체)을 사용한다.","points":10,"input":{"mode":"manuscript","blanks":2,"cells_per_blank":60},"passage":"집에서 식물을 기르면 공기가 깨끗해지고 마음도 편안해진다. 식물을 돌보는 과정에서 생명의 소중함을 ( ㉠ ) 때문이다. 그래서 많은 사람들이 작은 화분부터 기르기 ( ㉡ ).","model_answer":{"㉠":"배울 수 있기","㉡":"시작한다"}},{"id":"SIM-W53-10","set":10,"number":53,"type":"자료 설명","topic":"인주시 전기차 등록 변화","prompt":"다음을 참고하여 '인주시 전기차 등록 변화'에 대한 글을 200~300자로 쓰십시오. 단, 글의 제목을 쓰지 마십시오.","explanation":"도입(조사 소개)-전개(전체 변화와 집단별 비교)-마무리(원인과 전망) 순서로 쓰고, 제목과 개인 의견을 넣지 않는다.","points":30,"input":{"mode":"manuscript","cells":300,"min_chars":200,"max_chars":300},"data":{"source_org":"인주시 교통연구소","period":[2018,2026],"total":{"name":"전체 등록 대수","from":1,"to":9,"unit":"만 대"},"groups":[{"name":"개인 소유","from_percent":55,"to_percent":78},{"name":"충전소 수 비율","from_percent":10,"to_percent":45}],"cause":"정부 지원금이 늘고 충전 시설이 확충된 것","outlook":"2036년에는 등록 대수가 20만 대를 넘을"},"model_answer":"인주시 교통연구소에서 인주시 전기차 등록 변화을 조사하였다. 조사 결과 전체 등록 대수은 2018년 1만 대에서 2026년 9만 대으로 늘어 9.0배가 되었다. 개인 소유 비율은 55%에서 78%로 늘었고, 충전소 수 비율 비율도 10%에서 45%로 증가하였다. 이러한 변화의 원인은 정부 지원금이 늘고 충전 시설이 확충된 것이다. 이에 따라 2036년에는 등록 대수가 20만 대를 넘을 전망이다."},{"id":"SIM-W54-10","set":10,"number":54,"type":"주제 의견 쓰기","topic":"자원봉사의 가치","prompt":"다음을 주제로 하여 자신의 생각을 600~700자로 글을 쓰십시오. 단, 문제를 그대로 옮겨 쓰지 마시오.","explanation":"안내 질문 세 가지에 모두 답하고, 문단을 나누며, -다 체로 쓴다.","points":50,"input":{"mode":"manuscript","cells":700,"min_chars":600,"max_chars":700},"passage":"자원봉사는 대가를 바라지 않고 다른 사람을 돕는 활동이다.","guide_questions":["자원봉사가 개인에게 주는 의미는 무엇인가?","사회에 미치는 영향은 무엇인가?","참여를 늘리려면 어떻게 해야 하는가?"],"outline":["서론: 주제 배경과 자신의 입장 (약 100~150자)","본론 1: 안내 질문 1에 대한 근거와 예 (약 150자)","본론 2: 안내 질문 2에 대한 근거와 예 (약 150자)","본론 3: 안내 질문 3에 대한 제안 (약 150자)","결론: 입장 정리 (약 100자)"]},{"id":"SIM-W51-11","set":11,"number":51,"type":"실용문 빈칸 완성","topic":"동문 모임 연기 안내","prompt":"다음을 읽고 ㉠과 ㉡에 들어갈 말을 각각 한 문장으로 쓰십시오.","explanation":"실용문의 격식체 표현과 앞뒤 문맥에 맞는 종결 표현을 사용한다.","points":10,"input":{"mode":"manuscript","blanks":2,"cells_per_blank":60},"passage":"이번 주 토요일로 예정되었던 동문 모임이 비 소식으로 연기되었습니다. 새로운 날짜는 다음 주에 다시 ( ㉠ ). 갑작스러운 변경으로 불편을 드려 ( ㉡ ).","model_answer":{"㉠":"안내해 드리겠습니다","㉡":"죄송합니다"}},{"id":"SIM-W52-11","set":11,"number":52,"type":"설명문 빈칸 완성","topic":"시간 관리","prompt":"다음을 읽고 ㉠과 ㉡에 들어갈 말을 각각 한 문장으로 쓰십시오.","explanation":"설명문의 논리적 흐름과 문어체 종결 표현(-다 체)을 사용한다.","points":10,"input":{"mode":"manuscript","blanks":2,"cells_per_blank":60},"passage":"시간은 누구에게나 똑같이 주어지지만 사용하는 방법은 사람마다 다르다. 계획을 세우고 중요한 일부터 하면 같은 시간에 더 많은 일을 ( ㉠ ) 있다. 그러므로 하루를 시작하기 전에 할 일을 정리하는 습관이 ( ㉡ ).","model_answer":{"㉠":"할 수","㉡":"필요하다"}},{"id":"SIM-W53-11","set":11,"number":53,"type":"자료 설명","topic":"인주시 독서 모임 참여자 변화","prompt":"다음을 참고하여 '인주시 독서 모임 참여자 변화'에 대한 글을 200~300자로 쓰십시오. 단, 글의 제목을 쓰지 마십시오.","explanation":"도입(조사 소개)-전개(전체 변화와 집단별 비교)-마무리(원인과 전망) 순서로 쓰고, 제목과 개인 의견을 넣지 않는다.","points":30,"input":{"mode":"manuscript","cells":300,"min_chars":200,"max_chars":300},"data":{"source_org":"인주시 문화재단","period":[2016,2026],"total":{"name":"전체 참여자","from":3,"to":11,"unit":"만 명"},"groups":[{"name":"20~30대 참여자","from_percent":35,"to_percent":58},{"name":"온라인 모임 참여자","from_percent":10,"to_percent":46}],"cause":"온라인 모임이 활성화되고 독서에 대한 관심이 커진 것","outlook":"2036년에는 참여자가 16만 명에 이를"},"model_answer":"인주시 문화재단에서 인주시 독서 모임 참여자 변화을 조사하였다. 조사 결과 전체 참여자은 2016년 3만 명에서 2026년 11만 명으로 늘어 3.7배가 되었다. 20~30대 참여자 비율은 35%에서 58%로 늘었고, 온라인 모임 참여자 비율도 10%에서 46%로 증가하였다. 이러한 변화의 원인은 온라인 모임이 활성화되고 독서에 대한 관심이 커진 것이다. 이에 따라 2036년에는 참여자가 16만 명에 이를 전망이다."},{"id":"SIM-W54-11","set":11,"number":54,"type":"주제 의견 쓰기","topic":"소비 습관의 변화","prompt":"다음을 주제로 하여 자신의 생각을 600~700자로 글을 쓰십시오. 단, 문제를 그대로 옮겨 쓰지 마시오.","explanation":"안내 질문 세 가지에 모두 답하고, 문단을 나누며, -다 체로 쓴다.","points":50,"input":{"mode":"manuscript","cells":700,"min_chars":600,"max_chars":700},"passage":"온라인 쇼핑이 늘어나면서 사람들의 소비 방식이 크게 달라지고 있다.","guide_questions":["소비 방식 변화의 장점은 무엇인가?","문제점은 무엇인가?","바람직한 소비 습관은 무엇인가?"],"outline":["서론: 주제 배경과 자신의 입장 (약 100~150자)","본론 1: 안내 질문 1에 대한 근거와 예 (약 150자)","본론 2: 안내 질문 2에 대한 근거와 예 (약 150자)","본론 3: 안내 질문 3에 대한 제안 (약 150자)","결론: 입장 정리 (약 100자)"]},{"id":"SIM-W51-12","set":12,"number":51,"type":"실용문 빈칸 완성","topic":"설문 조사 참여 요청","prompt":"다음을 읽고 ㉠과 ㉡에 들어갈 말을 각각 한 문장으로 쓰십시오.","explanation":"실용문의 격식체 표현과 앞뒤 문맥에 맞는 종결 표현을 사용한다.","points":10,"input":{"mode":"manuscript","blanks":2,"cells_per_blank":60},"passage":"학교 생활 만족도 조사를 실시하고 있습니다. 여러분의 의견은 더 좋은 학교를 만드는 데 큰 ( ㉠ ). 설문은 학교 홈페이지에서 5분 정도면 ( ㉡ ) 있습니다.","model_answer":{"㉠":"도움이 됩니다","㉡":"참여하실 수"}},{"id":"SIM-W52-12","set":12,"number":52,"type":"설명문 빈칸 완성","topic":"웃음의 효과","prompt":"다음을 읽고 ㉠과 ㉡에 들어갈 말을 각각 한 문장으로 쓰십시오.","explanation":"설명문의 논리적 흐름과 문어체 종결 표현(-다 체)을 사용한다.","points":10,"input":{"mode":"manuscript","blanks":2,"cells_per_blank":60},"passage":"자주 웃으면 몸의 긴장이 풀리고 기분이 좋아진다. 웃을 때 몸에서 건강에 좋은 물질이 ( ㉠ ) 때문이다. 따라서 힘든 일이 있을 때일수록 웃을 수 있는 여유를 ( ㉡ ) 중요하다.","model_answer":{"㉠":"나오기","㉡":"갖는 것이"}},{"id":"SIM-W53-12","set":12,"number":53,"type":"자료 설명","topic":"인주시 도시 텃밭 참여자 변화","prompt":"다음을 참고하여 '인주시 도시 텃밭 참여자 변화'에 대한 글을 200~300자로 쓰십시오. 단, 글의 제목을 쓰지 마십시오.","explanation":"도입(조사 소개)-전개(전체 변화와 집단별 비교)-마무리(원인과 전망) 순서로 쓰고, 제목과 개인 의견을 넣지 않는다.","points":30,"input":{"mode":"manuscript","cells":300,"min_chars":200,"max_chars":300},"data":{"source_org":"인주시 농업기술센터","period":[2014,2024],"total":{"name":"전체 참여자","from":1,"to":4,"unit":"만 명"},"groups":[{"name":"가족 단위 참여자","from_percent":30,"to_percent":52},{"name":"노인 참여자","from_percent":20,"to_percent":38}],"cause":"건강한 먹거리에 대한 관심이 커지고 빈 땅을 활용한 텃밭이 늘어난 것","outlook":"2034년에는 참여자가 6만 명에 이를"},"model_answer":"인주시 농업기술센터에서 인주시 도시 텃밭 참여자 변화을 조사하였다. 조사 결과 전체 참여자은 2014년 1만 명에서 2024년 4만 명으로 늘어 4.0배가 되었다. 가족 단위 참여자 비율은 30%에서 52%로 늘었고, 노인 참여자 비율도 20%에서 38%로 증가하였다. 이러한 변화의 원인은 건강한 먹거리에 대한 관심이 커지고 빈 땅을 활용한 텃밭이 늘어난 것이다. 이에 따라 2034년에는 참여자가 6만 명에 이를 전망이다."},{"id":"SIM-W54-12","set":12,"number":54,"type":"주제 의견 쓰기","topic":"일과 휴식의 균형","prompt":"다음을 주제로 하여 자신의 생각을 600~700자로 글을 쓰십시오. 단, 문제를 그대로 옮겨 쓰지 마시오.","explanation":"안내 질문 세 가지에 모두 답하고, 문단을 나누며, -다 체로 쓴다.","points":50,"input":{"mode":"manuscript","cells":700,"min_chars":600,"max_chars":700},"passage":"바쁜 현대인들에게 일과 휴식의 균형을 맞추는 일이 중요한 과제가 되고 있다.","guide_questions":["휴식이 중요한 이유는 무엇인가?","균형을 맞추기 어려운 이유는 무엇인가?","균형을 위해 어떤 노력이 필요한가?"],"outline":["서론: 주제 배경과 자신의 입장 (약 100~150자)","본론 1: 안내 질문 1에 대한 근거와 예 (약 150자)","본론 2: 안내 질문 2에 대한 근거와 예 (약 150자)","본론 3: 안내 질문 3에 대한 제안 (약 150자)","결론: 입장 정리 (약 100자)"]}];
+WRITING.forEach(function(w){
+  var q={id:w.id,area:"쓰기",set:w.set,qno:w.number,type:w.type,topic:w.topic,
+    levelLabel:"쓰기 "+w.number+"번",band:"기본",
+    char:"piki-green",who:"초록이",title:w.prompt,prompt:w.prompt,
+    passage:w.passage||"",data:w.data||null,guide:w.guide_questions||null,
+    outline:w.outline||null,model:w.model_answer||null,input:w.input,
+    points:w.points,options:[],answer:-1,kind:"write",
+    explain:w.explanation,wrongExplain:"",vocab:[],
+    lesson:((w.set-1)%30)+1,qIdx:QUESTIONS.length};
+  q.en=q.explain;
+  q._coreKeys={};q._coreKeys["w:"+q.id]=true;
+  QUESTIONS.push(q);
+});
 var Q_BY_ID={};
 QUESTIONS.forEach(function(q){Q_BY_ID[q.id]=q;});
 function freshQuestion(ref){
@@ -2380,6 +2477,7 @@ function qPassageHtml(q){
 }
 var LESSON_Q=10;
 function qKey(q){return q.area+":"+q.qno;}
+function quizTotal(quiz){return quiz&&quiz.seq?quiz.seq.length:LESSON_Q;}
 
 var PRAISE=["정답이야! 씨앗별이 반짝였어!","완벽해! 이 기세로 가자!","맞았어! 역시 대단해!","좋아! 목표 급수에 한 걸음 더!","훌륭해! 별빛이 모이고 있어!"];
 var ENCOURAGE=["괜찮아, 해설을 보고 다음엔 맞히자!","아쉬워! 복습 차시에 다시 나올 거야.","틀려도 괜찮아. 이유를 알면 실력이 돼!"];
@@ -2502,7 +2600,7 @@ fr:{levelSet:"Niveau cible",today10:"Les 10 questions du jour",todayGoal:"Object
 };
 /* lesson / journey / quiz-chrome strings. Question content itself stays Korean. */
 var I18N_EXTRA={
-ko:{lesson:"{n}차시",done:"완료",nowLabel:"현재",nextLabel:"다음",halfMock:"하프모의",finalCheck:"최종 점검",journeyCount:"{n} / 93차시",journeyDone:"93차시 완료!",completedLessons:"완료 {n}차시",totalLessons:"총 93차시",swipeHint:"옆으로 밀어 보세요",viewingNow:"현재 <b>{label}</b>",viewing:"<b>{label}</b> 보는 중",levelRange:"{n}급 목표 구간",areaListen:"듣기",areaRead:"읽기",areaWrite:"쓰기",bandFoundation:"기초",bandCore:"기본",bandChallenge:"도전",bandMock:"실전",listenScript:"듣기 대본",listenSay:"{who}가 들려줘요",listenHint:"재생 버튼을 눌러 대화를 들어 보세요. 여러 번 들을 수 있어요.",orderHint:"아래 문장을 순서대로 눌러 보세요. 잘못 올리면 위 타일을 눌러 다시 빼세요",orderRemove:"아래로 빼기",quitToast:"학습을 잠시 멈췄어요. 언제든 다시 시작해요!",resultSub:"{n}차시 10문항을 마쳤어요. 씨앗별 보석 <b>+5</b>를 받았어요.",resultAllDone:"93차시를 모두 완주했어요!",resultNext:"다음 스테이지는 <b>{n}차시</b>예요. 홈 학습 여정에서 바로 이어가요.",toastHalf:"시작 하프모의 완료! 기준이 설정됐어요.",toastStageNow:"{n}차시는 홈 위쪽 오늘의 10문항에서 시작해요.",toastStageDone:"{n}차시 완료! 다음은 {m}차시예요.",toastStageLock:"{n}차시는 {m}차시를 마치면 차례로 열려요.",questHead:"오늘의 보물 퀘스트 {a} / {b} 완료",questHeadDone:"보물상자를 다 열었어요! 대단해요!",questHeadHint:"퀘스트를 깰 때마다 보석 +5가 상자에 쌓여요.",questDoneStamp:"완료!",questToast:"퀘스트 완료! 씨앗별 보석 +5",questQ10:"오늘의 10문항 풀기",questCombo:"3연속 정답 콤보 만들기",questListen:"듣기 문제 2개 맞히기",sheetLevel:"목표 급수 설정",sheetFriends:"씨앗별 친구 소개",sheetQuests:"오늘의 퀘스트",sheetTypes:"듣기·읽기 문항 유형",sheetLangs:"다국어 해설",sheetQuality:"문항 품질",sheetEffects:"대학·어학원 도입 효과"},
+ko:{lesson:"{n}차시",done:"완료",nowLabel:"현재",nextLabel:"다음",halfMock:"1/3 진단 모의고사",finalCheck:"최종 점검",journeyCount:"{n} / 93차시",journeyDone:"93차시 완료!",completedLessons:"완료 {n}차시",totalLessons:"총 93차시",swipeHint:"옆으로 밀어 보세요",viewingNow:"현재 <b>{label}</b>",viewing:"<b>{label}</b> 보는 중",levelRange:"{n}급 목표 구간",areaListen:"듣기",areaRead:"읽기",areaWrite:"쓰기",bandFoundation:"기초",bandCore:"기본",bandChallenge:"도전",bandMock:"실전",listenScript:"듣기 대본",listenSay:"{who}가 들려줘요",listenHint:"재생 버튼을 눌러 대화를 들어 보세요. 여러 번 들을 수 있어요.",orderHint:"아래 문장을 순서대로 눌러 보세요. 잘못 올리면 위 타일을 눌러 다시 빼세요",orderRemove:"아래로 빼기",quitToast:"학습을 잠시 멈췄어요. 언제든 다시 시작해요!",resultSub:"{n}차시 10문항을 마쳤어요. 씨앗별 보석 <b>+5</b>를 받았어요.",resultAllDone:"93차시를 모두 완주했어요!",resultNext:"다음 스테이지는 <b>{n}차시</b>예요. 홈 학습 여정에서 바로 이어가요.",toastHalf:"1/3 진단 모의고사 완료! 기준이 설정됐어요.",toastStageNow:"{n}차시는 홈 위쪽 오늘의 10문항에서 시작해요.",toastStageDone:"{n}차시 완료! 다음은 {m}차시예요.",toastStageLock:"{n}차시는 {m}차시를 마치면 차례로 열려요.",questHead:"오늘의 보물 퀘스트 {a} / {b} 완료",questHeadDone:"보물상자를 다 열었어요! 대단해요!",questHeadHint:"퀘스트를 깰 때마다 보석 +5가 상자에 쌓여요.",questDoneStamp:"완료!",questToast:"퀘스트 완료! 씨앗별 보석 +5",questQ10:"오늘의 10문항 풀기",questCombo:"3연속 정답 콤보 만들기",questListen:"듣기 문제 2개 맞히기",sheetLevel:"목표 급수 설정",sheetFriends:"씨앗별 친구 소개",sheetQuests:"오늘의 퀘스트",sheetTypes:"듣기·읽기 문항 유형",sheetLangs:"다국어 해설",sheetQuality:"문항 품질",sheetEffects:"대학·어학원 도입 효과"},
 en:{lesson:"Lesson {n}",done:"Done",nowLabel:"Now",nextLabel:"Next",halfMock:"Half mock",finalCheck:"Final check",journeyCount:"{n} / 93 lessons",journeyDone:"All 93 lessons done!",completedLessons:"{n} done",totalLessons:"93 total",swipeHint:"Swipe",viewingNow:"Now: <b>{label}</b>",viewing:"Viewing <b>{label}</b>",levelRange:"Level {n} target range",areaListen:"Listening",areaRead:"Reading",areaWrite:"Writing",bandFoundation:"Foundation",bandCore:"Core",bandChallenge:"Challenge",bandMock:"Mock exam",listenScript:"Listening script",listenSay:"{who} will read it for you",listenHint:"Tap play to hear the conversation. You can listen many times.",orderHint:"Tap the sentences in order. Tap a placed tile to take it back",orderRemove:"Take back",quitToast:"Paused. Come back anytime!",resultSub:"You finished Lesson {n}'s 10 questions and earned <b>+5</b> seed-star gems.",resultAllDone:"You completed all 93 lessons!",resultNext:"Next stage is <b>Lesson {n}</b>. Continue from the journey on Home.",toastHalf:"Starting half-mock done! Your baseline is set.",toastStageNow:"Lesson {n} starts from Today's 10 at the top of Home.",toastStageDone:"Lesson {n} done! Next is Lesson {m}.",toastStageLock:"Lesson {n} opens after you finish Lesson {m}.",questHead:"Today's treasure quests {a} / {b} done",questHeadDone:"You opened every treasure chest. Amazing!",questHeadHint:"Each quest you clear adds +5 gems to the chest.",questDoneStamp:"Done!",questToast:"Quest complete! +5 seed-star gems",questQ10:"Solve today's 10 questions",questCombo:"Make a 3-answer combo",questListen:"Get 2 listening questions right",sheetLevel:"Set target level",sheetFriends:"Meet the seed-star friends",sheetQuests:"Today's quests",sheetTypes:"Listening & reading types",sheetLangs:"Multilingual explanations",sheetQuality:"Question quality",sheetEffects:"For universities & language schools"},
 zh:{lesson:"第{n}课",done:"完成",nowLabel:"当前",nextLabel:"下一课",halfMock:"半模考",finalCheck:"最终检查",journeyCount:"{n} / 93课",journeyDone:"93课全部完成！",completedLessons:"已完成{n}课",totalLessons:"共93课",swipeHint:"左右滑动查看",viewingNow:"当前 <b>{label}</b>",viewing:"正在看 <b>{label}</b>",levelRange:"{n}级目标区间",areaListen:"听力",areaRead:"阅读",areaWrite:"写作",bandFoundation:"基础",bandCore:"核心",bandChallenge:"挑战",bandMock:"模考",listenScript:"听力原文",listenSay:"{who}读给你听",listenHint:"点播放听对话，可以听很多次。",orderHint:"按顺序点句子。点错了，点上面的卡片可以拿回来",orderRemove:"拿回来",quitToast:"已暂停，随时回来！",resultSub:"完成了第{n}课10题，获得种子星宝石 <b>+5</b>。",resultAllDone:"93课全部完成！",resultNext:"下一关是<b>第{n}课</b>，在首页学习旅程继续。",toastHalf:"起始半模考完成！基准已设定。",toastStageNow:"第{n}课从首页上方的今日10题开始。",toastStageDone:"第{n}课完成！下一课是第{m}课。",toastStageLock:"完成第{m}课后开启第{n}课。",questHead:"今日宝藏任务 {a} / {b} 完成",questHeadDone:"宝箱全部打开了！太棒了！",questHeadHint:"每完成一个任务，宝箱里多5颗宝石。",questDoneStamp:"完成！",questToast:"任务完成！种子星宝石 +5",questQ10:"做今日10题",questCombo:"连续答对3题",questListen:"答对2道听力题",sheetLevel:"设置目标等级",sheetFriends:"种子星朋友介绍",sheetQuests:"今日任务",sheetTypes:"听力·阅读题型",sheetLangs:"多语言解析",sheetQuality:"题目质量",sheetEffects:"大学·语言学校引入效果"},
 ja:{lesson:"{n}課",done:"完了",nowLabel:"現在",nextLabel:"次",halfMock:"ハーフ模試",finalCheck:"最終チェック",journeyCount:"{n} / 93課",journeyDone:"93課すべて完了！",completedLessons:"完了 {n}課",totalLessons:"全93課",swipeHint:"横にスワイプ",viewingNow:"現在 <b>{label}</b>",viewing:"<b>{label}</b> を表示中",levelRange:"{n}級 目標範囲",areaListen:"聞き取り",areaRead:"読解",areaWrite:"書き取り",bandFoundation:"基礎",bandCore:"基本",bandChallenge:"挑戦",bandMock:"模試",listenScript:"聞き取り原稿",listenSay:"{who}が聞かせてくれるよ",listenHint:"再生ボタンを押して会話を聞こう。何度でも聞けます。",orderHint:"文を順番に押してね。間違えたら上のタイルを押して戻せるよ",orderRemove:"戻す",quitToast:"一時停止しました。いつでも再開できます！",resultSub:"{n}課の10問を終え、種星の宝石 <b>+5</b> を受け取りました。",resultAllDone:"93課すべて完走しました！",resultNext:"次のステージは<b>{n}課</b>です。ホームの学習の旅から続けよう。",toastHalf:"開始ハーフ模試完了！基準が設定されました。",toastStageNow:"{n}課はホーム上部の今日の10問から始まります。",toastStageDone:"{n}課完了！次は{m}課です。",toastStageLock:"{n}課は{m}課を終えると順に開きます。",questHead:"今日の宝クエスト {a} / {b} 完了",questHeadDone:"宝箱を全部開けました！すごい！",questHeadHint:"クエストをクリアするたび宝石+5が貯まります。",questDoneStamp:"完了！",questToast:"クエスト完了！種星の宝石 +5",questQ10:"今日の10問を解く",questCombo:"3連続正解コンボを作る",questListen:"聞き取りを2問当てる",sheetLevel:"目標級の設定",sheetFriends:"種星の友だち紹介",sheetQuests:"今日のクエスト",sheetTypes:"聞き取り・読解タイプ",sheetLangs:"多言語解説",sheetQuality:"問題の品質",sheetEffects:"大学・語学学校への導入効果"},
@@ -2513,6 +2611,12 @@ fr:{lesson:"Leçon {n}",done:"Terminé",nowLabel:"Actuel",nextLabel:"Suivant",ha
 };
 Object.keys(I18N_EXTRA).forEach(function(lang){
   Object.keys(I18N_EXTRA[lang]).forEach(function(k){I18N[lang][k]=I18N_EXTRA[lang][k];});
+});
+/* 하루 구성은 듣기 4 · 읽기 4 · 쓰기 2 */
+Object.keys(I18N).forEach(function(lang){
+  I18N[lang].pillListen=I18N[lang].pillListen.replace(/5$/,"4");
+  I18N[lang].pillRead=I18N[lang].pillRead.replace(/5$/,"4");
+  I18N[lang].pillWrite=(I18N[lang].areaWrite||"쓰기")+" 2";
 });
 /* question-type labels (the questions themselves stay in Korean) */
 var TYPE_I18N={
@@ -2535,6 +2639,17 @@ fr:{"중심 내용 파악":"Idée principale","다음 행동 파악":"Action sui
 };
 Object.keys(TYPE_I18N_EXTRA).forEach(function(lang){
   Object.keys(TYPE_I18N_EXTRA[lang]).forEach(function(k){TYPE_I18N[lang][k]=TYPE_I18N_EXTRA[lang][k];});
+});
+var WRITE_TYPE_I18N={
+en:{"실용문 빈칸 완성":"Practical blank","설명문 빈칸 완성":"Expository blank","자료 설명":"Describe the data","주제 의견 쓰기":"Opinion essay"},
+zh:{"실용문 빈칸 완성":"实用文填空","설명문 빈칸 완성":"说明文填空","자료 설명":"资料说明","주제 의견 쓰기":"主题意见写作"},
+ja:{"실용문 빈칸 완성":"実用文の空欄","설명문 빈칸 완성":"説明文の空欄","자료 설명":"資料の説明","주제 의견 쓰기":"主題意見作文"},
+vi:{"실용문 빈칸 완성":"Điền văn thực dụng","설명문 빈칸 완성":"Điền văn giải thích","자료 설명":"Mô tả số liệu","주제 의견 쓰기":"Viết ý kiến theo chủ đề"},
+th:{"실용문 빈칸 완성":"เติมบทใช้งานจริง","설명문 빈칸 완성":"เติมบทอธิบาย","자료 설명":"อธิบายข้อมูล","주제 의견 쓰기":"เขียนความเห็นตามหัวข้อ"},
+mn:{"실용문 빈칸 완성":"Практик эхийн хоосон зай","설명문 빈칸 완성":"Тайлбар эхийн хоосон зай","자료 설명":"Мэдээлэл тайлбарлах","주제 의견 쓰기":"Сэдвээр санал бичих"},
+fr:{"실용문 빈칸 완성":"Blanc pratique","설명문 빈칸 완성":"Blanc explicatif","자료 설명":"Décrire les données","주제 의견 쓰기":"Essai d'opinion"}};
+Object.keys(WRITE_TYPE_I18N).forEach(function(lang){
+  Object.keys(WRITE_TYPE_I18N[lang]).forEach(function(k){TYPE_I18N[lang][k]=WRITE_TYPE_I18N[lang][k];});
 });
 /* 첨부 300문항의 유형 이름 (영어만 따로, 나머지는 한국어 유형명 그대로) */
 Object.assign(TYPE_I18N.en,{"내용과 일치하는 그림 고르기":"Matching picture",
@@ -2656,7 +2771,7 @@ function t(key,vars){
   if(vars)Object.keys(vars).forEach(function(k){str=str.split("{"+k+"}").join(vars[k])});
   return str;
 }
-function areaLabel(area){return t(area==="듣기"?"areaListen":"areaRead");}
+function areaLabel(area){return t(area==="듣기"?"areaListen":area==="쓰기"?"areaWrite":"areaRead");}
 function typeLabel(type){return (TYPE_I18N[S.lang]&&TYPE_I18N[S.lang][type])||type;}
 function masteryLabel(){
   return {ko:"숙련도",en:"Mastery",zh:"熟练度",ja:"習熟度",vi:"Độ thành thạo",
@@ -2688,7 +2803,7 @@ function applyLang(lang,announce){
   renderLevel();renderPath();renderStats();renderReport();
   var seg=$("#type-seg .sel");if(seg)renderTypes(seg.dataset.area);
   if(S.quiz){
-    $("#btn-check").textContent=S.quiz.checked?(S.quiz.i===LESSON_Q-1?t("seeResult"):t("cont")):t("check");
+    $("#btn-check").textContent=S.quiz.checked?(nextUnanswered(S.quiz,S.quiz.i)<0?t("seeResult"):t("cont")):t("check");
     $("#q-meta").innerHTML=qMetaHtml(QUESTIONS[S.quiz.seq[S.quiz.i]]);
     $("#q-type").innerHTML=qTypeHtml(QUESTIONS[S.quiz.seq[S.quiz.i]]);
     renderQuizNav();
@@ -2703,7 +2818,8 @@ function applyLang(lang,announce){
 var S={lang:"ko",level:3,profileName:"",profileChar:"piki-yellow",gems:20,streak:1,xp:0,answeredToday:0,lesson:1,totalLessons:93,
        quiz:null,lastResult:null,questsDone:{},listenCorrect:0,bestCombo:0,ability:null,weakArea:null,
        lessonStars:{},lessonReports:{},lastStudyDate:null,questDate:null,
-       rl:{byKey:{},total:0,pending:[],seenQ:{}},dayPlan:null};
+       rl:{byKey:{},total:0,pending:[],seenQ:{}},dayPlan:null,
+       stash:{lesson:null,mock:null},mockCount:0,mockReport:null};
 
 /* ---------- 학습 이력 저장 ----------
    예전에는 상태가 메모리에만 있어 새로고침하거나 다시 들어오면
@@ -2719,6 +2835,8 @@ function todayKey(offsetDays){
 function serResult(r){
   var fq=r?freshQuestion(r.q||r):null;
   return fq?{id:fq.id,qIdx:fq.qIdx,ok:!!r.ok,picked:(r.picked==null?null:r.picked),
+    writeText:Array.isArray(r.writeText)?r.writeText.slice():null,
+    writeDetail:r.writeDetail||null,
     mastery:(typeof r.mastery==="number"?r.mastery:null),
     orderPicked:Array.isArray(r.orderPicked)?r.orderPicked.slice():null,
     optOrder:Array.isArray(r.optOrder)?r.optOrder.slice():null,
@@ -2730,6 +2848,8 @@ function deResult(r){
   var fq=freshQuestion(r);
   if(!fq)return null;
   return {q:fq,ok:!!r.ok,picked:(r.picked==null?null:r.picked),
+    writeText:Array.isArray(r.writeText)?r.writeText.slice():null,
+    writeDetail:r.writeDetail||null,
     mastery:(typeof r.mastery==="number"?r.mastery:null),
     orderPicked:Array.isArray(r.orderPicked)?r.orderPicked.slice():null,
     optOrder:Array.isArray(r.optOrder)?r.optOrder.slice():null,
@@ -2742,21 +2862,22 @@ function deResults(list){
 }
 function serReport(rep){
   if(!rep)return null;
-  return {lesson:rep.lesson,correct:rep.correct,acc:rep.acc,xp:rep.xp,best:rep.best,
+  return {kind:rep.kind||"lesson",lesson:rep.lesson,correct:rep.correct,acc:rep.acc,xp:rep.xp,best:rep.best,
     stars:rep.stars,level:rep.level,ability:rep.ability,
     results:(rep.results||[]).map(serResult)};
 }
 function deReport(rep){
   if(!rep||typeof rep.lesson!=="number")return null;
-  return {lesson:rep.lesson,correct:rep.correct||0,acc:rep.acc||0,xp:rep.xp||0,
+  return {kind:rep.kind||"lesson",lesson:rep.lesson,correct:rep.correct||0,acc:rep.acc||0,xp:rep.xp||0,
     best:rep.best||0,stars:rep.stars||0,level:rep.level||3,
     ability:(typeof rep.ability==="number"?rep.ability:null),
     results:deResults(rep.results)};
 }
 /* 저장된 seq가 번호·id 문자열·옛 문제 객체 중 무엇이든 현재
    문항은행의 번호로 바꿔 준다. 하나라도 못 찾으면 null */
-function normalizeSeq(seq){
-  if(!Array.isArray(seq)||seq.length!==LESSON_Q)return null;
+function normalizeSeq(seq,expected){
+  if(!Array.isArray(seq)||!seq.length)return null;
+  if(expected&&seq.length!==expected)return null;
   var seen={},out=[];
   for(var i=0;i<seq.length;i++){
     var fq=freshQuestion(seq[i]);
@@ -2789,7 +2910,8 @@ function normalizePending(list){
 }
 function serQuiz(quiz){
   if(!quiz)return null;
-  return {i:quiz.i,correct:quiz.correct,combo:quiz.combo,best:quiz.best,xp:quiz.xp,
+  return {mode:quiz.mode||"lesson",finished:!!quiz.finished,
+    i:quiz.i,correct:quiz.correct,combo:quiz.combo,best:quiz.best,xp:quiz.xp,
     results:(quiz.results||[]).map(serResult),selected:quiz.selected,
     orderPicked:(quiz.orderPicked||[]).slice(),checked:!!quiz.checked,
     lesson:quiz.lesson,ability:quiz.ability,seq:(quiz.seq||[]).slice(),
@@ -2809,7 +2931,8 @@ function deQuiz(quiz){
     ?quiz.solveMs
     :results.reduce(function(a,r){
        return a+((r&&typeof r.elapsedSec==="number")?r.elapsedSec*1000:0);},0);
-  return {i:Math.max(0,Math.min(LESSON_Q-1,quiz.i||0)),
+  return {mode:quiz.mode==="mock"?"mock":"lesson",finished:!!quiz.finished,
+    i:Math.max(0,Math.min(seq.length-1,quiz.i||0)),
     correct:quiz.correct||0,combo:quiz.combo||0,best:quiz.best||0,xp:quiz.xp||0,
     results:results,solveMs:solveMs,solveRunStart:null,
     selected:(quiz.selected==null?null:quiz.selected),
@@ -2839,7 +2962,9 @@ function saveHistory(){
       lessonStars:S.lessonStars,lessonReports:reports,
       lastResult:serReport(S.lastResult),
       lastStudyDate:S.lastStudyDate,questDate:S.questDate,
-      rl:S.rl,dayPlan:S.dayPlan,quiz:serQuiz(S.quiz)
+      rl:S.rl,dayPlan:S.dayPlan,quiz:serQuiz(S.quiz),
+      stashLesson:serQuiz(S.stash.lesson),stashMock:serQuiz(S.stash.mock),
+      mockCount:S.mockCount,mockReport:serReport(S.mockReport)
     }));
   }catch(e){/* 저장 공간이 막혀 있어도 학습 자체는 계속된다 */}
 }
@@ -2896,12 +3021,16 @@ function loadHistory(){
       });
     }
   }
-  var planSeq=(bankOk&&d.dayPlan)?normalizeSeq(d.dayPlan.seq):null;
+  var planSeq=(bankOk&&d.dayPlan)?normalizeSeq(d.dayPlan.seq,LESSON_Q):null;
   if(planSeq&&typeof d.dayPlan.lesson==="number")
     S.dayPlan={lesson:d.dayPlan.lesson,seq:planSeq,
       slotReason:d.dayPlan.slotReason||{},
       variants:sanitizeImgVariants(planSeq,d.dayPlan.variants||{})};
   S.quiz=bankOk?deQuiz(d.quiz):null;
+  S.stash.lesson=bankOk?deQuiz(d.stashLesson):null;
+  S.stash.mock=bankOk?deQuiz(d.stashMock):null;
+  if(typeof d.mockCount==="number")S.mockCount=d.mockCount;
+  S.mockReport=bankOk?deReport(d.mockReport):null;
   /* 푼 문제 기록이 리포트·풀다 만 퀴즈에만 남아 있는 옛 저장본도
      반복 검사가 볼 수 있게 합쳐 둔다 */
   Object.keys(S.lessonReports).forEach(function(k){
@@ -2911,19 +3040,27 @@ function loadHistory(){
   if(S.quiz)(S.quiz.results||[]).forEach(function(r){
     if(r&&r.q&&!(S.rl.seenQ[r.q.qIdx]>0))S.rl.seenQ[r.q.qIdx]=1;});
   /* 옛 저장본에 도전 문제가 들어 있어도 조건을 못 채우면 빼 둔다 */
-  if(S.quiz)sanitizeChallengeSlots(S.quiz.seq,S.quiz.slotReason,
+  if(S.quiz&&S.quiz.mode!=="mock")sanitizeChallengeSlots(S.quiz.seq,S.quiz.slotReason,
     S.quiz.results,S.quiz.variants,S.quiz.states);
   if(S.dayPlan)sanitizeChallengeSlots(S.dayPlan.seq,S.dayPlan.slotReason,
     S.quiz&&S.quiz.lesson===S.dayPlan.lesson?S.quiz.results:null,
     S.dayPlan.variants,null);
   /* 옛 저장본 세트에 같은 문제가 반복돼 있으면 안 푼 칸만 바꾼다 */
-  if(S.quiz&&S.quiz.lesson===Math.min(S.lesson,93))
+  if(S.quiz&&S.quiz.mode!=="mock"&&S.quiz.lesson===Math.min(S.lesson,93))
     repairSeqDuplicates(S.quiz.seq,S.quiz.slotReason,
       S.quiz.variants,S.quiz.states,S.quiz.results);
   if(S.dayPlan&&S.dayPlan.lesson===Math.min(S.lesson,93))
     repairSeqDuplicates(S.dayPlan.seq,S.dayPlan.slotReason,
       S.dayPlan.variants,null,
       S.quiz&&S.quiz.lesson===S.dayPlan.lesson?S.quiz.results:null);
+  /* 쓰기가 들어가기 전 세트(듣기 5·읽기 5)는 아직 안 풀었으면 버리고
+     듣기 4·읽기 4·쓰기 2로 다시 뽑는다. 풀다 만 세트는 그대로 잇는다 */
+  function seqHasWrite(seq){return !!seq&&seq.some(function(x){
+    return QUESTIONS[x]&&QUESTIONS[x].area==="쓰기";});}
+  var quizAnswered=S.quiz?S.quiz.results.filter(Boolean).length:0;
+  if(S.quiz&&!quizAnswered&&!seqHasWrite(S.quiz.seq))S.quiz=null;
+  if(S.dayPlan&&!seqHasWrite(S.dayPlan.seq)&&
+     !(S.quiz&&S.quiz.lesson===S.dayPlan.lesson&&quizAnswered))S.dayPlan=null;
   /* 날짜가 바뀌면 오늘 퀘스트만 새로 세고, 학습 이력은 그대로 둔다.
      연속 학습은 어제까지 이어졌으면 유지, 이틀 이상 비면 끊긴 것으로 본다. */
   if(S.questDate!==todayKey()){
@@ -2960,13 +3097,23 @@ function renderStats(){
   /* 오늘의 목표 숫자는 지금 차시에서 실제로 푼 문제 수다:
      중간에 나오면 2문제를 풀었을 때 2 / 10 문항으로 보이고,
      차시를 마쳐 다음 차시가 되면 다시 0 / 10 문항부터 센다 */
-  var done=(S.quiz&&S.quiz.lesson===Math.min(S.lesson,93))
-    ?Math.min(S.quiz.results.filter(Boolean).length,10):0;
+  var lq=lessonQuizRef();
+  var done=(lq&&lq.lesson===Math.min(S.lesson,93))
+    ?Math.min(lq.results.filter(Boolean).length,10):0;
   $("#goal-text").textContent=done+" / 10 "+t("questions");
   $("#goal-fill").style.width=(done*10)+"%";
   $("#goal-sub").textContent=done>=10?t("goalDone"):t("todayGoal");
   var sb=$("#btn-start-today");
   if(sb)sb.textContent=quizInProgress()?(RESUME_LABEL[S.lang]||RESUME_LABEL.ko):t("start");
+  var mb=$("#btn-start-mock");
+  if(mb)mb.textContent=mockInProgress()
+    ?(MOCK_LABEL.resume[S.lang]||MOCK_LABEL.resume.ko)
+    :(MOCK_LABEL.start[S.lang]||MOCK_LABEL.start.ko);
+  var mp=$("#mock-half-pill");
+  if(mp)mp.textContent=mockInProgress()
+    ?(MOCK_LABEL.resumeShort[S.lang]||MOCK_LABEL.resumeShort.ko)
+    :(S.mockReport?(MOCK_LABEL.again[S.lang]||MOCK_LABEL.again.ko)
+                  :(MOCK_LABEL.diag[S.lang]||MOCK_LABEL.diag.ko));
   renderTodayLesson();
   renderQuests();
   saveHistory();
@@ -3018,7 +3165,7 @@ function renderTodayLesson(){
   var planSeq=hasPlan?S.dayPlan.seq:initialSeq(initialAbility(n));
   var reasons=hasPlan?(S.dayPlan.slotReason||{}):((initialSeq._last||{})._slotReason||{});
   /* 영역별 개수는 고정값이 아니라 실제 출제 계획에서 센다 (반복 출제 포함) */
-  var areaCount={"듣기":0,"읽기":0},typeCount={},typeOrder=[];
+  var areaCount={"듣기":0,"읽기":0,"쓰기":0},typeCount={},typeOrder=[];
   planSeq.forEach(function(idx){
     var q=QUESTIONS[idx];areaCount[q.area]++;
     if(!typeCount[q.type]){typeCount[q.type]=0;typeOrder.push(q.type);}
@@ -3026,6 +3173,7 @@ function renderTodayLesson(){
   });
   if($("#pill-listen"))$("#pill-listen").textContent=areaLabel("듣기")+" "+areaCount["듣기"];
   if($("#pill-read"))$("#pill-read").textContent=areaLabel("읽기")+" "+areaCount["읽기"];
+  if($("#pill-write"))$("#pill-write").textContent=areaLabel("쓰기")+" "+areaCount["쓰기"];
   /* 오늘 가장 많이 나오는 유형 두 가지까지만 짧게 */
   var top=typeOrder.slice().sort(function(a,b){return typeCount[b]-typeCount[a];}).slice(0,2)
     .map(shortType);
@@ -3571,7 +3719,7 @@ function wireJourneyScroll(items,nowIdx){
 document.addEventListener("click",function(e){
   var b=e.target.closest("[data-stage]");if(!b||Date.now()<suppressStageClick)return;
   var key=b.dataset.stage;SFX.pop();
-  if(key==="half"){toast(t("toastHalf"));return;}
+  if(key==="half"){startMock();return;}
   var n=+key.slice(1),st=lessonState(n),d=lessonData(n);
   var head=d?t("lesson",{n:n})+" · "+lessonThemeText(d)+" · "+bandLabel(d.band)+" — ":"";
   /* 현재 차시를 누르면 풀던 학습이 그대로 이어지고(안 풀었으면 시작),
@@ -3678,6 +3826,7 @@ function lessonFit(q){
 }
 function rlWeight(q,target,sessionCount,allowChallenge){
   if(sessionCount>=1)return 0;                            /* 한 차시에 같은 문제 중복 금지 */
+  if(q.area==="쓰기")return 0;                              /* 쓰기는 전용 자리 배치로만 들어간다 */
   if(isChallengeBand(q)&&!allowChallenge)return 0;        /* 조건 전에는 도전 금지 */
   var r=S.rl.byKey[qKey(q)],w;
   if(!r||!r.seen)w=3.0;                                   /* 새 유형 */
@@ -3825,7 +3974,7 @@ function findFreshReplacement(orig,usedIdx,seenKeys,setKeys,eligible,keptChallen
     if(QUESTIONS[idx]&&+idx!==orig.qIdx)areaCount[QUESTIONS[idx].area]=
       (areaCount[QUESTIONS[idx].area]||0)+1;});
   QUESTIONS.forEach(function(c){
-    if(usedIdx[c.qIdx])return;
+    if(usedIdx[c.qIdx]||c.area==="쓰기")return;
     if(onlyArea&&c.area!==onlyArea)return;
     if(isChallengeBand(c)&&!(eligible&&keptChallenge<2))return;
     var tier=candidateTier(c,seenKeys,setKeys);
@@ -3863,7 +4012,7 @@ function repairSeqDuplicates(seq,slotReason,variants,states,results){
   seq.forEach(function(x,slot){
     if(x==null||!QUESTIONS[x])return;
     var q=QUESTIONS[x];
-    if(!(results&&results[slot])){
+    if(q.area!=="쓰기"&&!(results&&results[slot])){
       var tier=candidateTier(q,seenKeys,setKeys);
       var chalBad=isChallengeBand(q)&&(!eligible||keptChallenge>=2);
       var dupType=!!seenTypeKeys[qKey(q)];
@@ -3911,7 +4060,7 @@ function fillRemaining(quiz,target,rng){
   quiz.results.forEach(function(r){if(r)counts[r.q.qIdx]=(counts[r.q.qIdx]||0)+1;});
   var areaOrder={"듣기":0,"읽기":1};
   var base=QUESTIONS.filter(function(q){
-      return q.lesson===tag&&!counts[q.qIdx]&&(eligible||!isChallengeBand(q));})
+      return q.area!=="쓰기"&&q.lesson===tag&&!counts[q.qIdx]&&(eligible||!isChallengeBand(q));})
     .sort(function(a,b){
       return bandScore(a.band)-bandScore(b.band)||
         areaOrder[a.area]-areaOrder[b.area]||a.qno-b.qno||a.qIdx-b.qIdx;});
@@ -3984,6 +4133,7 @@ function fillRemaining(quiz,target,rng){
   due.forEach(function(d){
     if(replaced>=dueCap)return;
     var dueQ=QUESTIONS[d.qIdx];
+    if(dueQ.area==="쓰기")return; /* 쓰기 예약은 쓰기 자리 배치에서 처리한다 */
     if(isChallengeBand(dueQ)&&!eligible)return; /* 도전 예약은 조건까지 연기 */
     /* 기본 세트에 같은 번호·유형의 새 문항이 있으면 그 칸이 예약 몫이다 */
     var same=entries.filter(function(e){
@@ -4047,7 +4197,7 @@ function fillRemaining(quiz,target,rng){
     entryKeys={};
     final.forEach(function(e){addKeys(entryKeys,QUESTIONS[e.qIdx]);});
     var extra=QUESTIONS.filter(function(q){
-        return !counts[q.qIdx]&&!inEntries[q.qIdx];});
+        return q.area!=="쓰기"&&!counts[q.qIdx]&&!inEntries[q.qIdx];});
     while(final.length<slots.length&&extra.length){
       var fillKeys={},fillAreas={};
       final.forEach(function(e){var fq=QUESTIONS[e.qIdx];
@@ -4104,7 +4254,7 @@ function fillRemaining(quiz,target,rng){
     finalTypeKeys[qKey(q)]=true;
     if(isChallengeBand(q))keptChallenge++;
   });
-  /* 듣기 5 · 읽기 5 균형: 예약·반복 교체로 한쪽이 몰리면
+  /* 듣기·읽기 균형: 예약·반복 교체로 한쪽이 몰리면 (쓰기 2칸은 뒤에서 따로 앉힌다)
      몰린 쪽의 약점·예약이 아닌 칸을 반대 영역의 새 문항으로 바꾼다 */
   for(var balTry=0;balTry<5;balTry++){
     var balCount={"듣기":0,"읽기":0};
@@ -4147,6 +4297,75 @@ function fillRemaining(quiz,target,rng){
   });
   final.forEach(function(e,i){setSlot(quiz,slots[i],e.qIdx,e.reason);});
 }
+
+/* ---- 쓰기 자리 배치: 하루 듣기 4 · 읽기 4 · 쓰기 2 ----
+   쓰기 2문항은 51·53과 52·54가 차시마다 번갈아 나오고, 틀린 쓰기
+   유형(약점 예약·직전 오답)이 있으면 그 유형을 먼저 앉힌다.
+   문항은 안 푼 것을 먼저, 세트는 차시에 맞춰 돌려가며 고른다. */
+function writingPair(lesson){
+  var pair=(lesson%2===1)?[51,53]:[52,54];
+  var weakTypes=[];
+  S.rl.pending.forEach(function(d){
+    var q=QUESTIONS[d.qIdx];
+    if(q&&q.area==="쓰기"&&(d.reason==="weak"||d.reason==="retry")&&
+       weakTypes.indexOf(q.qno)<0)weakTypes.push(q.qno);
+  });
+  [51,52,53,54].forEach(function(n){
+    var r=S.rl.byKey["쓰기:"+n];
+    if(r&&r.seen&&!r.lastOk&&weakTypes.indexOf(n)<0)weakTypes.push(n);
+  });
+  weakTypes.slice(0,2).forEach(function(n){
+    if(pair.indexOf(n)>=0)return;
+    var idx=weakTypes.indexOf(pair[1])<0?1:0;
+    pair[idx]=n;
+  });
+  return pair;
+}
+function pickWritingItem(qno,lesson,used){
+  var targetSet=((lesson-1)%12)+1;
+  var cands=QUESTIONS.filter(function(q){
+    return q.area==="쓰기"&&q.qno===qno&&!used[q.qIdx];});
+  cands.sort(function(a,b){
+    var da=Math.min(Math.abs(a.set-targetSet),12-Math.abs(a.set-targetSet));
+    var db=Math.min(Math.abs(b.set-targetSet),12-Math.abs(b.set-targetSet));
+    return (S.rl.seenQ[a.qIdx]||0)-(S.rl.seenQ[b.qIdx]||0)||da-db||a.qIdx-b.qIdx;
+  });
+  return cands[0]||null;
+}
+function placeWriting(quiz,lesson){
+  var pair=writingPair(lesson),used={},usedSlots={};
+  quiz.seq.forEach(function(x){if(x!=null)used[x]=true;});
+  var areas=["듣기","읽기"];
+  pair.forEach(function(qno,k){
+    var item=pickWritingItem(qno,lesson,used);
+    if(!item)return;
+    /* 듣기 한 칸·읽기 한 칸을 쓰기로 바꿔 4·4·2를 맞춘다.
+       약점·도전 칸은 피하고 뒤쪽 칸부터 바꾼다 */
+    var slots=[];
+    quiz.seq.forEach(function(x,slot){
+      if(x!=null&&!usedSlots[slot]&&QUESTIONS[x].area===areas[k])slots.push(slot);
+    });
+    if(!slots.length)quiz.seq.forEach(function(x,slot){
+      if(x!=null&&!usedSlots[slot]&&QUESTIONS[x].area!=="쓰기")slots.push(slot);
+    });
+    slots.sort(function(a,b){
+      var ra=quiz.slotReason[a],rb=quiz.slotReason[b];
+      var pa=(ra==="weak"||ra==="challenge")?1:0;
+      var pb=(rb==="weak"||rb==="challenge")?1:0;
+      return pa-pb||b-a;
+    });
+    if(!slots.length)return;
+    var slot=slots[0];
+    delete used[quiz.seq[slot]];
+    usedSlots[slot]=true;used[item.qIdx]=true;
+    setSlot(quiz,slot,item.qIdx,classifyReason(item));
+  });
+  /* 오늘 앉힌 쓰기 유형의 예약은 처리된 것으로 본다 */
+  quiz.due.forEach(function(d){
+    var q=QUESTIONS[d.qIdx];
+    if(q&&q.area==="쓰기"&&pair.indexOf(q.qno)>=0)d.placed=true;
+  });
+}
 function initialSeq(ability){
   /* 홈 미리보기와 실제 시작이 같도록 차시+누적 답수 기준 고정 난수 */
   var rng=seededRng(Math.min(S.lesson,93)*100003+S.rl.total*9176+S.level*131);
@@ -4163,7 +4382,7 @@ function initialSeq(ability){
   });
   var missing=[];
   for(var mi=0;mi<QUESTIONS.length;mi++)
-    if(!inSeq[mi])missing.push(mi);
+    if(!inSeq[mi]&&QUESTIONS[mi].area!=="쓰기")missing.push(mi);
   var missingSeenKeys=seenContentKeys(),missingSetKeys={};
   quiz.seq.forEach(function(x){
     if(x!=null)addKeys(missingSetKeys,QUESTIONS[x]);});
@@ -4187,6 +4406,7 @@ function initialSeq(ability){
       }
     }else seenOnce[x]=true;
   });
+  placeWriting(quiz,Math.min(S.lesson,93));
   /* 세트에 들어간 예약은 처리된 것으로 본다. 못 들어간 예약(도전 연기,
      신규 우선으로 밀린 반복)은 다음 차시까지 그대로 남는다 */
   quiz.due.forEach(function(d){
@@ -4259,12 +4479,118 @@ function adaptAfterAnswer(quiz,q,ok){
 }
 /* 현재 차시를 풀다 만 상태인지: 여정에서 현재 차시를 눌러도, 위쪽
    학습하기 버튼을 눌러도 똑같이 이 상태 그대로 이어진다 */
+
+/* ---------- 1/3 진단 모의고사: 듣기 15 · 읽기 15 · 쓰기 2 = 32문항 ----------
+   차시 학습과 따로 보관해, 모의고사를 풀다 차시로 가도 서로 이어진다.
+   쓰기는 51·52번 중 1문제와 53·54번 중 1문제가 반드시 들어가고,
+   틀린 쓰기 유형이 있으면 그 유형을 먼저 앉힌다. 순서는
+   듣기 15 → 읽기 15 → 쓰기 2다. */
+var MOCK_LABEL={
+ start:{ko:"1/3 진단 모의고사 시작하기 · 듣기 15 · 읽기 15 · 쓰기 2",
+   en:"Start the one-third mock · Listening 15 · Reading 15 · Writing 2"},
+ resume:{ko:"1/3 진단 모의고사 이어하기",en:"Continue the one-third mock"},
+ resumeShort:{ko:"진단 · 이어하기",en:"Diagnostic · Continue"},
+ again:{ko:"진단 · 다시 보기",en:"Diagnostic · Retake"},
+ diag:{ko:"진단 · 시작하기",en:"Diagnostic · Start"},
+ title:{ko:"1/3 진단 모의고사",en:"One-third mock exam"},
+ done:{ko:"1/3 진단 모의고사 완료!",en:"One-third mock complete!"},
+ report:{ko:"1/3 진단 모의고사 리포트",en:"One-third mock report"},
+ sub:{ko:"듣기 15 · 읽기 15 · 쓰기 2, 모두 32문항을 마쳤어요.",
+   en:"Listening 15 · Reading 15 · Writing 2 — 32 questions done."}};
+function mockLabel(k){return MOCK_LABEL[k][S.lang]||MOCK_LABEL[k].ko;}
+function lessonQuizRef(){
+  if(S.quiz&&S.quiz.mode!=="mock")return S.quiz;
+  return S.stash.lesson;
+}
+function mockQuizRef(){
+  if(S.quiz&&S.quiz.mode==="mock")return S.quiz;
+  return S.stash.mock;
+}
+function mockInProgress(){
+  var q=mockQuizRef();
+  return !!(q&&!q.finished&&q.results.filter(Boolean).length<quizTotal(q));
+}
+function switchQuizMode(mode){
+  if(S.quiz&&S.quiz.mode!==mode){
+    S.stash[S.quiz.mode==="mock"?"mock":"lesson"]=S.quiz;
+    S.quiz=S.stash[mode]||null;
+    S.stash[mode]=null;
+  }
+}
+function mockWritingPair(){
+  var attempt=S.mockCount||0;
+  var pair=(attempt%2===0)?[51,53]:[52,54];
+  var weak=[];
+  S.rl.pending.forEach(function(d){
+    var q=QUESTIONS[d.qIdx];
+    if(q&&q.area==="쓰기"&&(d.reason==="weak"||d.reason==="retry")&&
+       weak.indexOf(q.qno)<0)weak.push(q.qno);
+  });
+  [51,52,53,54].forEach(function(n){
+    var r=S.rl.byKey["쓰기:"+n];
+    if(r&&r.seen&&!r.lastOk&&weak.indexOf(n)<0)weak.push(n);
+  });
+  var g1=weak.filter(function(n){return n<=52;})[0];
+  var g2=weak.filter(function(n){return n>=53;})[0];
+  if(g1)pair[0]=g1;
+  if(g2)pair[1]=g2;
+  return pair;
+}
+function buildMockQuiz(){
+  var attempt=S.mockCount||0,used={},seq=[];
+  function pick(area,qno){
+    var targetSet=area==="듣기"?106+(attempt%3):4+(attempt%3);
+    var cands=QUESTIONS.filter(function(q){
+      return q.area===area&&q.qno===qno&&!used[q.qIdx];});
+    cands.sort(function(a,b){
+      return (S.rl.seenQ[a.qIdx]||0)-(S.rl.seenQ[b.qIdx]||0)||
+        Math.abs(+a.set-targetSet)-Math.abs(+b.set-targetSet)||a.qIdx-b.qIdx;
+    });
+    var q=cands[0];
+    if(q){used[q.qIdx]=true;seq.push(q.qIdx);}
+  }
+  var qnos=[];
+  for(var i=0;i<15;i++)qnos.push(Math.round(1+i*49/14));
+  qnos.forEach(function(n){pick("듣기",n);});
+  qnos.forEach(function(n){pick("읽기",n);});
+  mockWritingPair().forEach(function(n){
+    var item=pickWritingItem(n,attempt+1,used);
+    if(item){used[item.qIdx]=true;seq.push(item.qIdx);}
+  });
+  var quiz={mode:"mock",finished:false,i:0,correct:0,combo:0,best:0,xp:0,
+    results:[],selected:null,orderPicked:[],checked:false,advancing:false,
+    lesson:0,ability:initialAbility(Math.min(S.lesson,93)),seq:seq,
+    weak:{},weakType:{},adaptNote:"stay",nextQ:null,nextReason:"fresh",
+    states:[],solveMs:0,solveRunStart:null,slotReason:{},variants:{},
+    due:[],lastSchedule:null};
+  seq.forEach(function(qIdx,slot){
+    quiz.slotReason[slot]=classifyReason(QUESTIONS[qIdx]);
+    quiz.variants[slot]=makeVariant(QUESTIONS[qIdx],
+      !!(S.rl.byKey[qKey(QUESTIONS[qIdx])]||{}).seen,null);
+  });
+  return quiz;
+}
+function startMock(){
+  closeSheet();
+  stopQTimer(true);
+  pauseSolveTimer();
+  clearTimeout(advanceTimer);advanceTimer=null;
+  $("#view-quiz").classList.remove("q-exit");
+  clearQuizOverlays();
+  switchQuizMode("mock");
+  if(!S.quiz||S.quiz.finished)S.quiz=buildMockQuiz();
+  S.quiz.advancing=false;
+  show("quiz");renderQuestion();saveHistory();
+}
+
 function quizInProgress(){
-  return !!(S.quiz&&S.quiz.lesson===Math.min(S.lesson,93)&&
-    S.quiz.results.filter(Boolean).length<LESSON_Q);
+  var q=lessonQuizRef();
+  return !!(q&&!q.finished&&q.lesson===Math.min(S.lesson,93)&&
+    q.results.filter(Boolean).length<LESSON_Q);
 }
 function startQuiz(){
   closeSheet();
+  switchQuizMode("lesson");
   stopQTimer(true);
   pauseSolveTimer(); /* 이어 풀면 renderQuestion에서 다시 센다 */
   clearTimeout(advanceTimer);advanceTimer=null;
@@ -4311,7 +4637,7 @@ function startQuiz(){
   });
   var seq=S.dayPlan.seq.slice(),plan={_slotReason:S.dayPlan.slotReason,
       _variants:S.dayPlan.variants,_due:[]};
-  S.quiz={i:0,correct:0,combo:0,best:0,xp:0,results:[],selected:null,orderPicked:[],
+  S.quiz={mode:"lesson",finished:false,i:0,correct:0,combo:0,best:0,xp:0,results:[],selected:null,orderPicked:[],
     checked:false,advancing:false,lesson:lesson,ability:ability,seq:seq,
     weak:{},weakType:{},adaptNote:"stay",nextQ:null,nextReason:"fresh",states:[],
     solveMs:0,solveRunStart:null,
@@ -4321,6 +4647,9 @@ function startQuiz(){
 }
 
 function qMetaHtml(q){
+  if(S.quiz&&S.quiz.mode==="mock")
+    return '<span class="pill y">'+mockLabel("title")+' · '+areaLabel(q.area)+
+      ' · '+(S.quiz.i+1)+' / '+quizTotal(S.quiz)+'</span>';
   return '<span class="pill y">'+t("lesson",{n:S.quiz.lesson})+' · '+bandLabel(q.band)+' · '+t("levelRange",{n:S.level})+'</span>';
 }
 /* 이 문제가 나온 이유: 출제 시점에 확정된 신규·약점·강화·복습·도전
@@ -4341,7 +4670,7 @@ function qTypeHtml(q){
     reasonText(kind,false)+'</button>';
 }
 function nextUnanswered(quiz,from){
-  for(var k=from+1;k<LESSON_Q;k++)if(!quiz.results[k])return k;
+  for(var k=from+1;k<quizTotal(quiz);k++)if(!quiz.results[k])return k;
   for(var j=0;j<from;j++)if(!quiz.results[j])return j;
   return -1;
 }
@@ -4349,7 +4678,8 @@ function saveCurrentState(){
   var quiz=S.quiz;if(!quiz)return;
   var prev=quiz.states[quiz.i]||{};
   quiz.states[quiz.i]={selected:quiz.selected,orderPicked:quiz.orderPicked.slice(),
-    checked:quiz.checked,fbTitle:prev.fbTitle||null,fbLang:prev.fbLang||null,
+    checked:quiz.checked,write:prev.write||null,
+    fbTitle:prev.fbTitle||null,fbLang:prev.fbLang||null,
     timedOut:!!prev.timedOut,
     timeLeft:typeof prev.timeLeft==="number"?prev.timeLeft:null};
 }
@@ -4362,14 +4692,22 @@ var TIMER_LABEL={ko:"남은 시간 {n}초",en:"{n} seconds left",zh:"剩余{n}�
 var TIMEOUT_LABEL={ko:"시간 초과! 틀렸어요",en:"Time's up! That's wrong",
   zh:"时间到！答错了",ja:"時間切れ！不正解です",vi:"Hết giờ! Sai rồi",
   th:"หมดเวลา! ตอบผิด",mn:"Цаг дууслаа! Буруу байна",fr:"Temps écoulé ! C'est faux"};
+var qTimerLimit=Q_TIME_MS;
+function qTimeLimitMs(q){
+  if(!q||q.area!=="쓰기")return Q_TIME_MS;
+  return q.qno<=52?300000:(q.qno===53?600000:900000);
+}
 function paintQTimer(ms){
-  ms=Math.max(0,Math.min(Q_TIME_MS,ms));
+  ms=Math.max(0,Math.min(qTimerLimit,ms));
   var sec=Math.ceil(ms/1000),el=$("#q-timer");
-  $("#q-timer-num").textContent=sec;
+  var numEl=$("#q-timer-num");
+  numEl.textContent=qTimerLimit>60000
+    ?Math.floor(sec/60)+":"+("0"+(sec%60)).slice(-2):sec;
+  numEl.style.fontSize=qTimerLimit>60000?".095rem":"";
   /* 음수 오프셋: 빈 구간이 맨 위에서 시계 방향으로 벌어지며 원이 줄어든다
      (시계 바늘이 도는 방향과 같게) */
-  $("#q-timer-ring").style.strokeDashoffset=(-Q_RING_C*(1-ms/Q_TIME_MS)).toFixed(2);
-  el.classList.toggle("low",ms<=10000);
+  $("#q-timer-ring").style.strokeDashoffset=(-Q_RING_C*(1-ms/qTimerLimit)).toFixed(2);
+  el.classList.toggle("low",ms<=(qTimerLimit>60000?30000:10000));
   el.classList.toggle("done",ms<=0);
   if(sec!==qTimerSec){
     qTimerSec=sec;
@@ -4387,8 +4725,9 @@ function stopQTimer(save){
 function startQTimer(){
   stopQTimer(false);
   var quiz=S.quiz;if(!quiz)return;
+  qTimerLimit=qTimeLimitMs(QUESTIONS[quiz.seq[quiz.i]]);
   var st=quiz.states[quiz.i]||{};
-  var left=typeof st.timeLeft==="number"?st.timeLeft:Q_TIME_MS;
+  var left=typeof st.timeLeft==="number"?Math.min(st.timeLeft,qTimerLimit):qTimerLimit;
   $("#q-timer").classList.toggle("stopped",!!quiz.checked);
   paintQTimer(left);
   if(quiz.checked)return; /* 채점한 문제는 멈춘 채로 보여준다 */
@@ -4439,12 +4778,13 @@ function solveMsNow(quiz){
 }
 function paintSolveTime(){
   var el=$("#q-solve-time");if(!el)return;
+  var target=S.quiz?quizTotal(S.quiz)*60000:SOLVE_TARGET_MS;
   var ms=S.quiz?solveMsNow(S.quiz):0;
-  var remainMs=Math.max(0,SOLVE_TARGET_MS-ms),over=remainMs<=0;
+  var remainMs=Math.max(0,target-ms),over=remainMs<=0;
   /* 시작 순간 10:00, 1초가 지나면 9:59가 되도록 올림한다 */
   var sec=Math.ceil(remainMs/1000);
   $("#q-solve-fill").style.width=
-    (remainMs/SOLVE_TARGET_MS*100).toFixed(1)+"%";
+    (remainMs/target*100).toFixed(1)+"%";
   el.classList.toggle("over",over);
   if(sec===solvePaintSec)return;
   solvePaintSec=sec;
@@ -4481,7 +4821,7 @@ document.addEventListener("visibilitychange",function(){
       pauseSolveTimer();saveHistory();
     }
   }else if(S.quiz&&$("#view-quiz").classList.contains("on")&&
-           S.quiz.results.filter(Boolean).length<LESSON_Q){
+           S.quiz.results.filter(Boolean).length<quizTotal(S.quiz)){
     startSolveTimer();
   }
 });
@@ -4493,7 +4833,7 @@ function renderQuizNav(){
   var goLabel={ko:"{n}번 문제로 이동",en:"Go to question {n}",zh:"转到第{n}题",ja:"{n}問目へ移動",
     vi:"Đến câu {n}",th:"ไปข้อที่ {n}",mn:"{n}-р асуулт руу очих",fr:"Aller à la question {n}"}[S.lang]||"{n}";
   var html="";
-  for(var k=0;k<LESSON_Q;k++){
+  for(var k=0;k<quizTotal(quiz);k++){
     var cls="q-seg";
     if(quiz.results[k])cls+=quiz.results[k].ok?" ok":" bad";
     if(k===quiz.i)cls+=" now";
@@ -4502,11 +4842,11 @@ function renderQuizNav(){
       (k===quiz.i?'<span class="q-seg-num" aria-hidden="true">'+(k+1)+'</span>':'')+'</button>';
   }
   nav.innerHTML=html;
-  nav.setAttribute("aria-label",(quiz.i+1)+" / "+LESSON_Q);
+  nav.setAttribute("aria-label",(quiz.i+1)+" / "+quizTotal(quiz));
 }
 function goToQuestion(pos){
   var quiz=S.quiz;
-  if(!quiz||quiz.advancing||pos===quiz.i||pos<0||pos>=LESSON_Q)return;
+  if(!quiz||quiz.advancing||pos===quiz.i||pos<0||pos>=quizTotal(quiz))return;
   stopQTimer(true); /* 옮겨 간 문제의 남은 시간은 그대로 보관한다 */
   saveCurrentState();
   clearQuizOverlays();
@@ -4527,6 +4867,10 @@ $("#q-type").addEventListener("click",function(e){
 });
 function markChecked(q,ok){
   var quiz=S.quiz;
+  if(isWrite(q)){
+    if(activeWriteEditor)activeWriteEditor.setReadonly(true);
+    return;
+  }
   if(q.kind!=="order"){
     $$("#q-body .opt").forEach(function(o){
       o.disabled=true;
@@ -4583,12 +4927,21 @@ function showFeedback(q,ok){
   requestAnimationFrame(function(){fmFill.style.width=mastery+"%";});
   /* 한 문제 풀고 나오는 해설은 정답 해설만 보여준다.
      오답 해설은 차시를 마치고 유형을 눌러 들어가는 상세에서만 나온다 */
-  $("#fb-text").innerHTML="<b>정답 해설</b><br>"+escHtml(q.explain).replace(/\n/g,"<br>");
   var np=nextUnanswered(quiz,quiz.i);
+  if(isWrite(q)){
+    var wr=quiz.results[quiz.i]||{};
+    st.fbTitle=q.qno<=52?"모범답안과 비교해 보세요":"점검 결과와 모범답안을 확인해 보세요";
+    $("#fb-title").textContent=st.fbTitle;
+    $("#fb-text").innerHTML=writeCompareHtml(q,wr.writeText,wr.writeDetail)+
+      "<b>해설</b><br>"+escHtml(q.explain).replace(/\n/g,"<br>");
+    $("#fb-extra").innerHTML="";
+  }else{
+  $("#fb-text").innerHTML="<b>정답 해설</b><br>"+escHtml(q.explain).replace(/\n/g,"<br>");
   $("#fb-extra").innerHTML=(q.listen
     ?'<div class="script"><b>'+t("listenScript")+'</b>'+q.listen.map(function(l){return escHtml(l[0]+": "+l[1])}).join("<br>")+'</div>'
     :"")+(q.vocab&&q.vocab.length
     ?'<div class="vocab"><b>어휘</b>'+q.vocab.map(escHtml).join("<br>")+'</div>':"");
+  }
   $("#feedback").classList.add("on");
   $("#feedback").scrollTop=0;
   setFeedbackLayout(true);
@@ -4599,6 +4952,650 @@ function showFeedback(q,ok){
   btn.style.boxShadow=ok?"":"0 .05rem 0 var(--red-d)";
   return btn;
 }
+
+/* ---------- 쓰기 51~54 화면: 입력줄·원고지 + 자체 한글 키보드 ----------
+   휴대폰 키보드를 띄우지 않고 아래 자체 자음·모음 키보드로 쓴다.
+   받침 조합(ㄱ+ㅏ+ㅂ=갑), 띄어쓰기·새 문단(들여쓰기), 숫자 두 자리
+   한 칸, 물음표·느낌표 뒤 한 칸 비우기, 마침표·쉼표 뒤 안 비우기,
+   줄 끝 부호는 마지막 칸 글자와 함께 쓰는 원고지 규칙을 자동 적용한다.
+   51·52는 ㉠·㉡ 입력줄 두 개에 한 문장씩, 53·54는 원고지에 쓴다. */
+function isWrite(q){return !!q&&q.area==="쓰기";}
+function writePromptHtml(q){
+  var html="";
+  if(q.qno<=52){
+    html+='<div class="passage">'+escHtml(q.passage)
+      .replace(/㉠/g,'<span class="wr-blank-hl">㉠</span>')
+      .replace(/㉡/g,'<span class="wr-blank-hl">㉡</span>')+'</div>';
+  }else if(q.qno===53&&q.data){
+    var d=q.data;
+    html+='<div class="wr-data"><h4>'+escHtml(q.topic)+'</h4>'+
+      '<div class="wr-drow"><span>조사</span><b>'+escHtml(d.source_org)+
+      ' · '+d.period[0]+'~'+d.period[1]+'년</b></div>'+
+      '<div class="wr-drow"><span>'+escHtml(d.total.name)+'</span><b>'+
+      d.period[0]+'년 '+d.total.from+d.total.unit+' → '+d.period[1]+'년 '+
+      d.total.to+d.total.unit+'</b></div>'+
+      d.groups.map(function(g){
+        return '<div class="wr-drow"><span>'+escHtml(g.name)+' 비율</span><b>'+
+          g.from_percent+'% → '+g.to_percent+'%</b></div>';
+      }).join("")+
+      '<div class="wr-drow"><span>원인</span><b>'+escHtml(d.cause)+'</b></div>'+
+      '<div class="wr-drow"><span>전망</span><b>'+escHtml(d.outlook)+' 전망이다</b></div></div>';
+  }else if(q.qno===54){
+    if(q.passage)html+='<div class="passage">'+escHtml(q.passage)+'</div>';
+    if(q.guide)html+='<div class="wr-guide"><b>다음 내용을 중심으로 쓰십시오.</b><ol>'+
+      q.guide.map(function(g){return '<li>'+escHtml(g)+'</li>';}).join("")+'</ol></div>';
+  }
+  return html;
+}
+function writeModelHtml(q){
+  if(q.qno<=52&&q.model)
+    return '<b>모범답안</b><br>㉠ '+escHtml(q.model["㉠"]||"")+
+      '<br>㉡ '+escHtml(q.model["㉡"]||"");
+  if(q.qno===53&&q.model)
+    return '<b>모범답안</b> ('+q.model.length+'자)<br><span class="wr-answer">'+
+      escHtml(q.model)+'</span>';
+  if(q.qno===54&&q.outline)
+    return '<b>개요</b><br>'+q.outline.map(escHtml).join("<br>");
+  return "";
+}
+function writeAnswerHtml(q,texts,detail){
+  texts=texts||[];
+  if(q.qno<=52){
+    var marks=["㉠","㉡"];
+    return '<b>내 답안</b><br>'+marks.map(function(m,i){
+      var ok=detail&&detail.blankOk?detail.blankOk[i]:null;
+      return m+' <span class="wr-answer">'+escHtml(texts[i]||"(안 씀)")+'</span>'+
+        (ok==null?"":ok?' <b style="color:var(--wok,#1f9d55)">O</b>':' <b style="color:var(--red)">X</b>');
+    }).join("<br>");
+  }
+  var n=detail&&typeof detail.chars==="number"?detail.chars:(texts[0]||"").length;
+  return '<b>내 답안</b> ('+n+'자)<br><span class="wr-answer">'+
+    escHtml(texts[0]||"(안 씀)")+'</span>';
+}
+/* 51·52 자동 채점: 모범답안의 핵심 표현이 들어 있으면 관대하게 인정한다.
+   핵심 표현은 모범답안에서 조사·어미를 뗀 낱말 줄기이고, 글자 겹침도 함께 본다 */
+function writeCoreStems(model){
+  var stop={"있다":1,"없다":1,"하다":1,"되다":1,"것":1,"수":1,"바랍니다":1,"입니다":1,"합니다":1};
+  var stems=[];
+  String(model||"").split(/\s+/).forEach(function(w){
+    w=w.replace(/[.,!?]/g,"");
+    if(w.length<2||stop[w])return;
+    var stem=w.replace(/(으로|에서|에게|부터|까지|처럼|보다|을|를|이|가|은|는|에|의|로|와|과|도|만)$/,"");
+    if(stem.length>=2)stems.push(stem);
+    else if(w.length>=2)stems.push(w);
+  });
+  return stems;
+}
+function writeBlankOk(user,model){
+  var u=String(user||"").replace(/\s+/g,"");
+  if(!u)return false;
+  var m=String(model||"").replace(/\s+/g,"");
+  if(u.indexOf(m)>=0||m.indexOf(u)>=0&&u.length>=Math.max(2,m.length-2))return true;
+  var stems=writeCoreStems(model);
+  if(stems.length){
+    var hit=stems.filter(function(st){
+      return u.indexOf(st)>=0||(st.length>2&&u.indexOf(st.slice(0,-1))>=0);
+    }).length;
+    if(hit/stems.length>=0.5)return true;
+  }
+  /* 글자 두 개씩 겹치는 비율 */
+  function grams(t){var g={};for(var i=0;i<t.length-1;i++)g[t.slice(i,i+2)]=1;return g;}
+  var gu=grams(u),gm=grams(m),both=0,total=Object.keys(gm).length;
+  Object.keys(gm).forEach(function(k){if(gu[k])both++;});
+  return total>0&&both/total>=0.45;
+}
+function writeCoreDetail(user,model){
+  var u=String(user||"").replace(/\s+/g,"");
+  var hit=[],miss=[];
+  writeCoreStems(model).forEach(function(st){
+    if(u.indexOf(st)>=0||(st.length>2&&u.indexOf(st.slice(0,-1))>=0))hit.push(st);
+    else miss.push(st);
+  });
+  return {hit:hit,miss:miss};
+}
+function gradeWriting(q,texts){
+  if(q.qno<=52){
+    var blankOk=[writeBlankOk(texts[0],q.model&&q.model["㉠"]),
+                 writeBlankOk(texts[1],q.model&&q.model["㉡"])];
+    return {ok:blankOk[0]&&blankOk[1],detail:{blankOk:blankOk,
+      core:[writeCoreDetail(texts[0],q.model&&q.model["㉠"]),
+            writeCoreDetail(texts[1],q.model&&q.model["㉡"])]}};
+  }
+  var text=texts[0]||"";
+  /* 글자 수는 원고지 칸 수 기준이다(숫자 두 자리도 한 칸) */
+  var chars=(typeof texts._cells==="number")?texts._cells:text.length;
+  var ok=chars>=q.input.min_chars&&chars<=q.input.max_chars;
+  var checks=[{label:"글자 수 "+chars+"자 (목표 "+q.input.min_chars+"~"+
+    q.input.max_chars+"자)",ok:ok}];
+  if(q.qno===53&&q.data){
+    var d=q.data,flat=text.replace(/\s+/g,"");
+    function hasNum(v){return flat.indexOf(String(v))>=0;}
+    checks.push({label:"조사 기간 "+d.period[0]+"년·"+d.period[1]+"년 반영",
+      ok:hasNum(d.period[0])&&hasNum(d.period[1])});
+    checks.push({label:d.total.name+" "+d.total.from+"→"+d.total.to+d.total.unit+" 반영",
+      ok:hasNum(d.total.from)&&hasNum(d.total.to)});
+    d.groups.forEach(function(g){
+      checks.push({label:g.name+" "+g.from_percent+"%→"+g.to_percent+"% 반영",
+        ok:hasNum(g.from_percent)&&hasNum(g.to_percent)});
+    });
+  }
+  if(q.qno===54){
+    var paras=text.split(/\n+/).filter(function(p){return p.trim().length>0;}).length;
+    if(paras<=1)paras=text.split(/ {2,}/).filter(function(p){return p.trim().length>0;}).length;
+    checks.push({label:"문단 나누기 ("+Math.max(paras,1)+"문단으로 보여요)",ok:paras>=3});
+    (q.guide||[]).forEach(function(g,i){
+      var stems=writeCoreStems(g).filter(function(st){
+        return ["무엇","어떻게","어떤","대해","대한"].indexOf(st)<0;});
+      var flat2=text.replace(/\s+/g,"");
+      var hit=stems.some(function(st){return flat2.indexOf(st)>=0;});
+      checks.push({label:"안내 질문 "+(i+1)+" 핵심어 반영",ok:hit});
+    });
+  }
+  return {ok:ok,detail:{chars:chars,checks:checks}};
+}
+/* 채점이 아니라 모범답안 비교·형식 점검 결과로 보여준다 */
+function writeCheckHtml(q,detail){
+  if(!detail)return "";
+  var html='<span class="wr-check"><b>점검 결과</b> '+
+    '<span style="color:var(--muted)">(점수 확정이 아니라 모범답안과 비교해 스스로 확인하는 점검 결과예요)</span>';
+  if(q.qno<=52&&detail.core){
+    ["㉠","㉡"].forEach(function(m,i){
+      var c=detail.core[i]||{hit:[],miss:[]};
+      html+='<span class="wr-chk">'+m+' 핵심 표현 '+
+        (c.hit.length?'<span class="ok">포함: '+c.hit.map(escHtml).join(", ")+'</span>':"")+
+        (c.miss.length?' <span class="miss">빠짐: '+c.miss.map(escHtml).join(", ")+'</span>':"")+
+        (!c.hit.length&&!c.miss.length?"모범답안과 비교해 보세요":"")+'</span>';
+    });
+  }
+  (detail.checks||[]).forEach(function(c){
+    html+='<span class="wr-chk '+(c.ok?"ok":"miss")+'">'+(c.ok?"✓ ":"△ ")+
+      escHtml(c.label)+'</span>';
+  });
+  return html+'</span>';
+}
+function writeCompareHtml(q,texts,detail){
+  return writeCheckHtml(q,detail)+
+    '<span class="wr-cmp">'+
+    '<span class="wr-cmp-box"><b>내 답안</b><span class="wr-answer">'+
+      escHtml(q.qno<=52
+        ?"㉠ "+((texts||[])[0]||"(안 씀)")+"\n㉡ "+((texts||[])[1]||"(안 씀)")
+        :((texts||[])[0]||"(안 씀)"))+'</span></span>'+
+    '<span class="wr-cmp-box">'+writeModelHtml(q)+'</span></span>';
+}
+var WR_CHO=['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+var WR_JUNG=['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+var WR_JONG=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+var WR_JUNG2={'ㅗㅏ':'ㅘ','ㅗㅐ':'ㅙ','ㅗㅣ':'ㅚ','ㅜㅓ':'ㅝ','ㅜㅔ':'ㅞ','ㅜㅣ':'ㅟ','ㅡㅣ':'ㅢ'};
+var WR_JUNG_SPLIT={'ㅘ':'ㅗ','ㅙ':'ㅗ','ㅚ':'ㅗ','ㅝ':'ㅜ','ㅞ':'ㅜ','ㅟ':'ㅜ','ㅢ':'ㅡ'};
+var WR_JONG2={'ㄱㅅ':'ㄳ','ㄴㅈ':'ㄵ','ㄴㅎ':'ㄶ','ㄹㄱ':'ㄺ','ㄹㅁ':'ㄻ','ㄹㅂ':'ㄼ','ㄹㅅ':'ㄽ','ㄹㅌ':'ㄾ','ㄹㅍ':'ㄿ','ㄹㅎ':'ㅀ','ㅂㅅ':'ㅄ'};
+var WR_JONG_SPLIT={'ㄳ':['ㄱ','ㅅ'],'ㄵ':['ㄴ','ㅈ'],'ㄶ':['ㄴ','ㅎ'],'ㄺ':['ㄹ','ㄱ'],'ㄻ':['ㄹ','ㅁ'],'ㄼ':['ㄹ','ㅂ'],'ㄽ':['ㄹ','ㅅ'],'ㄾ':['ㄹ','ㅌ'],'ㄿ':['ㄹ','ㅍ'],'ㅀ':['ㄹ','ㅎ'],'ㅄ':['ㅂ','ㅅ']};
+function wrCompChar(c){
+  if(!c)return "";
+  if(c.cho!=null&&c.jung!=null)
+    return String.fromCharCode(0xAC00+(c.cho*21+c.jung)*28+(c.jong?WR_JONG.indexOf(c.jong):0));
+  if(c.cho!=null)return WR_CHO[c.cho];
+  if(c.jung!=null)return WR_JUNG[c.jung];
+  return "";
+}
+function defaultWriteState(q){
+  if(q.qno<=52){
+    var mk=function(){return {cells:Array(60).fill(""),cursor:0,comp:null,kb:"ko",cols:999,lastDigit:-1};};
+    return {kind:"line",parts:[mk(),mk()],active:0};
+  }
+  return {kind:"grid",active:0,parts:[{cells:Array(q.input.cells).fill(""),
+    cursor:1,comp:null,kb:"ko",cols:20,lastDigit:-1}]};
+}
+var activeWriteEditor=null;
+function createWriteEditor(root,q,state,onChange){
+  var isLine=q.qno<=52;
+  var nCells=isLine?60:q.input.cells;
+  /* 저장본 모양이 다르면 새로 만든다 */
+  if(!state||!Array.isArray(state.parts)||state.parts.length!==(isLine?2:1)||
+     state.parts.some(function(p){return !p||!Array.isArray(p.cells)||p.cells.length!==nCells;})){
+    var fresh=defaultWriteState(q);
+    state.kind=fresh.kind;state.parts=fresh.parts;state.active=0;
+  }
+  if(typeof state.active!=="number"||state.active<0||state.active>=state.parts.length)
+    state.active=0;
+  var readonly=false;
+  root.innerHTML=
+    '<div class="wr">'+
+    '<div class="wr-head"><span><span class="wr-count"></span> '+
+    '<span class="wr-badge"></span></span>'+
+    '<button type="button" class="wr-clear">모두 지우기</button></div>'+
+    (isLine?"":'<div class="wr-bar"><div class="wr-fill"></div><div class="wr-minmark"></div></div>'+
+    '<div class="wr-bar-labels"><span>0자</span><span>'+q.input.min_chars+'자</span><span>'+
+    q.input.max_chars+'자</span></div>')+
+    (isLine?["㉠","㉡"].map(function(m,i){
+      return '<div class="wr-line-wrap"><span class="wr-blank-tag">'+m+'</span>'+
+        '<div class="wr-line" data-part="'+i+'" role="textbox" aria-label="'+m+
+        ' 입력줄" tabindex="0"></div><span class="wr-line-count" data-count="'+i+'"></span></div>';
+    }).join("")
+    :'<div class="wr-paper"><div class="wr-scroll"><div class="wr-grid"></div></div></div>')+
+    '<div class="wr-tools"><span class="wr-hint">'+
+    (isLine?"입력줄을 눌러 고르고, 아래 키보드로 한 문장씩 쓰세요"
+           :"원고지 규칙이 자동으로 적용돼요")+'</span>'+
+    (isLine?"":'<span class="wr-cols"><button type="button" class="wr-colbtn" data-cols="10">한 줄 10칸</button>'+
+    '<button type="button" class="wr-colbtn" data-cols="20">한 줄 20칸</button></span>')+
+    '</div>'+
+    (isLine?"":'<div class="wr-up">'+
+      '<button type="button" class="wr-upbtn wr-file-btn">텍스트 파일(.txt) 올리기</button>'+
+      '<button type="button" class="wr-upbtn wr-paste-btn">붙여넣기</button>'+
+      '<input type="file" class="wr-file" accept=".txt,text/plain" hidden></div>'+
+      '<div class="wr-paste"><textarea class="wr-paste-text" inputmode="none" '+
+      'placeholder="다른 곳에서 쓴 답안을 여기에 붙여넣으세요"></textarea>'+
+      '<div class="wr-up"><button type="button" class="wr-upbtn wr-paste-fill">원고지에 채우기</button></div></div>')+
+    '<div class="wr-kb"></div></div>';
+  var wrap=root.querySelector(".wr");
+  var gridEl=root.querySelector(".wr-grid");
+  var scrollEl=root.querySelector(".wr-scroll");
+  var kbEl=root.querySelector(".wr-kb");
+  var cellEls=[];
+  if(gridEl){
+    for(var i=0;i<nCells;i++){
+      var d=document.createElement("div");
+      d.className="wr-cell";d.dataset.i=i;
+      (function(idx){d.addEventListener("click",function(){moveTo(idx);});})(i);
+      gridEl.appendChild(d);cellEls.push(d);
+    }
+  }
+  root.querySelectorAll(".wr-line").forEach(function(el){
+    el.addEventListener("click",function(){
+      if(readonly)return;
+      state.active=+el.dataset.part;
+      var p=part();commit(p);p.cursor=Math.min(nCells-1,lastIndex(p)+1);render();onChange();
+    });
+  });
+  root.querySelectorAll(".wr-colbtn").forEach(function(b){
+    b.addEventListener("click",function(){
+      if(readonly)return;
+      part().cols=+b.dataset.cols;render();onChange();
+    });
+  });
+  root.querySelector(".wr-clear").addEventListener("click",function(){
+    if(readonly)return;
+    var p=part();
+    p.cells=Array(nCells).fill("");p.comp=null;p.lastDigit=-1;
+    p.cursor=isLine?0:1;render();onChange();
+  });
+  function part(){return state.parts[state.active];}
+  function cols(p){return isLine?999:(p.cols||20);}
+  function lastIndex(p){
+    var last=-1;
+    for(var i=0;i<nCells;i++)if(p.cells[i])last=i;
+    if(p.comp&&wrCompChar(p.comp))last=Math.max(last,p.cursor);
+    return last;
+  }
+  function charCount(p){return lastIndex(p)+1;}
+  function partText(p){
+    var cells=p.cells.slice();
+    if(p.comp&&p.cursor<nCells)cells[p.cursor]=wrCompChar(p.comp);
+    var t=cells.join("").replace(/\s+$/,"");
+    return isLine?t.replace(/^\s+/,""):t;
+  }
+  function commit(p){
+    if(p.comp&&p.cursor<nCells){
+      p.cells[p.cursor]=wrCompChar(p.comp);p.comp=null;
+      if(p.cursor<nCells-1)p.cursor++;
+    }
+  }
+  function moveTo(i){
+    if(readonly||i>=nCells)return;
+    var p=part();p.lastDigit=-1;
+    if(p.comp){p.cells[p.cursor]=wrCompChar(p.comp);p.comp=null;}
+    p.cursor=i;render();onChange();
+  }
+  function inputConsonant(ch){
+    if(readonly)return;
+    var p=part();p.lastDigit=-1;
+    var choIdx=WR_CHO.indexOf(ch),c=p.comp;
+    if(!c)p.comp={cho:choIdx,jung:null,jong:""};
+    else if(c.cho!=null&&c.jung==null){commit(p);p.comp={cho:choIdx,jung:null,jong:""};}
+    else if(c.cho==null){commit(p);p.comp={cho:choIdx,jung:null,jong:""};}
+    else if(!c.jong){
+      if(WR_JONG.indexOf(ch)>0)c.jong=ch;
+      else{commit(p);p.comp={cho:choIdx,jung:null,jong:""};}
+    }else{
+      var dbl=WR_JONG2[c.jong+ch];
+      if(dbl)c.jong=dbl;
+      else{commit(p);p.comp={cho:choIdx,jung:null,jong:""};}
+    }
+    render();onChange();
+  }
+  function inputVowel(ch){
+    if(readonly)return;
+    var p=part();p.lastDigit=-1;
+    var jungIdx=WR_JUNG.indexOf(ch),c=p.comp;
+    if(!c)p.comp={cho:null,jung:jungIdx,jong:""};
+    else if(c.jung==null)c.jung=jungIdx;
+    else if(!c.jong){
+      var dbl=WR_JUNG2[WR_JUNG[c.jung]+ch];
+      if(dbl)c.jung=WR_JUNG.indexOf(dbl);
+      else{commit(p);p.comp={cho:null,jung:jungIdx,jong:""};}
+    }else{
+      var split=WR_JONG_SPLIT[c.jong],move,stay="";
+      if(split){stay=split[0];move=split[1];}else move=c.jong;
+      c.jong=stay;commit(p);
+      p.comp={cho:WR_CHO.indexOf(move),jung:jungIdx,jong:""};
+    }
+    render();onChange();
+  }
+  function inputSymbol(ch){
+    if(readonly)return;
+    var p=part();
+    if(p.comp)commit(p);
+    if(/[0-9]/.test(ch)&&!isLine){
+      if(p.lastDigit>=0&&p.cells[p.lastDigit]&&p.cells[p.lastDigit].length===1){
+        p.cells[p.lastDigit]+=ch;p.lastDigit=-1;render();onChange();return;
+      }
+      if(p.cursor<nCells){
+        p.cells[p.cursor]=ch;p.lastDigit=p.cursor;
+        if(p.cursor<nCells-1)p.cursor++;
+      }
+      render();onChange();return;
+    }
+    p.lastDigit=-1;
+    var noSpaceBefore=".,?!:;”’)]%".indexOf(ch)>=0;
+    var attachAtLineStart=".,?!:;”’)]".indexOf(ch)>=0;
+    if(noSpaceBefore&&p.cursor>0&&p.cells[p.cursor-1]===" "&&!p.cells[p.cursor])
+      p.cursor--;
+    if(!isLine&&attachAtLineStart&&p.cursor%cols(p)===0&&p.cursor>0&&
+       p.cells[p.cursor-1]&&p.cells[p.cursor-1]!==" "){
+      if(p.cells[p.cursor-1].length<3)p.cells[p.cursor-1]+=ch;
+      render();onChange();return;
+    }
+    if(ch==="…"||ch==="―"){
+      for(var k=0;k<2;k++)
+        if(p.cursor<nCells){p.cells[p.cursor]=ch;if(p.cursor<nCells-1)p.cursor++;}
+      render();onChange();return;
+    }
+    if(p.cursor<nCells){
+      p.cells[p.cursor]=ch;
+      if(p.cursor<nCells-1)p.cursor++;
+    }
+    if((ch==="?"||ch==="!")&&p.cursor%cols(p)!==0&&p.cursor<nCells-1&&!p.cells[p.cursor]){
+      p.cells[p.cursor]=" ";p.cursor++;
+    }
+    render();onChange();
+  }
+  function backspace(){
+    if(readonly)return;
+    var p=part(),c=p.comp;
+    if(c){
+      if(c.jong){
+        var split=WR_JONG_SPLIT[c.jong];
+        c.jong=split?split[0]:"";
+      }else if(c.jung!=null){
+        var base=WR_JUNG_SPLIT[WR_JUNG[c.jung]];
+        if(base)c.jung=WR_JUNG.indexOf(base);else c.jung=null;
+        if(c.jung==null&&c.cho==null)p.comp=null;
+      }else p.comp=null;
+    }else if(p.cursor>0&&/^[0-9][0-9]$/.test(p.cells[p.cursor-1]||"")&&!p.cells[p.cursor]){
+      p.cells[p.cursor-1]=p.cells[p.cursor-1][0];
+      p.lastDigit=p.cursor-1;
+    }else if(p.cursor>0){
+      p.lastDigit=-1;
+      if(p.cells[p.cursor])p.cells[p.cursor]="";
+      else{p.cursor--;p.cells[p.cursor]="";}
+    }else if(p.cells[0])p.cells[0]="";
+    render();onChange();
+  }
+  function space(){
+    if(readonly)return;
+    var p=part();
+    if(p.comp)commit(p);
+    p.lastDigit=-1;
+    if(p.cursor%cols(p)===0){render();onChange();return;}
+    var prev=p.cursor>0?(p.cells[p.cursor-1]||""):"";
+    var prevLast=prev?prev[prev.length-1]:"";
+    if(prev===" "||prev===""||".,:".indexOf(prevLast)>=0||
+       prevLast==="“"||prevLast==="‘"||prevLast==="("){render();onChange();return;}
+    if(p.cursor<nCells-1&&!p.cells[p.cursor]){p.cells[p.cursor]=" ";p.cursor++;}
+    render();onChange();
+  }
+  function enter(){
+    if(readonly)return;
+    if(isLine){ /* 입력줄에서는 다음 빈칸으로 옮긴다 */
+      var p0=part();commit(p0);
+      state.active=(state.active+1)%state.parts.length;
+      var np=part();np.cursor=Math.min(nCells-1,lastIndex(np)+1);
+      render();onChange();return;
+    }
+    var p=part();
+    if(p.comp){p.cells[p.cursor]=wrCompChar(p.comp);p.comp=null;}
+    p.lastDigit=-1;
+    var rowStart=Math.floor(p.cursor/cols(p))*cols(p),rowHas=false;
+    for(var i=rowStart;i<Math.min(rowStart+cols(p),nCells);i++)
+      if(p.cells[i]&&p.cells[i]!==" ")rowHas=true;
+    if(!rowHas){render();onChange();return;}
+    var next=rowStart+cols(p)+1;
+    if(next<nCells)p.cursor=next;
+    render();onChange();
+  }
+  function keyBtn(label,cls,fn){
+    var b=document.createElement("button");b.type="button";
+    b.className=cls;b.textContent=label;b.disabled=readonly;
+    b.addEventListener("click",function(){fn();b.blur();});
+    return b;
+  }
+  var kbMode=null;
+  function renderKb(){
+    var mode=part().kb||"ko";
+    if(mode===kbMode&&kbEl.children.length){
+      kbEl.querySelectorAll(".wr-key").forEach(function(b){b.disabled=readonly;});
+      return;
+    }
+    kbMode=mode;kbEl.innerHTML="";
+    var rows=mode==="ko"?[
+      {keys:"ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅ".split(""),type:"c"},
+      {keys:"ㅆㅇㅈㅉㅊㅋㅌㅍㅎ".split(""),type:"c"},
+      {keys:"ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅛ".split(""),type:"v"},
+      {keys:"ㅜㅠㅡㅣ.,?!".split(""),type:"v"}
+    ]:[
+      {keys:"1234567890".split(""),type:"s"},
+      {keys:"%.,?!():;".split(""),type:"s"},
+      {keys:"-'\"/―·…".split(""),type:"s"}
+    ];
+    rows.forEach(function(r){
+      var row=document.createElement("div");row.className="wr-row";
+      r.keys.forEach(function(k){
+        var isSym=r.type==="s"||".,?!".indexOf(k)>=0;
+        row.appendChild(keyBtn(k,"wr-key"+(r.type==="v"&&!isSym?" vowel":""),function(){
+          if(isSym)inputSymbol(k);
+          else if(r.type==="c")inputConsonant(k);
+          else inputVowel(k);
+        }));
+      });
+      kbEl.appendChild(row);
+    });
+    var fnRow=document.createElement("div");fnRow.className="wr-row";
+    fnRow.appendChild(keyBtn(mode==="ko"?"123":"한글","wr-key fn",function(){
+      part().kb=mode==="ko"?"num":"ko";render();onChange();
+    }));
+    fnRow.appendChild(keyBtn("띄어쓰기","wr-key fn wide",space));
+    fnRow.appendChild(keyBtn(isLine?"다음 빈칸":"새 문단","wr-key fn",enter));
+    fnRow.appendChild(keyBtn("지우기","wr-key fn del",backspace));
+    kbEl.appendChild(fnRow);
+  }
+  var filling=false;
+  function render(){
+    if(filling)return;
+    var p=part();
+    var countEl=wrap.querySelector(".wr-count");
+    var badge=wrap.querySelector(".wr-badge");
+    if(isLine){
+      var done=state.parts.filter(function(pp){return partText(pp).length>0;}).length;
+      countEl.textContent="빈칸 "+done+" / 2";
+      badge.className="wr-badge"+(done===2?" ok":"");
+      badge.textContent=done===2?"두 빈칸 다 썼어요":"㉠·㉡을 각각 한 문장으로";
+      root.querySelectorAll(".wr-line").forEach(function(el){
+        var idx=+el.dataset.part,pp=state.parts[idx];
+        var txt=partText(pp);
+        el.classList.toggle("on",idx===state.active&&!readonly);
+        el.innerHTML=(txt?escHtml(txt)
+          :'<span class="wr-ph">'+(idx===0?"㉠":"㉡")+'에 들어갈 문장을 쓰세요</span>')+
+          (idx===state.active&&!readonly?'<span class="wr-caret"></span>':"");
+        var cEl=root.querySelector('[data-count="'+idx+'"]');
+        if(cEl)cEl.textContent=txt.length?txt.length+"자":"";
+      });
+    }else{
+      var n=charCount(p),min=q.input.min_chars,max=q.input.max_chars;
+      countEl.textContent=n+"자";
+      badge.className="wr-badge"+(n>max?" over":n>=min?" ok":"");
+      badge.textContent=n>max?("목표보다 "+(n-max)+"자 많아요")
+        :n>=min?"목표 범위 안이에요":("목표까지 "+(min-n)+"자");
+      var fill=wrap.querySelector(".wr-fill");
+      fill.style.width=Math.min(100,n/max*100)+"%";
+      fill.className="wr-fill"+(n>max?" over":n>=min?" ok":"");
+      wrap.querySelector(".wr-minmark").style.left=(min/max*100)+"%";
+      gridEl.className="wr-grid c"+cols(p);
+      gridEl.style.gridTemplateColumns="repeat("+cols(p)+",1fr)";
+      for(var i=0;i<nCells;i++){
+        var el=cellEls[i],txt=p.cells[i]||"";
+        if(i===p.cursor&&p.comp)txt=wrCompChar(p.comp);
+        var show=txt===" "?"":txt;
+        if(el.dataset.t!==show){
+          el.dataset.t=show;
+          el.innerHTML=show?'<span'+(show.length>1?' style="transform:scale(.72);letter-spacing:-1px"':"")+'>'+escHtml(show)+'</span>':"";
+        }
+        el.classList.toggle("cur",i===p.cursor&&!readonly);
+      }
+      root.querySelectorAll(".wr-colbtn").forEach(function(b){
+        b.classList.toggle("on",+b.dataset.cols===cols(p));
+      });
+      var cur=cellEls[p.cursor];
+      if(cur&&scrollEl){
+        var top=cur.offsetTop,bottom=top+cur.offsetHeight;
+        if(top<scrollEl.scrollTop)scrollEl.scrollTop=top-4;
+        else if(bottom>scrollEl.scrollTop+scrollEl.clientHeight)
+          scrollEl.scrollTop=bottom-scrollEl.clientHeight+4;
+      }
+    }
+    renderKb();
+  }
+  /* 다른 곳에서 쓴 답안을 원고지 칸에 채운다. 원고지 규칙(들여쓰기·
+     띄어쓰기·부호·숫자 두 자리 한 칸)은 입력할 때와 똑같이 적용된다 */
+  function fillText(text){
+    if(readonly)return 0;
+    var p=part();
+    p.cells=Array(nCells).fill("");p.comp=null;p.lastDigit=-1;p.cursor=1;
+    filling=true;
+    var src=String(text||"").replace(/\r\n?/g,"\n");
+    for(var i=0;i<src.length;i++){
+      var ch=src[i];
+      if(p.cursor>=nCells-1&&lastIndex(p)>=nCells-2)break;
+      if(ch==="\n"){enter();continue;}
+      if(ch===" "||ch==="\t"){space();continue;}
+      var code=ch.charCodeAt(0)-0xAC00;
+      if(code>=0&&code<11172){
+        inputConsonant(WR_CHO[Math.floor(code/(21*28))]);
+        var jung=WR_JUNG[Math.floor((code%(21*28))/28)];
+        var jungKeys={"ㅘ":["ㅗ","ㅏ"],"ㅙ":["ㅗ","ㅐ"],"ㅚ":["ㅗ","ㅣ"],
+          "ㅝ":["ㅜ","ㅓ"],"ㅞ":["ㅜ","ㅔ"],"ㅟ":["ㅜ","ㅣ"],"ㅢ":["ㅡ","ㅣ"]}[jung]||[jung];
+        jungKeys.forEach(inputVowel);
+        var jong=WR_JONG[code%28];
+        if(jong){
+          var jongKeys=WR_JONG_SPLIT[jong]||[jong];
+          jongKeys.forEach(inputConsonant);
+        }
+        continue;
+      }
+      if(WR_CHO.indexOf(ch)>=0){inputConsonant(ch);continue;}
+      if(WR_JUNG.indexOf(ch)>=0){inputVowel(ch);continue;}
+      inputSymbol(ch);
+    }
+    if(p.comp)commit(p);
+    filling=false;
+    render();onChange();
+    return charCount(p);
+  }
+  if(!isLine){
+    var fileBtn=root.querySelector(".wr-file-btn");
+    var fileInput=root.querySelector(".wr-file");
+    var pasteBtn=root.querySelector(".wr-paste-btn");
+    var pasteBox=root.querySelector(".wr-paste");
+    var pasteText=root.querySelector(".wr-paste-text");
+    fileBtn.addEventListener("click",function(){if(!readonly)fileInput.click();});
+    fileInput.addEventListener("change",function(){
+      var f=fileInput.files&&fileInput.files[0];
+      if(!f)return;
+      if(!/\.txt$/i.test(f.name)&&f.type!=="text/plain"){
+        toast("TXT 텍스트 파일만 올릴 수 있어요.");fileInput.value="";return;
+      }
+      var reader=new FileReader();
+      reader.onload=function(){
+        var n=fillText(String(reader.result||""));
+        toast("파일 내용을 원고지에 채웠어요. "+n+"자예요.");
+      };
+      reader.readAsText(f);
+      fileInput.value="";
+    });
+    pasteBtn.addEventListener("click",function(){
+      if(readonly)return;
+      /* 휴대폰 키보드를 띄우지 않고 클립보드에서 바로 붙여넣는다.
+         막히면 붙여넣기 칸을 열어 길게 눌러 붙여넣게 한다 */
+      if(navigator.clipboard&&navigator.clipboard.readText){
+        navigator.clipboard.readText().then(function(t){
+          if(t&&t.trim()){
+            var n=fillText(t);
+            toast("붙여넣은 내용을 원고지에 채웠어요. "+n+"자예요.");
+          }else pasteBox.classList.add("on");
+        }).catch(function(){pasteBox.classList.add("on");});
+      }else pasteBox.classList.add("on");
+    });
+    pasteText.addEventListener("paste",function(){
+      setTimeout(function(){
+        if(pasteText.value.trim()){
+          var n=fillText(pasteText.value);
+          pasteText.value="";pasteBox.classList.remove("on");
+          toast("붙여넣은 내용을 원고지에 채웠어요. "+n+"자예요.");
+        }
+      },0);
+    });
+    root.querySelector(".wr-paste-fill").addEventListener("click",function(){
+      if(!pasteText.value.trim()){toast("붙여넣은 내용이 없어요.");return;}
+      var n=fillText(pasteText.value);
+      pasteText.value="";pasteBox.classList.remove("on");
+      toast("붙여넣은 내용을 원고지에 채웠어요. "+n+"자예요.");
+    });
+  }
+  render();
+  return {
+    state:state,fillText:fillText,
+    texts:function(){return state.parts.map(partText);},
+    charCount:function(){return charCount(part());},
+    valid:function(){
+      if(isLine)return state.parts.every(function(pp){return partText(pp).length>0;});
+      var n=charCount(part());
+      return n>=q.input.min_chars&&n<=q.input.max_chars;
+    },
+    setReadonly:function(v){readonly=!!v;render();},
+    inputConsonant:inputConsonant,inputVowel:inputVowel,
+    inputSymbol:inputSymbol,backspace:backspace,space:space,enter:enter
+  };
+}
+/* PC 실제 키보드로도 자음·모음을 바로 칠 수 있게 한다 */
+document.addEventListener("keydown",function(e){
+  var ed=activeWriteEditor;
+  if(!ed||!S.quiz||S.quiz.checked)return;
+  if(!$("#view-quiz").classList.contains("on"))return;
+  var tag=(e.target&&e.target.tagName)||"";
+  if(tag==="INPUT"||tag==="SELECT"||tag==="TEXTAREA")return;
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  var k=e.key;
+  if(k==="Backspace"){e.preventDefault();ed.backspace();}
+  else if(k==="Enter"){e.preventDefault();ed.enter();}
+  else if(k===" "){e.preventDefault();ed.space();}
+  else if(WR_CHO.indexOf(k)>=0)ed.inputConsonant(k);
+  else if(WR_JUNG.indexOf(k)>=0)ed.inputVowel(k);
+  else if(k.length===1&&/[0-9.,?!%:;()\-'"\/]/.test(k))ed.inputSymbol(k);
+});
+var writeSaveTimer=null;
+function queueWriteSave(){
+  clearTimeout(writeSaveTimer);
+  writeSaveTimer=setTimeout(saveHistory,350);
+}
+
 function renderQuestion(){
   stopListenPlayer(); /* 이전 문제의 듣기와 슬라이드를 정리한다 */
   /* 저장본에서 온 옛 문제라도 id로 현재 문항을 다시 잡아 그림으로 낸다 */
@@ -4685,7 +5682,20 @@ function renderQuestion(){
       renderQuizNav();
     }
   }
-  /* 새 문제는 60초부터, 풀다 만 문제는 남은 시간부터 이어서 센다 */
+  activeWriteEditor=null;
+  if(isWrite(q)){
+    $("#q-body").innerHTML=writePromptHtml(q)+'<div id="wr-editor"></div>';
+    var wst=S.quiz.states[S.quiz.i]||(S.quiz.states[S.quiz.i]={});
+    if(!wst.write)wst.write=defaultWriteState(q);
+    var editor=createWriteEditor($("#wr-editor"),q,wst.write,function(){
+      if(!S.quiz.checked)$("#btn-check").disabled=!editor.valid();
+      queueWriteSave();
+    });
+    activeWriteEditor=editor;
+    if(S.quiz.checked)editor.setReadonly(true);
+    else $("#btn-check").disabled=!editor.valid();
+  }
+  /* 새 문제는 제한 시간부터, 풀다 만 문제는 남은 시간부터 이어서 센다 */
   startQTimer();
   startSolveTimer(); /* 전체 푼 시간도 이어서 센다 */
 }
@@ -5062,22 +6072,29 @@ function startListen(p,fromChar){
 function gradeAnswer(timedOut){
   var quiz=S.quiz;if(!quiz||quiz.checked||quiz.advancing)return;
   var q=freshQuestion(quiz.seq[quiz.i]);if(q)quiz.seq[quiz.i]=q.qIdx;
-  var ok=false;
-  if(q.kind==="order"){
+  var ok=false,writeTexts=null,writeDetail=null;
+  if(isWrite(q)){
+    writeTexts=activeWriteEditor?activeWriteEditor.texts():[];
+    if(activeWriteEditor)writeTexts._cells=activeWriteEditor.charCount();
+    var wg=gradeWriting(q,writeTexts);
+    ok=wg.ok;writeDetail=wg.detail;
+    if(!timedOut&&q.qno>=53&&!ok)return; /* 글자 수 범위 밖에서는 확인이 안 된다 */
+  }else if(q.kind==="order"){
     ok=quiz.orderPicked.join(",")===q.order.join(",");
   }else ok=quiz.selected===q.answer;
   if(timedOut){
-    ok=false;
+    if(!(isWrite(q)&&ok))ok=false;
     stopListenPlayer();
     var st0=quiz.states[quiz.i]||(quiz.states[quiz.i]={});
     st0.timedOut=true;st0.timeLeft=0;
   }
   /* 걸린 시간: 제한 60초에서 남은 시간을 뺀 값 (시간 초과면 60초) */
+  var limitMs=qTimeLimitMs(q);
   var remainMs=timedOut?0:(qTimerPos===quiz.i
     ?Math.max(0,qTimerEnd-Date.now())
     :(typeof (quiz.states[quiz.i]||{}).timeLeft==="number"
-      ?quiz.states[quiz.i].timeLeft:Q_TIME_MS));
-  var elapsedSec=Math.max(1,Math.min(60,Math.ceil((Q_TIME_MS-remainMs)/1000)));
+      ?quiz.states[quiz.i].timeLeft:limitMs));
+  var elapsedSec=Math.max(1,Math.min(limitMs/1000,Math.ceil((limitMs-remainMs)/1000)));
   stopQTimer(true); /* 채점하면 해설 읽는 동안 타이머는 멈춘다 */
   $("#q-timer").classList.add("stopped");
   quiz.checked=true;
@@ -5087,7 +6104,7 @@ function gradeAnswer(timedOut){
   if(ok){
     quiz.correct++;quiz.combo++;quiz.best=Math.max(quiz.best,quiz.combo);
     S.bestCombo=Math.max(S.bestCombo,quiz.combo);
-    gained=(q.band==="도전"?15:q.band==="기본"?12:10)+(q.kind==="order"?5:0)+Math.min(quiz.combo-1,4)*2;
+    gained=(q.band==="도전"?15:q.band==="기본"?12:10)+(q.kind==="order"?5:0)+(isWrite(q)?(q.qno<=52?3:q.qno===53?8:13):0)+Math.min(quiz.combo-1,4)*2;
     quiz.xp+=gained;S.xp+=gained;
     if(q.area==="듣기")S.listenCorrect++;
     SFX.correct();if(quiz.combo>=2)SFX.combo();
@@ -5100,6 +6117,7 @@ function gradeAnswer(timedOut){
     buzz([70,50,70]);
   }
   quiz.results[quiz.i]={q:q,ok:ok,picked:quiz.selected,elapsedSec:elapsedSec,
+    writeText:writeTexts,writeDetail:writeDetail,
     orderPicked:quiz.orderPicked.slice(),
     optOrder:(quiz.variants[quiz.i]||{}).optOrder
       ?quiz.variants[quiz.i].optOrder.slice():null};
@@ -5211,6 +6229,16 @@ function openReportQuestion(pos,r){
     '<span class="pill '+(r.ok?"g":"r")+'">'+(r.ok?"O":"X")+'</span>'+
     '<span class="pill p">'+masteryLabel()+(m==null?"":" "+m+"%")+'</span></div>'+
     '<h3 class="rq-title jua">'+q.title+'</h3>';
+  if(isWrite(q)){
+    html+=writePromptHtml(q)+
+      '<div class="rq-box">'+writeCompareHtml(q,r.writeText,r.writeDetail)+'</div>'+
+      '<div class="rq-box"><b>해설</b><br>'+
+      escHtml(q.explain).replace(/\n/g,"<br>")+'</div>';
+    $("#report-q-body").innerHTML=html;
+    openSheet("report-q");
+    $("#sheet-title").textContent=lab("title").split("{n}").join(pos+1);
+    return;
+  }
   if(q.listen){
     html+=listenBoxHtml(q,"rq-listen")+
       '<div class="rq-box"><b>'+t("listenScript")+'</b><br>'+
@@ -5267,14 +6295,19 @@ function renderLessonResult(rep,isReplay){
   });
   var acc=rep.acc,stars=rep.stars;
   $("#result-face").src=imgSrc(acc>=70?"piki-yellow":acc>=40?"piki-green":"piki-blue");
-  $("#result-title").textContent=isReplay
+  $("#result-title").textContent=rep.kind==="mock"
+    ?(isReplay?mockLabel("report"):mockLabel("done"))
+    :isReplay
     ?(LESSON_REPORT_LABEL[S.lang]||LESSON_REPORT_LABEL.ko).split("{n}").join(rep.lesson)
     :t(acc===100?"resultPerfect":acc>=70?"resultDone":acc>=40?"resultGood":"resultKeep");
   var rf=$("#result-face");rf.classList.remove("celebrate");void rf.offsetWidth;if(acc>=40)rf.classList.add("celebrate");
   var rs=$("#result-stars");
   rs.setAttribute("role","img");rs.setAttribute("aria-label","★ "+stars+" / 3");
   rs.innerHTML=starsHtml(stars,"");
-  if(isReplay){
+  if(rep.kind==="mock"){
+    $("#result-sub").innerHTML=mockLabel("sub")+"<br>"+
+      t("correctOf",{a:rep.correct,b:(rep.results||[]).filter(Boolean).length||32});
+  }else if(isReplay){
     var d=lessonData(rep.lesson);
     $("#result-sub").innerHTML=(d?lessonThemeText(d)+" · "+bandLabel(d.band)+"<br>":"")+
       t("correctOf",{a:rep.correct,b:(rep.results||[]).filter(Boolean).length||LESSON_Q});
@@ -5315,7 +6348,7 @@ function renderLessonResult(rep,isReplay){
         (m==null?"":', '+masteryLabel()+" "+m+"%")+'">'+
       '<span class="type-left" aria-hidden="true">'+
         '<span class="qnum-btn">'+(i+1)+
-          '<span class="ox">'+(r.ok?"O":"X")+'</span></span>'+
+          '<span class="ox">'+(isWrite(r.q)?"비교":r.ok?"O":"X")+'</span></span>'+
         '<span class="qtime">'+
           (sec==null?"—":secLabel.split("{n}").join(sec))+'</span>'+
       '</span>'+
@@ -5343,7 +6376,23 @@ function openLessonReport(n){
 function finishQuiz(){
   stopQTimer(false);
   pauseSolveTimer();
-  var quiz=S.quiz,acc=Math.round(quiz.correct/LESSON_Q*100);
+  var quiz=S.quiz,acc=Math.round(quiz.correct/quizTotal(quiz)*100);
+  quiz.finished=true;
+  if(quiz.mode==="mock"){
+    S.ability=quiz.ability;
+    var weakAreasM=Object.keys(quiz.weak).sort(function(a,b){return quiz.weak[b]-quiz.weak[a];});
+    S.weakArea=weakAreasM.length?weakAreasM[0]:null;
+    var repM={kind:"mock",lesson:0,correct:quiz.correct,acc:acc,xp:quiz.xp,
+      best:quiz.best,stars:starCount(acc),results:quiz.results.slice(),
+      level:S.level,ability:quiz.ability};
+    S.mockReport=repM;S.lastResult=repM;S.mockCount=(S.mockCount||0)+1;
+    S.gems+=5;popStat("#stat-gem");
+    renderLessonResult(repM,false);
+    renderStats();checkQuests();renderReport();renderLevel();
+    if(acc>=70){SFX.fanfare();confetti(90);}else SFX.combo();
+    saveHistory();
+    return;
+  }
   S.dayPlan=null; /* 오늘 세트 종료: 쌓인 예약이 내일 세트가 된다 */
   S.ability=quiz.ability;
   var weakAreas=Object.keys(quiz.weak).sort(function(a,b){return quiz.weak[b]-quiz.weak[a];});
@@ -5372,6 +6421,8 @@ $("#r-types").addEventListener("click",function(e){
 });
 $("#btn-result-home").addEventListener("click",function(){SFX.click();show("home")});
 $("#btn-start-today").addEventListener("click",function(){SFX.click();startQuiz()});
+$("#btn-start-mock").addEventListener("click",function(){SFX.click();startMock()});
+$("#mock-card-half").addEventListener("click",function(){SFX.click();startMock()});
 
 /* ---------- report ---------- */
 function renderReport(){
@@ -5389,7 +6440,7 @@ function renderReport(){
   mark.dataset.l="목표 "+L.goal+"점";
   $("#g-now").textContent="예상 "+est+"점";
   $("#g-max").textContent=L.max+"점";
-  $("#rep-acc").textContent=r.acc+"% ("+r.correct+"/10)";
+  $("#rep-acc").textContent=r.acc+"% ("+r.correct+"/"+((r.results||[]).filter(Boolean).length||10)+")";
   $("#rep-xp").textContent=S.xp+" XP";
   $("#rep-streak").textContent=S.streak+"일째";
   var areas={};
@@ -5398,13 +6449,13 @@ function renderReport(){
     areas[x.q.area].n++;if(x.ok)areas[x.q.area].ok++;
   });
   var weak=null,weakP=101;
-  $("#rep-areas").innerHTML=["듣기","읽기"].map(function(a){
+  $("#rep-areas").innerHTML=["듣기","읽기","쓰기"].map(function(a){
     var v=areas[a]||{ok:0,n:0},p=v.n?Math.round(v.ok/v.n*100):0;
     if(v.n&&p<weakP){weakP=p;weak=a;}
-    var color=a==="듣기"?"var(--red)":"var(--blue)";
+    var color=a==="듣기"?"var(--red)":a==="쓰기"?"var(--green)":"var(--blue)";
     return '<div class="type-row"><div class="tn">'+areaLabel(a)+'</div><div class="tbar"><i style="width:'+p+'%;background:'+color+'"></i></div><div class="tv">'+p+'%</div></div>';
   }).join("");
-  var who=weak==="듣기"?"빨강이와 듣기":"주황이와 읽기";
+  var who=weak==="듣기"?"빨강이와 듣기":weak==="쓰기"?"초록이와 쓰기":"주황이와 읽기";
   $("#rep-advice").innerHTML=weakP===100
     ?"전 영역 만점이야! 다음 차시는 <b>도전 구간</b> 비중을 높여서 뽑을게."
     :"다음 차시는 <b>"+who+"</b> 유형을 더 많이 넣을게. 약한 곳부터 채우면 점수가 빨리 올라가!";
@@ -5442,6 +6493,7 @@ function resetLearningHistory(){
   S.lessonStars={};S.lessonReports={};
   S.lastStudyDate=null;S.questDate=todayKey();
   S.rl={byKey:{},total:0,pending:[],seenQ:{}};S.dayPlan=null;
+  S.stash={lesson:null,mock:null};S.mockCount=0;S.mockReport=null;
   saveHistory();
   renderProfile();renderLevel();renderPath();renderStats();renderReport();
   closeSheet();show("home");
