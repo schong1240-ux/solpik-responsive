@@ -2141,8 +2141,8 @@ body.feedback-open .checkbar #btn-check{flex:none}
    위에 글자 수 표시(예: 299자)가 나오고, 아래에 자체 키보드
    전체(자음·모음·기능 줄까지 5줄)와 확인하기가 한 화면에
    다 보이는 것. 즉 상단 바 + 글자 수 표시 + 진행 막대 +
-   원고지 + 10칸/20칸 + 붙여넣기/TXT/키보드 돌아가기 +
-   키보드 5줄 + 확인하기가 화면 높이(100dvh) 안에 들어가도록
+   원고지 + 10칸/20칸 + 키보드 선택/붙여넣기/TXT +
+   키보드 전체(자음·모음 5줄·두벌식 4줄) + 확인하기가 화면 높이(100dvh) 안에 들어가도록
    남는 높이를 전부 원고지가 받는다. 아래로 스크롤해
    확인하기까지 보이면 위쪽 문제 텍스트와 번호 이동 영역
    자리까지 원고지가 채우고, 문제·자료는 위로 스크롤하면
@@ -2187,6 +2187,39 @@ body.feedback-open .checkbar #btn-check{flex:none}
 }
 /* 키보드 돌아가기는 채운 버튼으로 눈에 띄게 둔다 */
 .wr-kb-btn{background:var(--green);color:#fff}
+/* 두벌식 자판: 쌍자음·ㅒ·ㅖ는 키 오른쪽 위에 작게 보여주고
+   ⇧(shift)를 누르면 그 글자가 크게 바뀐다. 모음 키는 자음·모음
+   자판과 같은 연보라로 칠해 왼쪽 자음·오른쪽 모음이 구분된다 */
+.wr-key{position:relative}
+.wr-key .wr-alt{position:absolute;top:1px;right:4px;font-size:10px;
+  font-weight:900;color:var(--muted);line-height:1;pointer-events:none}
+.wr-key.shift{flex:1.3 1 0}
+.wr-key.shift-on{background:var(--green);color:#fff}
+.wr-key.shift-on .wr-alt{color:rgba(255,255,255,.75)}
+.wr-spacer{flex:.5 1 0}
+/* 버튼 줄: 왼쪽에 '키보드 선택'을 따로 두고 오른쪽에 붙여넣기·
+   TXT 파일 올리기를 한 묶음으로 붙여 구분한다. 셋을 똑같이
+   나누지 않고 글자 너비대로 두며 사이를 비워 묶음이 보인다 */
+.wr-kbselect-wrap{position:relative;flex:none}
+.wr-kbselect-btn{background:var(--green);color:#fff;border-color:transparent}
+.wr-up-group{display:flex;gap:3px;flex:none;background:var(--green-bg);
+  border-radius:999px;padding:2px}
+.wr-up-group .wr-upbtn{height:32px;border-color:transparent}
+body.write-open .wr-up-group .wr-upbtn{height:24px;padding:0 9px}
+.wr-tools .wr-hint{flex:1;min-width:0;line-height:1.35}
+.wr-paste-actions,body.write-open .wr-paste-actions{justify-content:space-between}
+/* 키보드 선택 메뉴: 두 자판 중 고르고, 고른 쪽에 ✓가 붙는다 */
+.wr-kbmenu{position:absolute;left:0;bottom:calc(100% + 6px);z-index:30;
+  display:none;min-width:200px;background:#fff;border:.02rem solid var(--line);
+  border-radius:14px;box-shadow:0 8px 24px rgba(51,43,69,.2);padding:6px}
+.wr-kbmenu.on{display:block}
+.wr-kbmenu button{display:flex;align-items:center;gap:8px;width:100%;
+  text-align:left;padding:9px 10px;border-radius:10px;font-family:inherit;
+  font-size:13px;font-weight:900;color:var(--ink);cursor:pointer}
+.wr-kbmenu button.sel{background:var(--green-bg);color:var(--green-d)}
+.wr-kbmenu .chk{flex:none;width:16px;text-align:center;color:var(--green-d)}
+.wr-kbmenu small{display:block;margin-top:1px;color:var(--muted);
+  font-size:11px;font-weight:700}
 .wr-cell.wr-filler{cursor:default}
 </style>
 </head>
@@ -5217,7 +5250,9 @@ function showFeedback(q,ok){
 }
 
 /* ---------- 쓰기 51~54 화면: 입력줄·원고지 + 자체 한글 키보드 ----------
-   휴대폰 키보드를 띄우지 않고 아래 자체 자음·모음 키보드로 쓴다.
+   휴대폰 키보드를 띄우지 않고 아래 자체 키보드로 쓴다. 자판은
+   자음·모음 분리 자판과 평소 쓰는 두벌식 자판 두 벌이 있고,
+   아래 기능 줄의 전환 키로 골라 쓰며 선택은 저장돼 유지된다.
    받침 조합(ㄱ+ㅏ+ㅂ=갑), 띄어쓰기·새 문단(들여쓰기), 숫자 두 자리
    한 칸, 물음표·느낌표 뒤 한 칸 비우기, 마침표·쉼표 뒤 안 비우기,
    줄 끝 부호는 마지막 칸 글자와 함께 쓰는 원고지 규칙을 자동 적용한다.
@@ -5409,6 +5444,14 @@ function defaultWriteState(q){
     cursor:1,comp:null,kb:"ko",cols:20,lastDigit:-1}]};
 }
 var activeWriteEditor=null;
+/* 자판 선택(자음·모음 분리 / 두벌식)은 기기에 저장해 다음에
+   쓰기 문제를 열 때도 고른 자판 그대로 나온다 */
+var KB_LAYOUT_KEY="solpik-kb-layout";
+var kbLayout="sep";
+try{if(localStorage.getItem(KB_LAYOUT_KEY)==="dubeol")kbLayout="dubeol";}catch(e){}
+function saveKbLayout(){
+  try{localStorage.setItem(KB_LAYOUT_KEY,kbLayout);}catch(e){}
+}
 function createWriteEditor(root,q,state,onChange){
   var isLine=q.qno<=52;
   var nCells=isLine?60:q.input.cells;
@@ -5421,6 +5464,17 @@ function createWriteEditor(root,q,state,onChange){
   if(typeof state.active!=="number"||state.active<0||state.active>=state.parts.length)
     state.active=0;
   var readonly=false;
+  /* 키보드 선택: 자음·모음 자판과 두벌식 자판 중 고르는 메뉴.
+     53·54는 버튼 줄 왼쪽에 따로 두고, 51·52는 안내 줄 오른쪽에 둔다 */
+  var kbSelectHtml='<div class="wr-kbselect-wrap">'+
+    '<button type="button" class="wr-upbtn wr-kbselect-btn" '+
+    'aria-haspopup="true" aria-expanded="false">키보드 선택 ▾</button>'+
+    '<div class="wr-kbmenu" role="menu">'+
+    '<button type="button" data-layout="sep"><span class="chk"></span>'+
+    '<span>자음·모음 자판<small>자음 줄·모음 줄로 나뉜 자판</small></span></button>'+
+    '<button type="button" data-layout="dubeol"><span class="chk"></span>'+
+    '<span>두벌식 자판<small>평소 쓰는 키보드 배열</small></span></button>'+
+    '</div></div>';
   root.innerHTML=
     '<div class="wr">'+
     '<div class="wr-head"><span><span class="wr-count"></span> '+
@@ -5438,17 +5492,22 @@ function createWriteEditor(root,q,state,onChange){
     '<div class="wr-tools"><span class="wr-hint">'+
     (isLine?"입력줄을 눌러 고르고, 아래 키보드로 한 문장씩 쓰세요"
            :"원고지 규칙이 자동으로 적용돼요")+'</span>'+
-    (isLine?"":'<span class="wr-cols"><button type="button" class="wr-colbtn" data-cols="10">한 줄 10칸</button>'+
+    (isLine?kbSelectHtml:'<span class="wr-cols"><button type="button" class="wr-colbtn" data-cols="10">한 줄 10칸</button>'+
     '<button type="button" class="wr-colbtn" data-cols="20">한 줄 20칸</button></span>')+
     '</div>'+
-    (isLine?"":'<div class="wr-up">'+
+    /* 버튼 줄: 왼쪽 키보드 선택, 오른쪽 붙여넣기·TXT 파일 올리기 묶음.
+       키보드 돌아가기는 붙여넣기 칸이 열렸을 때 그 칸 안에 둔다 */
+    (isLine?"":'<div class="wr-up">'+kbSelectHtml+
+      '<span class="wr-up-group">'+
       '<button type="button" class="wr-upbtn wr-paste-btn">붙여넣기</button>'+
       '<button type="button" class="wr-upbtn wr-file-btn">TXT 파일 올리기</button>'+
-      '<button type="button" class="wr-upbtn wr-kb-btn">키보드 돌아가기</button>'+
+      '</span>'+
       '<input type="file" class="wr-file" accept=".txt,text/plain" hidden></div>'+
       '<div class="wr-paste"><textarea class="wr-paste-text" inputmode="none" '+
       'placeholder="다른 곳에서 쓴 답안을 여기에 붙여넣으세요"></textarea>'+
-      '<div class="wr-up"><button type="button" class="wr-upbtn wr-paste-fill">원고지에 채우기</button></div></div>')+
+      '<div class="wr-up wr-paste-actions">'+
+      '<button type="button" class="wr-upbtn wr-kb-btn">키보드 돌아가기</button>'+
+      '<button type="button" class="wr-upbtn wr-paste-fill">원고지에 채우기</button></div></div>')+
     '<div class="wr-kb"></div></div>';
   var wrap=root.querySelector(".wr");
   var gridEl=root.querySelector(".wr-grid");
@@ -5483,6 +5542,46 @@ function createWriteEditor(root,q,state,onChange){
     p.cells=Array(nCells).fill("");p.comp=null;p.lastDigit=-1;
     p.cursor=isLine?0:1;render();onChange();
   });
+  /* 키보드 선택 메뉴: 두 자판 중 고르면 저장돼 다음에도 유지된다 */
+  var kbSelectWrap=root.querySelector(".wr-kbselect-wrap");
+  var kbSelectBtn=root.querySelector(".wr-kbselect-btn");
+  var kbMenu=root.querySelector(".wr-kbmenu");
+  function syncKbMenu(){
+    if(!kbMenu)return;
+    kbMenu.querySelectorAll("button[data-layout]").forEach(function(b){
+      var sel=b.dataset.layout===kbLayout;
+      b.classList.toggle("sel",sel);
+      b.querySelector(".chk").textContent=sel?"✓":"";
+    });
+  }
+  function closeKbMenu(){
+    if(kbMenu)kbMenu.classList.remove("on");
+    if(kbSelectBtn)kbSelectBtn.setAttribute("aria-expanded","false");
+  }
+  if(kbSelectBtn&&kbMenu){
+    kbSelectBtn.addEventListener("click",function(){
+      if(readonly)return;
+      syncKbMenu();
+      var on=kbMenu.classList.toggle("on");
+      kbSelectBtn.setAttribute("aria-expanded",on?"true":"false");
+      kbSelectBtn.blur();
+    });
+    kbMenu.querySelectorAll("button[data-layout]").forEach(function(b){
+      b.addEventListener("click",function(){
+        if(readonly)return;
+        kbLayout=b.dataset.layout==="dubeol"?"dubeol":"sep";
+        saveKbLayout();kbShift=false;part().kb="ko";
+        closeKbMenu();render();onChange();
+        toast(kbLayout==="dubeol"
+          ?"두벌식 자판으로 바꿨어요. 쌍자음은 ⇧를 눌러요"
+          :"자음·모음 자판으로 바꿨어요");
+      });
+    });
+    document.addEventListener("click",function(e){
+      if(kbMenu.classList.contains("on")&&
+         kbSelectWrap&&!kbSelectWrap.contains(e.target))closeKbMenu();
+    });
+  }
   function part(){return state.parts[state.active];}
   function cols(p){return isLine?999:(p.cols||20);}
   function lastIndex(p){
@@ -5643,39 +5742,88 @@ function createWriteEditor(root,q,state,onChange){
     b.addEventListener("click",function(){fn();b.blur();});
     return b;
   }
-  var kbMode=null;
+  var kbMode=null,kbShift=false;
   function renderKb(){
-    var mode=part().kb||"ko";
-    if(mode===kbMode&&kbEl.children.length){
+    /* mode: sep(자음·모음 분리) · dubeol(두벌식) · num(숫자·기호) */
+    var mode=part().kb==="num"?"num":kbLayout;
+    var modeKey=mode+(kbShift&&mode==="dubeol"?":shift":"");
+    if(modeKey===kbMode&&kbEl.children.length){
       kbEl.querySelectorAll(".wr-key").forEach(function(b){b.disabled=readonly;});
       return;
     }
-    kbMode=mode;kbEl.innerHTML="";
-    var rows=mode==="ko"?[
-      {keys:"ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅ".split(""),type:"c"},
-      {keys:"ㅆㅇㅈㅉㅊㅋㅌㅍㅎ".split(""),type:"c"},
-      {keys:"ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅛ".split(""),type:"v"},
-      {keys:"ㅜㅠㅡㅣ.,?!".split(""),type:"v"}
-    ]:[
-      {keys:"1234567890".split(""),type:"s"},
-      {keys:"%.,?!():;".split(""),type:"s"},
-      {keys:"-'\"/―·…".split(""),type:"s"}
-    ];
-    rows.forEach(function(r){
-      var row=document.createElement("div");row.className="wr-row";
-      r.keys.forEach(function(k){
-        var isSym=r.type==="s"||".,?!".indexOf(k)>=0;
-        row.appendChild(keyBtn(k,"wr-key"+(r.type==="v"&&!isSym?" vowel":""),function(){
-          if(isSym)inputSymbol(k);
-          else if(r.type==="c")inputConsonant(k);
-          else inputVowel(k);
-        }));
+    kbMode=modeKey;kbEl.innerHTML="";
+    if(mode==="dubeol"){
+      /* 평소 쓰는 두벌식 배열 그대로: 왼쪽 자음, 오른쪽 모음.
+         쌍자음(ㄲㄸㅃㅆㅉ)과 ㅒ·ㅖ는 키 위에 작게 보여주고
+         ⇧를 한 번 누른 뒤 그 키를 누르면 입력된다 */
+      var dRows=[
+        [["ㅂ","c","ㅃ"],["ㅈ","c","ㅉ"],["ㄷ","c","ㄸ"],["ㄱ","c","ㄲ"],
+         ["ㅅ","c","ㅆ"],["ㅛ","v"],["ㅕ","v"],["ㅑ","v"],
+         ["ㅐ","v","ㅒ"],["ㅔ","v","ㅖ"]],
+        [null,["ㅁ","c"],["ㄴ","c"],["ㅇ","c"],["ㄹ","c"],["ㅎ","c"],
+         ["ㅗ","v"],["ㅓ","v"],["ㅏ","v"],["ㅣ","v"],null],
+        [["⇧","shift"],["ㅋ","c"],["ㅌ","c"],["ㅊ","c"],["ㅍ","c"],
+         ["ㅠ","v"],["ㅜ","v"],["ㅡ","v"],[".","s"],[",","s"]]
+      ];
+      dRows.forEach(function(r){
+        var row=document.createElement("div");row.className="wr-row";
+        r.forEach(function(item){
+          if(!item){
+            var sp=document.createElement("div");
+            sp.className="wr-spacer";row.appendChild(sp);return;
+          }
+          var ch=item[0],type=item[1],alt=item[2];
+          if(type==="shift"){
+            var sb=keyBtn("⇧","wr-key fn shift"+(kbShift?" shift-on":""),
+              function(){kbShift=!kbShift;render();});
+            sb.setAttribute("aria-label","쌍자음과 ㅒ·ㅖ 입력");
+            sb.setAttribute("aria-pressed",kbShift?"true":"false");
+            row.appendChild(sb);return;
+          }
+          var main=(kbShift&&alt)?alt:ch;
+          var b=keyBtn(main,"wr-key"+(type==="v"?" vowel":""),function(){
+            if(type==="c")inputConsonant(main);
+            else if(type==="v")inputVowel(main);
+            else inputSymbol(main);
+            if(kbShift){kbShift=false;render();}
+          });
+          if(alt){
+            var s=document.createElement("span");
+            s.className="wr-alt";s.textContent=kbShift?ch:alt;
+            b.appendChild(s);
+          }
+          row.appendChild(b);
+        });
+        kbEl.appendChild(row);
       });
-      kbEl.appendChild(row);
-    });
+    }else{
+      var rows=mode==="sep"?[
+        {keys:"ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅ".split(""),type:"c"},
+        {keys:"ㅆㅇㅈㅉㅊㅋㅌㅍㅎ".split(""),type:"c"},
+        {keys:"ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅛ".split(""),type:"v"},
+        {keys:"ㅜㅠㅡㅣ.,?!".split(""),type:"v"}
+      ]:[
+        {keys:"1234567890".split(""),type:"s"},
+        {keys:"%.,?!():;".split(""),type:"s"},
+        {keys:"-'\"/―·…".split(""),type:"s"}
+      ];
+      rows.forEach(function(r){
+        var row=document.createElement("div");row.className="wr-row";
+        r.keys.forEach(function(k){
+          var isSym=r.type==="s"||".,?!".indexOf(k)>=0;
+          row.appendChild(keyBtn(k,"wr-key"+(r.type==="v"&&!isSym?" vowel":""),function(){
+            if(isSym)inputSymbol(k);
+            else if(r.type==="c")inputConsonant(k);
+            else inputVowel(k);
+          }));
+        });
+        kbEl.appendChild(row);
+      });
+    }
     var fnRow=document.createElement("div");fnRow.className="wr-row";
-    fnRow.appendChild(keyBtn(mode==="ko"?"123":"한글","wr-key fn",function(){
-      part().kb=mode==="ko"?"num":"ko";render();onChange();
+    fnRow.appendChild(keyBtn(mode==="num"?"한글":"123","wr-key fn",function(){
+      kbShift=false;
+      part().kb=mode==="num"?"ko":"num";render();onChange();
     }));
     fnRow.appendChild(keyBtn("띄어쓰기","wr-key fn wide",space));
     fnRow.appendChild(keyBtn(isLine?"다음 빈칸":"새 문단","wr-key fn",enter));
@@ -5708,9 +5856,10 @@ function createWriteEditor(root,q,state,onChange){
     }
   }
   /* 원고지 보이는 행 수 맞추기(휴대폰): 위에 글자 수 표시가
-     나오고 아래에 자체 키보드 전체(5줄)와 확인하기가 한 화면에
+     나오고 아래에 자체 키보드 전체(자음·모음 5줄·두벌식 4줄)와
+     확인하기가 한 화면에
      다 보이는 것을 기준으로, 상단 바·글자 수 표시·진행 막대·
-     10칸/20칸·붙여넣기/TXT/키보드 돌아가기·키보드·확인하기의
+     10칸/20칸·키보드 선택/붙여넣기/TXT·키보드·확인하기의
      실제 높이를 재서 남는 높이를 원고지가 받게 한다. 휴대폰
      높이가 달라도(회전·주소창 표시 변화 포함) 이 기준이 유지되고,
      원고지 높이는 반 행이 잘리지 않게 전체 행 단위로 내린다.
