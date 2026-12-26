@@ -471,20 +471,28 @@ h1,h2,h3,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;word-b
 .sheet-body .sub{margin:0;color:var(--muted);font-size:.135rem;font-weight:500;line-height:1.55}
 .sheet-page{display:none}
 .sheet-page.on{display:block}
-/* 1/3 진단: '쓰기 포함해서 보겠습니까?' 예/아니오 */
-.mock-ask{margin:0;font-size:.2rem;font-weight:900;line-height:1.4;word-break:keep-all}
-.mock-yn{display:grid;grid-template-columns:1fr 1fr;gap:.1rem;margin-top:.16rem}
-.mock-yn-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.03rem;
-  min-height:.86rem;border-radius:.16rem;padding:.12rem .08rem;background:#fff;
-  border:.02rem solid var(--line);box-shadow:0 .04rem 0 var(--line)}
-.mock-yn-btn b{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;font-size:.24rem;line-height:1.2}
-.mock-yn-btn small{color:var(--muted);font-size:.125rem;font-weight:800;line-height:1.45;text-align:center}
-.mock-yn-btn.yes{background:var(--green);border-color:var(--green);color:#fff;
-  box-shadow:0 .04rem 0 var(--green-d)}
-.mock-yn-btn.yes small{color:#fff;opacity:.92}
-.mock-yn-btn:active{transform:translateY(.03rem);box-shadow:0 .01rem 0 var(--line)}
-.mock-yn-btn.yes:active{box-shadow:0 .01rem 0 var(--green-d)}
-.mock-yn-btn:focus-visible{outline:.03rem solid var(--blue);outline-offset:.02rem}
+/* 1/3 모의고사: 예/아니오 단계 없이 처음부터 두 버튼으로 바로 고른다.
+   홈 오늘의 학습 카드(진단 전)와 모의 화면 카드에 같은 버튼을 둔다 */
+#btn-start-today[hidden],.mock-choice-btns[hidden]{display:none}
+.mock-choice-btns{display:grid;grid-template-columns:1fr 1fr;gap:.1rem}
+.mock-choice-btn{flex-direction:column;gap:.03rem;min-height:.74rem;
+  padding:.1rem .08rem;line-height:1.3;word-break:keep-all}
+.mock-choice-btn b{font-weight:400;font-size:.175rem;line-height:1.3}
+.mock-choice-btn small{font-family:"Noto Sans KR",system-ui,sans-serif;
+  font-size:.115rem;font-weight:800;letter-spacing:0;opacity:.92;line-height:1.4}
+.mock-choice-btn.exclude,.mock-mini-btn.exclude{background:#fff;color:var(--green-d);
+  border:.02rem solid var(--green);box-shadow:0 .04rem 0 var(--green-bg)}
+.mock-choice-btn.exclude:active,.mock-mini-btn.exclude:active{box-shadow:0 .01rem 0 var(--green-bg)}
+.mock-choice-btn:disabled,.mock-mini-btn:disabled{background:#e7e2f2;color:#a79fc0;
+  border-color:#cfc6e4;box-shadow:0 .04rem 0 #cfc6e4;cursor:default}
+.mock-choice-btn:focus-visible,.mock-mini-btn:focus-visible{
+  outline:.03rem solid var(--blue);outline-offset:.02rem}
+.mock-card-btns{display:grid;grid-template-columns:1fr;gap:.07rem;margin-top:.1rem}
+.mock-mini-btn{flex-direction:column;gap:.01rem;min-height:.52rem;
+  padding:.07rem .06rem;font-size:.14rem;line-height:1.3;word-break:keep-all}
+.mock-mini-btn b{font-weight:400}
+.mock-mini-btn small{font-family:"Noto Sans KR",system-ui,sans-serif;
+  font-size:.11rem;font-weight:800;letter-spacing:0;opacity:.92}
 
 /* bottom nav */
 .bottomnav{position:fixed;left:0;right:0;margin:0 auto;bottom:0;width:100%;max-width:4.8rem;z-index:44;
@@ -2243,6 +2251,10 @@ body.write-open .wr-up-group .wr-upbtn{height:24px;padding:0 9px}
 .wr-kbmenu small{display:block;margin-top:1px;color:var(--muted);
   font-size:11px;font-weight:700}
 .wr-cell.wr-filler{cursor:default}
+/* 홈 시작 버튼의 고정 높이 규칙이 두 줄짜리 쓰기 포함/빼기 버튼을
+   자르지 않게, 이 버튼만 내용 높이로 둔다 */
+#view-home .mock-choice-btn{height:auto;max-height:none;min-height:.72rem;
+  padding:.09rem .07rem}
 </style>
 </head>
 <body>
@@ -2293,7 +2305,15 @@ body.write-open .wr-up-group .wr-upbtn{height:24px;padding:0 9px}
         </div>
         <p class="today-lesson" id="today-lesson"></p>
         <div class="gbar"><i id="goal-fill"></i></div>
-        <button class="btn btn-start" id="btn-start-today" data-i18n="start">학습 시작하기</button>
+        <button class="btn btn-start" id="btn-start-today" data-i18n="start" hidden>학습 시작하기</button>
+        <div class="mock-choice-btns" id="mock-choice-btns">
+          <button type="button" class="btn mock-choice-btn" id="btn-mock-include">
+            <b>1/3 모의고사 쓰기 포함</b><small>듣기 15 · 읽기 15 · 쓰기 2 · 모두 32문항</small>
+          </button>
+          <button type="button" class="btn mock-choice-btn exclude" id="btn-mock-exclude">
+            <b>1/3 모의고사 쓰기 빼기</b><small>듣기 15 · 읽기 15 · 모두 30문항</small>
+          </button>
+        </div>
       </div>
     </section>
     <div class="path" id="path-mini"></div>
@@ -2367,8 +2387,17 @@ body.write-open .wr-up-group .wr-upbtn{height:24px;padding:0 9px}
       <div><h2 data-i18n="mock">모의고사</h2><p>실전은 총 300점 만점. 목표 급수 구간을 먼저 확보하는 게 비결이에요.</p></div>
     </div>
     <div class="mock-cards">
-      <button type="button" class="mock-card mock-card-btn" id="mock-card-half"><img data-img="piki-green" alt=""><b>1/3 진단 모의고사</b>
-        <span id="mock-card-sub">듣기 15 · 읽기 15 · 쓰기 선택<br>쓰기 포함 32문항 · 쓰기 빼고 30문항</span><span class="pill g" id="mock-half-pill">진단 · 시작하기</span></button>
+      <div class="mock-card" id="mock-card-half"><img data-img="piki-green" alt=""><b>1/3 진단 모의고사</b>
+        <span id="mock-card-sub">듣기 15 · 읽기 15 · 쓰기 선택<br>쓰기 포함 32문항 · 쓰기 빼고 30문항</span>
+        <div class="mock-card-btns">
+          <button type="button" class="btn mock-mini-btn" id="btn-mock-include-card">
+            <b>1/3 모의고사 쓰기 포함</b><small>모두 32문항</small>
+          </button>
+          <button type="button" class="btn mock-mini-btn exclude" id="btn-mock-exclude-card">
+            <b>1/3 모의고사 쓰기 빼기</b><small>모두 30문항</small>
+          </button>
+        </div>
+        <span class="pill g" id="mock-half-pill">진단 · 시작하기</span></div>
       <div class="mock-card"><img data-img="piki-yellow" alt=""><b>실전 모의고사</b>
         <span>듣기·읽기 300문항<br>실전 점검 · 기준 재설정</span><span class="pill b">실전</span></div>
     </div>
@@ -2534,19 +2563,6 @@ body.write-open .wr-up-group .wr-upbtn{height:24px;padding:0 9px}
           <div class="step"><div class="sn" style="background:var(--blue)">✓</div><div><b>행정·지도 업무 효율화</b><span>듣기·읽기를 자동 채점하고, 학습 데이터가 쌓여 커리큘럼 개편에 활용해요.</span></div></div>
         </div>
         <p class="sub" style="margin-top:.12rem">대학 커리큘럼 보유 여부에 따라 개인별 학습 또는 커리큘럼 연동으로 진행하며, 계약 후 14일 이내 오픈을 목표로 해요.</p>
-      </section>
-
-      <section class="sheet-page" data-page="mock-choice" data-title="1/3 진단 모의고사">
-        <p class="mock-ask">쓰기 포함해서 보겠습니까?</p>
-        <p class="sub" style="margin-top:.06rem">듣기 15 · 읽기 15는 그대로예요. 예를 누르면 뒤에 쓰기 2문제가 붙고, 아니오를 누르면 쓰기 문제가 빠져요.</p>
-        <div class="mock-yn">
-          <button type="button" class="mock-yn-btn yes" id="btn-mock-yes">
-            <b>예</b><small>쓰기 포함<br>모두 32문항</small>
-          </button>
-          <button type="button" class="mock-yn-btn" id="btn-mock-no">
-            <b>아니오</b><small>쓰기 빼고<br>모두 30문항</small>
-          </button>
-        </div>
       </section>
 
       <section class="sheet-page" data-page="report-q" data-title="문항 보기">
@@ -3384,7 +3400,7 @@ function renderStats(){
   var lq=lessonQuizRef();
   var done=(lq&&lq.lesson===Math.min(S.lesson,93))
     ?Math.min(lq.results.filter(Boolean).length,10):0;
-  var sb=$("#btn-start-today");
+  var sb=$("#btn-start-today"),mc=$("#mock-choice-btns");
   if(!diagDone()){
     /* 진단 전에는 홈 목표·시작 버튼도 진단 모의고사 기준이다 */
     var mq=mockQuizRef();
@@ -3393,8 +3409,13 @@ function renderStats(){
     $("#goal-text").textContent=mdone+" / "+(mq?mtotal:"30·32")+" "+t("questions");
     $("#goal-fill").style.width=(mdone/mtotal*100)+"%";
     $("#goal-sub").textContent=t("todayGoal");
-    if(sb)sb.textContent=mockInProgress()?mockLabel("resume"):mockLabel("diag");
+    /* 진단 전에는 시작 버튼 하나가 아니라 쓰기 포함/빼기 두 버튼이
+       처음부터 보이고, 누르면 바로 그 구성으로 시작한다 */
+    if(sb)sb.hidden=true;
+    if(mc)mc.hidden=false;
   }else{
+    if(sb)sb.hidden=false;
+    if(mc)mc.hidden=true;
     $("#goal-text").textContent=done+" / 10 "+t("questions");
     $("#goal-fill").style.width=(done*10)+"%";
     $("#goal-sub").textContent=done>=10?t("goalDone"):t("todayGoal");
@@ -3409,6 +3430,7 @@ function renderStats(){
     ?(MOCK_LABEL.resumeShort[S.lang]||MOCK_LABEL.resumeShort.ko)
     :(S.mockReport?(MOCK_LABEL.again[S.lang]||MOCK_LABEL.again.ko)
                   :(MOCK_LABEL.diag[S.lang]||MOCK_LABEL.diag.ko));
+  renderMockChoiceButtons();
   renderTodayLesson();
   renderQuests();
   saveHistory();
@@ -4847,8 +4869,8 @@ function mockCompositionHtml(include){
 function diagDone(){return (S.mockCount||0)>0||!!S.mockReport;}
 var DIAG_TEXT={
  say:{ko:"진단 모의고사부터 시작하자!",en:"Start with the diagnostic mock!"},
- panel:{ko:"진단 모의고사를 마쳐야 차시 학습이 열려요. 듣기 15 · 읽기 15에 쓰기 2를 포함할지 골라요. 쓰기 포함 32문항, 쓰기 빼고 30문항이에요.",
-   en:"Finish the diagnostic mock to unlock lessons. Listening 15 · Reading 15, plus Writing 2 if you choose — 32 questions with writing, 30 without."},
+ panel:{ko:"진단 모의고사를 마쳐야 차시 학습이 열려요. 아래 버튼에서 쓰기 포함(32문항)이나 쓰기 빼기(30문항)를 골라 바로 시작해요.",
+   en:"Finish the diagnostic mock to unlock lessons. Pick a button below to start right away — 32 questions with writing, 30 without."},
  panelInclude:{ko:"진단 모의고사를 마쳐야 차시 학습이 열려요. 듣기 15 · 읽기 15 · 쓰기 2, 모두 32문항이에요.",
    en:"Finish the diagnostic mock to unlock lessons. Listening 15 · Reading 15 · Writing 2 — 32 questions."},
  panelExclude:{ko:"진단 모의고사를 마쳐야 차시 학습이 열려요. 듣기 15 · 읽기 15, 모두 30문항이에요. (쓰기 빼고)",
@@ -4930,15 +4952,40 @@ function buildMockQuiz(includeWriting){
   });
   return quiz;
 }
-/* 진단 시작 입구: 풀다 만 진단이 있으면 고른 구성 그대로 이어지고,
-   새로 시작할 때만 '쓰기 포함해서 보겠습니까?' 예/아니오를 묻는다 */
+/* 진단 시작 입구: 풀다 만 진단이 있으면 고른 구성 그대로 이어진다.
+   새로 시작할 때는 예/아니오를 묻지 않고, 쓰기 포함/빼기 두 버튼이
+   있는 화면으로 간다 — 진단 전에는 홈 오늘의 학습 카드,
+   진단을 마친 뒤 다시 볼 때는 모의 화면 카드다 */
 function startMock(){
   var mq=mockQuizRef();
   if(mq&&!mq.finished){beginMock();return;}
-  openMockChoice();
+  if(!diagDone()){
+    show("home");renderStats();
+    var b=$("#btn-mock-include");
+    if(b)b.focus({preventScroll:true});
+    return;
+  }
+  show("mock");renderStats();
 }
-function openMockChoice(){
-  openSheet("mock-choice");
+/* 두 버튼 상태: 풀다 만 진단이 있으면 고른 구성 버튼만 '이어하기'로
+   살아 있고, 다른 구성 버튼은 그 진단을 마칠 때까지 눌리지 않는다 */
+function renderMockChoiceButtons(){
+  var inProg=mockInProgress();
+  var inc=inProg?mockIncludeWriting(mockQuizRef()):null;
+  [["#btn-mock-include",true],["#btn-mock-exclude",false],
+   ["#btn-mock-include-card",true],["#btn-mock-exclude-card",false]
+  ].forEach(function(pair){
+    var b=$(pair[0]);if(!b)return;
+    var chosen=inProg&&inc===pair[1];
+    b.disabled=inProg&&!chosen;
+    var base=S.lang==="en"
+      ?(pair[1]?"One-third mock · with writing":"One-third mock · no writing")
+      :(pair[1]?"1/3 모의고사 쓰기 포함":"1/3 모의고사 쓰기 빼기");
+    var label=base+(chosen?(S.lang==="en"?" · Continue":" · 이어하기"):"");
+    var bold=b.querySelector("b");
+    if(bold)bold.textContent=label;
+    b.setAttribute("aria-label",label);
+  });
 }
 function beginMock(includeWriting){
   closeSheet();
@@ -7114,12 +7161,13 @@ $("#btn-result-home").addEventListener("click",function(){
   else show("home");
 });
 $("#btn-start-today").addEventListener("click",function(){SFX.click();startQuiz()});
-$("#mock-card-half").addEventListener("click",function(){SFX.click();startMock()});
-$("#btn-mock-yes").addEventListener("click",function(){
-  SFX.click();beginMock(true);
-});
-$("#btn-mock-no").addEventListener("click",function(){
-  SFX.click();beginMock(false);
+/* 쓰기 포함/빼기 버튼은 누르면 묻지 않고 바로 그 구성으로 시작한다.
+   풀다 만 진단이 있으면 beginMock이 그 구성을 그대로 이어간다 */
+[["#btn-mock-include",true],["#btn-mock-exclude",false],
+ ["#btn-mock-include-card",true],["#btn-mock-exclude-card",false]
+].forEach(function(pair){
+  var b=$(pair[0]);if(!b)return;
+  b.addEventListener("click",function(){SFX.click();beginMock(pair[1]);});
 });
 
 /* ---------- report ---------- */
