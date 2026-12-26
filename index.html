@@ -475,11 +475,9 @@ h1,h2,h3,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;word-b
    홈 오늘의 학습 카드(진단 전)와 모의 화면 카드에 같은 버튼을 둔다 */
 #btn-start-today[hidden],.mock-choice-btns[hidden]{display:none}
 .mock-choice-btns{display:grid;grid-template-columns:1fr 1fr;gap:.1rem}
-.mock-choice-btn{flex-direction:column;gap:.03rem;min-height:.74rem;
+.mock-choice-btn{min-height:.58rem;
   padding:.1rem .08rem;line-height:1.3;word-break:keep-all}
-.mock-choice-btn b{font-weight:400;font-size:.175rem;line-height:1.3}
-.mock-choice-btn small{font-family:"Noto Sans KR",system-ui,sans-serif;
-  font-size:.115rem;font-weight:800;letter-spacing:0;opacity:.92;line-height:1.4}
+.mock-choice-btn b{font-weight:400;font-size:.155rem;line-height:1.3}
 .mock-choice-btn.exclude,.mock-mini-btn.exclude{background:#fff;color:var(--green-d);
   border:.02rem solid var(--green);box-shadow:0 .04rem 0 var(--green-bg)}
 .mock-choice-btn.exclude:active,.mock-mini-btn.exclude:active{box-shadow:0 .01rem 0 var(--green-bg)}
@@ -488,11 +486,9 @@ h1,h2,h3,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;word-b
 .mock-choice-btn:focus-visible,.mock-mini-btn:focus-visible{
   outline:.03rem solid var(--blue);outline-offset:.02rem}
 .mock-card-btns{display:grid;grid-template-columns:1fr;gap:.07rem;margin-top:.1rem}
-.mock-mini-btn{flex-direction:column;gap:.01rem;min-height:.52rem;
+.mock-mini-btn{min-height:.48rem;
   padding:.07rem .06rem;font-size:.14rem;line-height:1.3;word-break:keep-all}
 .mock-mini-btn b{font-weight:400}
-.mock-mini-btn small{font-family:"Noto Sans KR",system-ui,sans-serif;
-  font-size:.11rem;font-weight:800;letter-spacing:0;opacity:.92}
 
 /* bottom nav */
 .bottomnav{position:fixed;left:0;right:0;margin:0 auto;bottom:0;width:100%;max-width:4.8rem;z-index:44;
@@ -2251,9 +2247,9 @@ body.write-open .wr-up-group .wr-upbtn{height:24px;padding:0 9px}
 .wr-kbmenu small{display:block;margin-top:1px;color:var(--muted);
   font-size:11px;font-weight:700}
 .wr-cell.wr-filler{cursor:default}
-/* 홈 시작 버튼의 고정 높이 규칙이 두 줄짜리 쓰기 포함/빼기 버튼을
+/* 홈 시작 버튼의 고정 높이 규칙이 쓰기 포함/빼기 버튼을
    자르지 않게, 이 버튼만 내용 높이로 둔다 */
-#view-home .mock-choice-btn{height:auto;max-height:none;min-height:.72rem;
+#view-home .mock-choice-btn{height:auto;max-height:none;min-height:.58rem;
   padding:.09rem .07rem}
 </style>
 </head>
@@ -2308,10 +2304,10 @@ body.write-open .wr-up-group .wr-upbtn{height:24px;padding:0 9px}
         <button class="btn btn-start" id="btn-start-today" data-i18n="start" hidden>학습 시작하기</button>
         <div class="mock-choice-btns" id="mock-choice-btns">
           <button type="button" class="btn mock-choice-btn" id="btn-mock-include">
-            <b>1/3 모의고사 쓰기 포함</b><small>듣기 15 · 읽기 15 · 쓰기 2 · 모두 32문항</small>
+            <b>쓰기 포함 시작하기</b>
           </button>
           <button type="button" class="btn mock-choice-btn exclude" id="btn-mock-exclude">
-            <b>1/3 모의고사 쓰기 빼기</b><small>듣기 15 · 읽기 15 · 모두 30문항</small>
+            <b>쓰기 빼고 시작하기</b>
           </button>
         </div>
       </div>
@@ -2388,16 +2384,14 @@ body.write-open .wr-up-group .wr-upbtn{height:24px;padding:0 9px}
     </div>
     <div class="mock-cards">
       <div class="mock-card" id="mock-card-half"><img data-img="piki-green" alt=""><b>1/3 진단 모의고사</b>
-        <span id="mock-card-sub">듣기 15 · 읽기 15 · 쓰기 선택<br>쓰기 포함 32문항 · 쓰기 빼고 30문항</span>
         <div class="mock-card-btns">
           <button type="button" class="btn mock-mini-btn" id="btn-mock-include-card">
-            <b>1/3 모의고사 쓰기 포함</b><small>모두 32문항</small>
+            <b>쓰기 포함 시작하기</b>
           </button>
           <button type="button" class="btn mock-mini-btn exclude" id="btn-mock-exclude-card">
-            <b>1/3 모의고사 쓰기 빼기</b><small>모두 30문항</small>
+            <b>쓰기 빼고 시작하기</b>
           </button>
-        </div>
-        <span class="pill g" id="mock-half-pill">진단 · 시작하기</span></div>
+        </div></div>
       <div class="mock-card"><img data-img="piki-yellow" alt=""><b>실전 모의고사</b>
         <span>듣기·읽기 300문항<br>실전 점검 · 기준 재설정</span><span class="pill b">실전</span></div>
     </div>
@@ -3421,15 +3415,6 @@ function renderStats(){
     $("#goal-sub").textContent=done>=10?t("goalDone"):t("todayGoal");
     if(sb)sb.textContent=quizInProgress()?(RESUME_LABEL[S.lang]||RESUME_LABEL.ko):t("start");
   }
-  var msub=$("#mock-card-sub");
-  if(msub)msub.innerHTML=mockInProgress()
-    ?mockCompositionHtml(mockIncludeWriting(mockQuizRef()))
-    :"듣기 15 · 읽기 15 · 쓰기 선택<br>쓰기 포함 32문항 · 쓰기 빼고 30문항";
-  var mp=$("#mock-half-pill");
-  if(mp)mp.textContent=mockInProgress()
-    ?(MOCK_LABEL.resumeShort[S.lang]||MOCK_LABEL.resumeShort.ko)
-    :(S.mockReport?(MOCK_LABEL.again[S.lang]||MOCK_LABEL.again.ko)
-                  :(MOCK_LABEL.diag[S.lang]||MOCK_LABEL.diag.ko));
   renderMockChoiceButtons();
   renderTodayLesson();
   renderQuests();
@@ -3492,10 +3477,10 @@ function renderTodayLesson(){
     if($("#pill-min"))$("#pill-min").textContent=mq0
       ?t("pillMin").replace("10",String(quizTotal(mq0)))
       :(S.lang==="ko"?"30·32문항":"30·32 Qs");
-    el.textContent=mInc===null?diagText("panel")
-      :diagText(mInc?"panelInclude":"panelExclude");
+    el.textContent="";el.style.display="none";
     return;
   }
+  el.style.display="";
   if($("#pill-min"))$("#pill-min").textContent=t("pillMin");
   if($("#pill-write"))$("#pill-write").style.display="";
   var n=Math.min(S.lesson,93);
@@ -4837,9 +4822,6 @@ var MOCK_LABEL={
  start:{ko:"1/3 진단 모의고사 시작하기 · 듣기 15 · 읽기 15 · 쓰기 선택",
    en:"Start the one-third mock · Listening 15 · Reading 15 · Writing optional"},
  resume:{ko:"1/3 진단 모의고사 이어하기",en:"Continue the one-third mock"},
- resumeShort:{ko:"진단 · 이어하기",en:"Diagnostic · Continue"},
- again:{ko:"진단 · 다시 보기",en:"Diagnostic · Retake"},
- diag:{ko:"진단 · 시작하기",en:"Diagnostic · Start"},
  title:{ko:"1/3 진단 모의고사",en:"One-third mock exam"},
  done:{ko:"1/3 진단 모의고사 완료!",en:"One-third mock complete!"},
  report:{ko:"1/3 진단 모의고사 리포트",en:"One-third mock report"},
@@ -4859,22 +4841,11 @@ function mockIncludeWriting(x){
   return true;
 }
 function mockSubLabel(include){return mockLabel(include?"sub":"subNoWrite");}
-function mockCompositionHtml(include){
-  return include
-    ?"듣기 15 · 읽기 15 · 쓰기 2<br>모두 32문항 · 기준 설정"
-    :"듣기 15 · 읽기 15<br>모두 30문항 · 쓰기 빼고 · 기준 설정";
-}
 /* 시작 위치: 처음 시작과 학습 초기화 후에는 1차시가 아니라
    1/3 진단 모의고사부터 시작한다. 진단을 마쳐야 차시 학습이 열린다 */
 function diagDone(){return (S.mockCount||0)>0||!!S.mockReport;}
 var DIAG_TEXT={
  say:{ko:"진단 모의고사부터 시작하자!",en:"Start with the diagnostic mock!"},
- panel:{ko:"진단 모의고사를 마쳐야 차시 학습이 열려요. 아래 버튼에서 쓰기 포함(32문항)이나 쓰기 빼기(30문항)를 골라 바로 시작해요.",
-   en:"Finish the diagnostic mock to unlock lessons. Pick a button below to start right away — 32 questions with writing, 30 without."},
- panelInclude:{ko:"진단 모의고사를 마쳐야 차시 학습이 열려요. 듣기 15 · 읽기 15 · 쓰기 2, 모두 32문항이에요.",
-   en:"Finish the diagnostic mock to unlock lessons. Listening 15 · Reading 15 · Writing 2 — 32 questions."},
- panelExclude:{ko:"진단 모의고사를 마쳐야 차시 학습이 열려요. 듣기 15 · 읽기 15, 모두 30문항이에요. (쓰기 빼고)",
-   en:"Finish the diagnostic mock to unlock lessons. Listening 15 · Reading 15 — 30 questions. (No writing)"},
  lock:{ko:"진단 모의고사를 먼저 마쳐야 차시 학습이 열려요.",
    en:"Finish the diagnostic mock first to unlock lessons."},
  next:{ko:"{n}차시 학습 시작하기",en:"Start Lesson {n}"}};
@@ -4967,8 +4938,9 @@ function startMock(){
   }
   show("mock");renderStats();
 }
-/* 두 버튼 상태: 풀다 만 진단이 있으면 고른 구성 버튼만 '이어하기'로
-   살아 있고, 다른 구성 버튼은 그 진단을 마칠 때까지 눌리지 않는다 */
+/* 두 버튼 상태: 문구는 '쓰기 포함 시작하기'/'쓰기 빼고 시작하기'만 쓴다.
+   풀다 만 진단이 있으면 고른 구성 버튼만 살아 있고, 다른 구성
+   버튼은 그 진단을 마칠 때까지 눌리지 않는다 */
 function renderMockChoiceButtons(){
   var inProg=mockInProgress();
   var inc=inProg?mockIncludeWriting(mockQuizRef()):null;
@@ -4978,10 +4950,9 @@ function renderMockChoiceButtons(){
     var b=$(pair[0]);if(!b)return;
     var chosen=inProg&&inc===pair[1];
     b.disabled=inProg&&!chosen;
-    var base=S.lang==="en"
-      ?(pair[1]?"One-third mock · with writing":"One-third mock · no writing")
-      :(pair[1]?"1/3 모의고사 쓰기 포함":"1/3 모의고사 쓰기 빼기");
-    var label=base+(chosen?(S.lang==="en"?" · Continue":" · 이어하기"):"");
+    var label=S.lang==="en"
+      ?(pair[1]?"Start with writing":"Start without writing")
+      :(pair[1]?"쓰기 포함 시작하기":"쓰기 빼고 시작하기");
     var bold=b.querySelector("b");
     if(bold)bold.textContent=label;
     b.setAttribute("aria-label",label);
