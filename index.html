@@ -471,6 +471,20 @@ h1,h2,h3,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;word-b
 .sheet-body .sub{margin:0;color:var(--muted);font-size:.135rem;font-weight:500;line-height:1.55}
 .sheet-page{display:none}
 .sheet-page.on{display:block}
+/* 1/3 진단: '쓰기 포함해서 보겠습니까?' 예/아니오 */
+.mock-ask{margin:0;font-size:.2rem;font-weight:900;line-height:1.4;word-break:keep-all}
+.mock-yn{display:grid;grid-template-columns:1fr 1fr;gap:.1rem;margin-top:.16rem}
+.mock-yn-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.03rem;
+  min-height:.86rem;border-radius:.16rem;padding:.12rem .08rem;background:#fff;
+  border:.02rem solid var(--line);box-shadow:0 .04rem 0 var(--line)}
+.mock-yn-btn b{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;font-size:.24rem;line-height:1.2}
+.mock-yn-btn small{color:var(--muted);font-size:.125rem;font-weight:800;line-height:1.45;text-align:center}
+.mock-yn-btn.yes{background:var(--green);border-color:var(--green);color:#fff;
+  box-shadow:0 .04rem 0 var(--green-d)}
+.mock-yn-btn.yes small{color:#fff;opacity:.92}
+.mock-yn-btn:active{transform:translateY(.03rem);box-shadow:0 .01rem 0 var(--line)}
+.mock-yn-btn.yes:active{box-shadow:0 .01rem 0 var(--green-d)}
+.mock-yn-btn:focus-visible{outline:.03rem solid var(--blue);outline-offset:.02rem}
 
 /* bottom nav */
 .bottomnav{position:fixed;left:0;right:0;margin:0 auto;bottom:0;width:100%;max-width:4.8rem;z-index:44;
@@ -2354,7 +2368,7 @@ body.write-open .wr-up-group .wr-upbtn{height:24px;padding:0 9px}
     </div>
     <div class="mock-cards">
       <button type="button" class="mock-card mock-card-btn" id="mock-card-half"><img data-img="piki-green" alt=""><b>1/3 진단 모의고사</b>
-        <span>듣기 15 · 읽기 15 · 쓰기 2<br>모두 32문항 · 기준 설정</span><span class="pill g" id="mock-half-pill">진단 · 시작하기</span></button>
+        <span id="mock-card-sub">듣기 15 · 읽기 15 · 쓰기 선택<br>쓰기 포함 32문항 · 쓰기 빼고 30문항</span><span class="pill g" id="mock-half-pill">진단 · 시작하기</span></button>
       <div class="mock-card"><img data-img="piki-yellow" alt=""><b>실전 모의고사</b>
         <span>듣기·읽기 300문항<br>실전 점검 · 기준 재설정</span><span class="pill b">실전</span></div>
     </div>
@@ -2419,7 +2433,7 @@ body.write-open .wr-up-group .wr-upbtn{height:24px;padding:0 9px}
     <section class="card">
       <h2>이렇게 공부해요</h2>
       <div class="steps">
-        <div class="step"><div class="sn" style="background:var(--blue)">1</div><div><b>1/3 진단 모의고사로 기준 설정</b><span>듣기 15 · 읽기 15 · 쓰기 2, 모두 32문항으로 진단해요. 홈이나 모의 화면에서 바로 시작할 수 있어요.</span></div></div>
+        <div class="step"><div class="sn" style="background:var(--blue)">1</div><div><b>1/3 진단 모의고사로 기준 설정</b><span>듣기 15 · 읽기 15에 쓰기 2를 포함할지 골라요. 쓰기 포함 32문항, 쓰기 빼고 30문항으로 진단해요.</span></div></div>
         <div class="step"><div class="sn" style="background:var(--green)">2</div><div><b>차시별 오늘의 10문항</b><span>듣기 150 · 읽기 150 · 쓰기 48, 모두 348문항으로 구성했어요. 매일 듣기 4 · 읽기 4 · 쓰기 2를 풀어요.</span></div></div>
         <div class="step"><div class="sn" style="background:var(--orange)">3</div><div><b>실전 점검으로 기준 재설정</b><span>31차시 실전 점검 결과로 구간을 조정해요.</span></div></div>
         <div class="step"><div class="sn" style="background:var(--purple)">4</div><div><b>최종 점검과 리포트</b><span>93차시 최종 모의고사로 목표 급수 도달을 검증해요.</span></div></div>
@@ -2522,6 +2536,19 @@ body.write-open .wr-up-group .wr-upbtn{height:24px;padding:0 9px}
         <p class="sub" style="margin-top:.12rem">대학 커리큘럼 보유 여부에 따라 개인별 학습 또는 커리큘럼 연동으로 진행하며, 계약 후 14일 이내 오픈을 목표로 해요.</p>
       </section>
 
+      <section class="sheet-page" data-page="mock-choice" data-title="1/3 진단 모의고사">
+        <p class="mock-ask">쓰기 포함해서 보겠습니까?</p>
+        <p class="sub" style="margin-top:.06rem">듣기 15 · 읽기 15는 그대로예요. 예를 누르면 뒤에 쓰기 2문제가 붙고, 아니오를 누르면 쓰기 문제가 빠져요.</p>
+        <div class="mock-yn">
+          <button type="button" class="mock-yn-btn yes" id="btn-mock-yes">
+            <b>예</b><small>쓰기 포함<br>모두 32문항</small>
+          </button>
+          <button type="button" class="mock-yn-btn" id="btn-mock-no">
+            <b>아니오</b><small>쓰기 빼고<br>모두 30문항</small>
+          </button>
+        </div>
+      </section>
+
       <section class="sheet-page" data-page="report-q" data-title="문항 보기">
         <div id="report-q-body"></div>
       </section>
@@ -2607,7 +2634,7 @@ var LEVELS={
 };
 var TYPES={"listen": [["세부 내용 파악", 54, 36], ["중심 내용 파악", 36, 24], ["이어질 말 고르기", 15, 10], ["다음 행동 파악", 12, 8], ["내용과 일치하는 그림 고르기", 6, 4], ["태도 파악", 6, 4], ["내용과 일치하는 그래프 고르기", 3, 2], ["의도 파악", 3, 2], ["직업 파악", 3, 2], ["담화 목적 파악", 3, 2], ["선행 내용 추론", 3, 2], ["담화 방식 파악", 3, 2], ["태도 파악/담화 방식 파악", 3, 2]], "read": [["빈칸 추론", 48, 32], ["세부 내용 파악", 30, 20], ["주제 파악", 21, 14], ["순서 배열", 9, 6], ["기사 제목 파악", 9, 6], ["유의 표현", 6, 4], ["목적 파악", 6, 4], ["인물의 심정 파악", 6, 4], ["중심 소재 파악", 3, 2], ["장소 파악", 3, 2], ["세부 내용 파악(안내문)", 3, 2], ["세부 내용 파악(도표/그래프)", 3, 2], ["태도 파악", 3, 2]]};
 var PATH=[
-  {t:"1/3 진단 모의고사",s:"듣기 15·읽기 15·쓰기 2",icon:"flag",state:"done",char:"piki-blue"},
+  {t:"1/3 진단 모의고사",s:"듣기 15·읽기 15·쓰기 선택",icon:"flag",state:"done",char:"piki-blue"},
   {t:"1~30차시 기본 학습",s:"차시별 듣기 4·읽기 4·쓰기 2",icon:"book",state:"now",char:"piki-yellow"},
   {t:"31차시 실전 모의고사",s:"총 300점 · 기준 재설정",icon:"trophy",state:"lock",char:null},
   {t:"32~61차시 실전 학습",s:"실전 결과 중심 10문항",icon:"bolt",state:"lock",char:"piki-red"},
@@ -3113,14 +3140,19 @@ function serReport(rep){
   if(!rep)return null;
   return {kind:rep.kind||"lesson",lesson:rep.lesson,correct:rep.correct,acc:rep.acc,xp:rep.xp,best:rep.best,
     stars:rep.stars,level:rep.level,ability:rep.ability,
+    includeWriting:(typeof rep.includeWriting==="boolean"?rep.includeWriting:null),
     results:(rep.results||[]).map(serResult)};
 }
 function deReport(rep){
   if(!rep||typeof rep.lesson!=="number")return null;
+  var results=deResults(rep.results);
   return {kind:rep.kind||"lesson",lesson:rep.lesson,correct:rep.correct||0,acc:rep.acc||0,xp:rep.xp||0,
     best:rep.best||0,stars:rep.stars||0,level:rep.level||3,
     ability:(typeof rep.ability==="number"?rep.ability:null),
-    results:deResults(rep.results)};
+    /* 옛 리포트는 결과에 쓰기가 있는지로 가른다 */
+    includeWriting:(typeof rep.includeWriting==="boolean"?rep.includeWriting
+      :results.some(function(r){return r&&r.q&&r.q.area==="쓰기";})),
+    results:results};
 }
 /* 저장된 seq가 번호·id 문자열·옛 문제 객체 중 무엇이든 현재
    문항은행의 번호로 바꿔 준다. 하나라도 못 찾으면 null */
@@ -3164,6 +3196,7 @@ function serQuiz(quiz){
     results:(quiz.results||[]).map(serResult),selected:quiz.selected,
     orderPicked:(quiz.orderPicked||[]).slice(),checked:!!quiz.checked,
     lesson:quiz.lesson,ability:quiz.ability,seq:(quiz.seq||[]).slice(),
+    includeWriting:(typeof quiz.includeWriting==="boolean"?quiz.includeWriting:null),
     weak:quiz.weak||{},weakType:quiz.weakType||{},adaptNote:quiz.adaptNote||"stay",
     nextReason:quiz.nextReason||"fresh",states:quiz.states||[],
     slotReason:quiz.slotReason||{},variants:quiz.variants||{},
@@ -3189,6 +3222,8 @@ function deQuiz(quiz){
     checked:!!quiz.checked,advancing:false,lesson:quiz.lesson,
     ability:(typeof quiz.ability==="number"?quiz.ability:2),
     seq:seq,weak:quiz.weak||{},weakType:quiz.weakType||{},
+    includeWriting:(typeof quiz.includeWriting==="boolean"?quiz.includeWriting
+      :seq.some(function(x){return QUESTIONS[x]&&QUESTIONS[x].area==="쓰기";})),
     adaptNote:quiz.adaptNote||"stay",nextQ:null,nextReason:quiz.nextReason||"fresh",
     states:Array.isArray(quiz.states)?quiz.states:[],
     slotReason:quiz.slotReason||{},
@@ -3307,7 +3342,7 @@ function loadHistory(){
   function seqHasWrite(seq){return !!seq&&seq.some(function(x){
     return QUESTIONS[x]&&QUESTIONS[x].area==="쓰기";});}
   var quizAnswered=S.quiz?S.quiz.results.filter(Boolean).length:0;
-  if(S.quiz&&!quizAnswered&&!seqHasWrite(S.quiz.seq))S.quiz=null;
+  if(S.quiz&&S.quiz.mode!=="mock"&&!quizAnswered&&!seqHasWrite(S.quiz.seq))S.quiz=null;
   if(S.dayPlan&&!seqHasWrite(S.dayPlan.seq)&&
      !(S.quiz&&S.quiz.lesson===S.dayPlan.lesson&&quizAnswered))S.dayPlan=null;
   /* 날짜가 바뀌면 오늘 퀘스트만 새로 세고, 학습 이력은 그대로 둔다.
@@ -3353,9 +3388,10 @@ function renderStats(){
   if(!diagDone()){
     /* 진단 전에는 홈 목표·시작 버튼도 진단 모의고사 기준이다 */
     var mq=mockQuizRef();
-    var mdone=mq?Math.min(mq.results.filter(Boolean).length,32):0;
-    $("#goal-text").textContent=mdone+" / 32 "+t("questions");
-    $("#goal-fill").style.width=(mdone/32*100)+"%";
+    var mtotal=mq?quizTotal(mq):32;
+    var mdone=mq?Math.min(mq.results.filter(Boolean).length,mtotal):0;
+    $("#goal-text").textContent=mdone+" / "+(mq?mtotal:"30·32")+" "+t("questions");
+    $("#goal-fill").style.width=(mdone/mtotal*100)+"%";
     $("#goal-sub").textContent=t("todayGoal");
     if(sb)sb.textContent=mockInProgress()?mockLabel("resume"):mockLabel("diag");
   }else{
@@ -3364,6 +3400,10 @@ function renderStats(){
     $("#goal-sub").textContent=done>=10?t("goalDone"):t("todayGoal");
     if(sb)sb.textContent=quizInProgress()?(RESUME_LABEL[S.lang]||RESUME_LABEL.ko):t("start");
   }
+  var msub=$("#mock-card-sub");
+  if(msub)msub.innerHTML=mockInProgress()
+    ?mockCompositionHtml(mockIncludeWriting(mockQuizRef()))
+    :"듣기 15 · 읽기 15 · 쓰기 선택<br>쓰기 포함 32문항 · 쓰기 빼고 30문항";
   var mp=$("#mock-half-pill");
   if(mp)mp.textContent=mockInProgress()
     ?(MOCK_LABEL.resumeShort[S.lang]||MOCK_LABEL.resumeShort.ko)
@@ -3419,14 +3459,23 @@ function renderTodayLesson(){
     /* 처음에는 1차시 패널이 아니라 진단 모의고사가 먼저 보인다 */
     var titleEl0=$("#today-title");
     if(titleEl0)titleEl0.textContent=mockLabel("title");
+    var mq0=mockInProgress()?mockQuizRef():null;
+    var mInc=mq0?mockIncludeWriting(mq0):null;
     if($("#pill-listen"))$("#pill-listen").textContent=areaLabel("듣기")+" 15";
     if($("#pill-read"))$("#pill-read").textContent=areaLabel("읽기")+" 15";
-    if($("#pill-write"))$("#pill-write").textContent=areaLabel("쓰기")+" 2";
-    if($("#pill-min"))$("#pill-min").textContent=t("pillMin").replace("10","32");
-    el.textContent=diagText("panel");
+    if($("#pill-write")){
+      $("#pill-write").textContent=areaLabel("쓰기")+(mInc===null?" 선택":" 2");
+      $("#pill-write").style.display=mInc===false?"none":"";
+    }
+    if($("#pill-min"))$("#pill-min").textContent=mq0
+      ?t("pillMin").replace("10",String(quizTotal(mq0)))
+      :(S.lang==="ko"?"30·32문항":"30·32 Qs");
+    el.textContent=mInc===null?diagText("panel")
+      :diagText(mInc?"panelInclude":"panelExclude");
     return;
   }
   if($("#pill-min"))$("#pill-min").textContent=t("pillMin");
+  if($("#pill-write"))$("#pill-write").style.display="";
   var n=Math.min(S.lesson,93);
   var hasPlan=!!(S.dayPlan&&S.dayPlan.lesson===n);
   var planSeq=hasPlan?S.dayPlan.seq:initialSeq(initialAbility(n));
@@ -4755,14 +4804,16 @@ function adaptAfterAnswer(quiz,q,ok){
 /* 현재 차시를 풀다 만 상태인지: 여정에서 현재 차시를 눌러도, 위쪽
    학습하기 버튼을 눌러도 똑같이 이 상태 그대로 이어진다 */
 
-/* ---------- 1/3 진단 모의고사: 듣기 15 · 읽기 15 · 쓰기 2 = 32문항 ----------
+/* ---------- 1/3 진단 모의고사: 시작할 때 쓰기 포함/빼고를 고른다 ----------
+   쓰기 포함이면 듣기 15 · 읽기 15 · 쓰기 2 = 32문항, 쓰기 빼고면
+   듣기 15 · 읽기 15 = 30문항으로 뒤 쓰기 문제가 빠진다.
    차시 학습과 따로 보관해, 모의고사를 풀다 차시로 가도 서로 이어진다.
-   쓰기는 51·52번 중 1문제와 53·54번 중 1문제가 반드시 들어가고,
+   쓰기를 포함하면 51·52번 중 1문제와 53·54번 중 1문제가 들어가고,
    틀린 쓰기 유형이 있으면 그 유형을 먼저 앉힌다. 순서는
-   듣기 15 → 읽기 15 → 쓰기 2다. */
+   듣기 15 → 읽기 15 → (쓰기 2)다. */
 var MOCK_LABEL={
- start:{ko:"1/3 진단 모의고사 시작하기 · 듣기 15 · 읽기 15 · 쓰기 2",
-   en:"Start the one-third mock · Listening 15 · Reading 15 · Writing 2"},
+ start:{ko:"1/3 진단 모의고사 시작하기 · 듣기 15 · 읽기 15 · 쓰기 선택",
+   en:"Start the one-third mock · Listening 15 · Reading 15 · Writing optional"},
  resume:{ko:"1/3 진단 모의고사 이어하기",en:"Continue the one-third mock"},
  resumeShort:{ko:"진단 · 이어하기",en:"Diagnostic · Continue"},
  again:{ko:"진단 · 다시 보기",en:"Diagnostic · Retake"},
@@ -4771,15 +4822,37 @@ var MOCK_LABEL={
  done:{ko:"1/3 진단 모의고사 완료!",en:"One-third mock complete!"},
  report:{ko:"1/3 진단 모의고사 리포트",en:"One-third mock report"},
  sub:{ko:"듣기 15 · 읽기 15 · 쓰기 2, 모두 32문항을 마쳤어요.",
-   en:"Listening 15 · Reading 15 · Writing 2 — 32 questions done."}};
+   en:"Listening 15 · Reading 15 · Writing 2 — 32 questions done."},
+ subNoWrite:{ko:"듣기 15 · 읽기 15, 모두 30문항을 마쳤어요. (쓰기 빼고)",
+   en:"Listening 15 · Reading 15 — 30 questions done. (No writing)"}};
 function mockLabel(k){return MOCK_LABEL[k][S.lang]||MOCK_LABEL[k].ko;}
+/* 이 진단에 쓰기가 들어 있는지: 고른 값이 있으면 그 값, 없으면
+   문제 구성·결과에서 가른다(옛 저장본은 쓰기 포함 32문항이었다) */
+function mockIncludeWriting(x){
+  if(x&&typeof x.includeWriting==="boolean")return x.includeWriting;
+  if(x&&x.seq&&x.seq.length)
+    return x.seq.some(function(i){return QUESTIONS[i]&&QUESTIONS[i].area==="쓰기";});
+  if(x&&x.results&&x.results.filter(Boolean).length)
+    return x.results.some(function(r){return r&&r.q&&r.q.area==="쓰기";});
+  return true;
+}
+function mockSubLabel(include){return mockLabel(include?"sub":"subNoWrite");}
+function mockCompositionHtml(include){
+  return include
+    ?"듣기 15 · 읽기 15 · 쓰기 2<br>모두 32문항 · 기준 설정"
+    :"듣기 15 · 읽기 15<br>모두 30문항 · 쓰기 빼고 · 기준 설정";
+}
 /* 시작 위치: 처음 시작과 학습 초기화 후에는 1차시가 아니라
    1/3 진단 모의고사부터 시작한다. 진단을 마쳐야 차시 학습이 열린다 */
 function diagDone(){return (S.mockCount||0)>0||!!S.mockReport;}
 var DIAG_TEXT={
  say:{ko:"진단 모의고사부터 시작하자!",en:"Start with the diagnostic mock!"},
- panel:{ko:"진단 모의고사를 마쳐야 차시 학습이 열려요. 듣기 15 · 읽기 15 · 쓰기 2, 모두 32문항이에요.",
+ panel:{ko:"진단 모의고사를 마쳐야 차시 학습이 열려요. 듣기 15 · 읽기 15에 쓰기 2를 포함할지 골라요. 쓰기 포함 32문항, 쓰기 빼고 30문항이에요.",
+   en:"Finish the diagnostic mock to unlock lessons. Listening 15 · Reading 15, plus Writing 2 if you choose — 32 questions with writing, 30 without."},
+ panelInclude:{ko:"진단 모의고사를 마쳐야 차시 학습이 열려요. 듣기 15 · 읽기 15 · 쓰기 2, 모두 32문항이에요.",
    en:"Finish the diagnostic mock to unlock lessons. Listening 15 · Reading 15 · Writing 2 — 32 questions."},
+ panelExclude:{ko:"진단 모의고사를 마쳐야 차시 학습이 열려요. 듣기 15 · 읽기 15, 모두 30문항이에요. (쓰기 빼고)",
+   en:"Finish the diagnostic mock to unlock lessons. Listening 15 · Reading 15 — 30 questions. (No writing)"},
  lock:{ko:"진단 모의고사를 먼저 마쳐야 차시 학습이 열려요.",
    en:"Finish the diagnostic mock first to unlock lessons."},
  next:{ko:"{n}차시 학습 시작하기",en:"Start Lesson {n}"}};
@@ -4822,7 +4895,7 @@ function mockWritingPair(){
   if(g2)pair[1]=g2;
   return pair;
 }
-function buildMockQuiz(){
+function buildMockQuiz(includeWriting){
   var attempt=S.mockCount||0,used={},seq=[];
   function pick(area,qno){
     var targetSet=area==="듣기"?106+(attempt%3):4+(attempt%3);
@@ -4839,11 +4912,12 @@ function buildMockQuiz(){
   for(var i=0;i<15;i++)qnos.push(Math.round(1+i*49/14));
   qnos.forEach(function(n){pick("듣기",n);});
   qnos.forEach(function(n){pick("읽기",n);});
-  mockWritingPair().forEach(function(n){
+  if(includeWriting!==false)mockWritingPair().forEach(function(n){
     var item=pickWritingItem(n,attempt+1,used);
     if(item){used[item.qIdx]=true;seq.push(item.qIdx);}
   });
-  var quiz={mode:"mock",finished:false,i:0,correct:0,combo:0,best:0,xp:0,
+  var quiz={mode:"mock",includeWriting:includeWriting!==false,
+    finished:false,i:0,correct:0,combo:0,best:0,xp:0,
     results:[],selected:null,orderPicked:[],checked:false,advancing:false,
     lesson:0,ability:initialAbility(Math.min(S.lesson,93)),seq:seq,
     weak:{},weakType:{},adaptNote:"stay",nextQ:null,nextReason:"fresh",
@@ -4856,7 +4930,17 @@ function buildMockQuiz(){
   });
   return quiz;
 }
+/* 진단 시작 입구: 풀다 만 진단이 있으면 고른 구성 그대로 이어지고,
+   새로 시작할 때만 '쓰기 포함해서 보겠습니까?' 예/아니오를 묻는다 */
 function startMock(){
+  var mq=mockQuizRef();
+  if(mq&&!mq.finished){beginMock();return;}
+  openMockChoice();
+}
+function openMockChoice(){
+  openSheet("mock-choice");
+}
+function beginMock(includeWriting){
   closeSheet();
   stopQTimer(true);
   pauseSolveTimer();
@@ -4864,9 +4948,9 @@ function startMock(){
   $("#view-quiz").classList.remove("q-exit");
   clearQuizOverlays();
   switchQuizMode("mock");
-  if(!S.quiz||S.quiz.finished)S.quiz=buildMockQuiz();
+  if(!S.quiz||S.quiz.finished)S.quiz=buildMockQuiz(includeWriting!==false);
   S.quiz.advancing=false;
-  show("quiz");renderQuestion();saveHistory();
+  show("quiz");renderQuestion();renderStats();saveHistory();
 }
 
 function quizInProgress(){
@@ -6894,8 +6978,10 @@ function renderLessonResult(rep,isReplay){
   rs.setAttribute("role","img");rs.setAttribute("aria-label","★ "+stars+" / 3");
   rs.innerHTML=starsHtml(stars,"");
   if(rep.kind==="mock"){
-    $("#result-sub").innerHTML=mockLabel("sub")+"<br>"+
-      t("correctOf",{a:rep.correct,b:(rep.results||[]).filter(Boolean).length||32});
+    var mIncR=mockIncludeWriting(rep);
+    $("#result-sub").innerHTML=mockSubLabel(mIncR)+"<br>"+
+      t("correctOf",{a:rep.correct,
+        b:(rep.results||[]).filter(Boolean).length||(mIncR?32:30)});
   }else if(isReplay){
     var d=lessonData(rep.lesson);
     $("#result-sub").innerHTML=(d?lessonThemeText(d)+" · "+bandLabel(d.band)+"<br>":"")+
@@ -6917,7 +7003,9 @@ function renderLessonResult(rep,isReplay){
   }
   countUp($("#r-xp"),rep.xp,"");
   countUp($("#r-acc"),acc,"%");
-  $("#r-acc-sub").textContent=t("correctOf",{a:rep.correct,b:(rep.results||[]).filter(Boolean).length||LESSON_Q});
+  $("#r-acc-sub").textContent=t("correctOf",{a:rep.correct,
+    b:(rep.results||[]).filter(Boolean).length||
+      (rep.kind==="mock"?(mockIncludeWriting(rep)?32:30):LESSON_Q)});
   $("#r-combo").textContent=rep.best;
   /* every question 1-10: number, type name, OX, and beside it the
      숙련도 percent from the feedback shown right after answering */
@@ -6980,7 +7068,8 @@ function finishQuiz(){
     S.ability=quiz.ability;
     var weakAreasM=Object.keys(quiz.weak).sort(function(a,b){return quiz.weak[b]-quiz.weak[a];});
     S.weakArea=weakAreasM.length?weakAreasM[0]:null;
-    var repM={kind:"mock",lesson:0,correct:quiz.correct,acc:acc,xp:quiz.xp,
+    var repM={kind:"mock",lesson:0,includeWriting:mockIncludeWriting(quiz),
+      correct:quiz.correct,acc:acc,xp:quiz.xp,
       best:quiz.best,stars:starCount(acc),results:quiz.results.slice(),
       level:S.level,ability:quiz.ability};
     S.mockReport=repM;S.lastResult=repM;S.mockCount=(S.mockCount||0)+1;
@@ -7026,6 +7115,12 @@ $("#btn-result-home").addEventListener("click",function(){
 });
 $("#btn-start-today").addEventListener("click",function(){SFX.click();startQuiz()});
 $("#mock-card-half").addEventListener("click",function(){SFX.click();startMock()});
+$("#btn-mock-yes").addEventListener("click",function(){
+  SFX.click();beginMock(true);
+});
+$("#btn-mock-no").addEventListener("click",function(){
+  SFX.click();beginMock(false);
+});
 
 /* ---------- report ---------- */
 function renderReport(){
@@ -7052,7 +7147,9 @@ function renderReport(){
     areas[x.q.area].n++;if(x.ok)areas[x.q.area].ok++;
   });
   var weak=null,weakP=101;
-  $("#rep-areas").innerHTML=["듣기","읽기","쓰기"].map(function(a){
+  var repAreas=(r.kind==="mock"&&!mockIncludeWriting(r))
+    ?["듣기","읽기"]:["듣기","읽기","쓰기"];
+  $("#rep-areas").innerHTML=repAreas.map(function(a){
     var v=areas[a]||{ok:0,n:0},p=v.n?Math.round(v.ok/v.n*100):0;
     if(v.n&&p<weakP){weakP=p;weak=a;}
     var color=a==="듣기"?"var(--red)":a==="쓰기"?"var(--green)":"var(--blue)";
