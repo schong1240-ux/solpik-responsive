@@ -6261,9 +6261,13 @@ function createWriteEditor(root,q,state,onChange){
     texts:function(){return state.parts.map(partText);},
     charCount:function(){return charCount(part());},
     valid:function(){
-      if(isLine)return state.parts.every(function(pp){return partText(pp).length>0;});
-      var n=charCount(part());
-      return n>=q.input.min_chars&&n<=q.input.max_chars;
+      /* 한 글자라도 쓰면 확인하기를 누를 수 있다. 51·52 두 빈칸
+         완성이나 53·54 목표 글자 수 범위는 제출을 막지 않고
+         점검 결과에서만 알려준다. 붙여넣기·TXT로 채운 경우도
+         fillText가 onChange를 부르므로 같은 기준으로 켜진다 */
+      return state.parts.some(function(pp){
+        return partText(pp).trim().length>0;
+      });
     },
     setReadonly:function(v){readonly=!!v;render();},
     inputConsonant:inputConsonant,inputVowel:inputVowel,
@@ -6778,7 +6782,8 @@ function gradeAnswer(timedOut){
     if(activeWriteEditor)writeTexts._cells=activeWriteEditor.charCount();
     var wg=gradeWriting(q,writeTexts);
     ok=wg.ok;writeDetail=wg.detail;
-    if(!timedOut&&q.qno>=53&&!ok)return; /* 글자 수 범위 밖에서는 확인이 안 된다 */
+    /* 목표 글자 수 범위를 못 채워도(넘어도) 제출은 된다.
+       범위 밖이면 ok가 false로 점검 결과에 표시될 뿐이다 */
   }else if(q.kind==="order"){
     ok=quiz.orderPicked.join(",")===q.order.join(",");
   }else ok=quiz.selected===q.answer;
